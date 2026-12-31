@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고갯마루 여관</title>
+<meta name="description" content="손님을 알맞은 방에 묵게 하고 번 돈으로 여관을 키우는 스무 날 경영 게임">
+<meta name="theme-color" content="#a9c9c6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a9c9c6'/%3E%3Cpath d='M3 15Q10 13 16 6q6 7 13 9l-3 3v9H6v-9z' fill='%2324343a'/%3E%3Cpath d='M10 18h5v6h-5zM18 18h5v6h-5z' fill='%23ffd27a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yeon+Sung&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* 안개 낀 청록 고개, 먹빛 기와, 창호지 불빛 */
+:root{--mi:#a9c9c6;--m2:#7fa9a6;--ink:#24343a;--pp:#fbf3e2;--li:#ffd27a;--rd:#c8432e;--b:'Yeon Sung','Nanum Myeongjo',serif;--t:'Gowun Dodum','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--mi);color:var(--ink);font:400 16px/1.5 var(--t)}b{font-weight:700}
+button:focus-visible{outline:3px solid var(--rd);outline-offset:2px}
+.btn{min-height:50px;padding:4px 18px;background:var(--ink);color:var(--pp);font:400 20px/1.2 var(--b);border-radius:3px}.btn.o{background:var(--pp);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.btn:active{transform:translateY(2px)}.btn:disabled{opacity:.38;cursor:default}
+#start{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto minmax(220px,1fr) auto}
+h1{font:400 clamp(70px,21vw,150px)/.95 var(--b);padding:20px 18px 0}
+#cover{width:100%;height:100%;min-height:0;display:block}
+.info{background:var(--ink);color:var(--pp);padding:16px}.info>*{max-width:560px;margin-left:auto;margin-right:auto}.go{display:flex;margin-top:12px}.go .btn{flex:1;background:var(--li);color:var(--ink)}.foot{display:flex;align-items:center;margin-top:4px}.foot p{flex:1;font-size:15px}
+#play{height:100vh;height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+.bar{display:flex;align-items:center;padding-left:14px}.bar p{flex:1;font:400 22px/1.2 var(--b)}.bar i{font-style:normal;color:#9c2f1d}
+#wr{position:relative;min-height:0;overflow:hidden}#sv{overflow:visible}#sv{position:absolute;inset:0;width:100%;height:100%}#sv text{font-family:var(--t);font-weight:700}.rm{cursor:pointer}.gl{animation:gl .7s infinite alternate}@keyframes gl{to{opacity:.35}}.up{animation:up 1.2s forwards}@keyframes up{from{opacity:0;transform:translateY(8px)}30%{opacity:1}to{opacity:0;transform:translateY(-26px)}}
+.pn{background:var(--pp);padding:8px 10px 12px;border-top:3px solid var(--ink)}.pn>*{max-width:620px;margin-left:auto;margin-right:auto}
+#gs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#gs button{min-height:98px;padding:4px 2px;border-radius:4px;background:#fff;box-shadow:inset 0 0 0 1.5px #c9bda0;font:700 15px/1.25 var(--t)}#gs svg{height:42px;width:100%}#gs small{display:block;font:400 13px/1.3 var(--t)}#gs .on{background:var(--li);box-shadow:inset 0 0 0 3px var(--ink)}#gs .no{opacity:.45}#gs .em{box-shadow:inset 0 0 0 1.5px #ddd0b2;background:none}
+#ms{min-height:44px;font-size:15px;line-height:1.4;padding:5px 0;display:flex;align-items:center;justify-content:center;text-align:center}.ac{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}.nx{font-size:14px;margin-top:6px;text-align:center;color:#5a5645}
+@media(min-aspect-ratio:1/1){#start{grid-template:auto minmax(0,1fr)/1.1fr 1fr}#cover{grid-row:1/3}h1{grid-column:2;background:var(--ink);color:var(--li);font-size:clamp(60px,9vw,130px)}.info{display:flex;flex-direction:column;justify-content:center}.info>*{width:100%;margin-left:0;margin-right:0}#play{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(370px,40%)}#wr{grid-row:1/3}.bar{background:var(--pp);border-left:3px solid var(--ink)}.pn{border-top:0;border-left:3px solid var(--ink);display:flex;flex-direction:column;justify-content:center}.pn>*{width:100%}}
+@media(max-height:430px){.pn{padding:4px 10px 8px}#gs button{min-height:90px}#ms{min-height:42px;padding:2px 0}.btn{min-height:46px}h1{padding-top:12px}}
+dialog{border:0;border-radius:4px;padding:22px;background:var(--pp);color:var(--ink);width:min(93vw,420px);max-height:92vh;overflow:auto;border-top:14px solid var(--ink)}dialog::backdrop{background:rgba(36,52,58,.7)}
+dialog h2{font:400 36px/1.1 var(--b);margin-bottom:10px}dialog p{margin-bottom:10px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.col{display:grid;gap:8px}.col .btn{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:18px;text-align:left}.big{font:400 50px/1 var(--b);color:var(--rd)}
+</style>
+</head>
+<body>
+<section id="start">
+  <h1>고갯마루<br>여관</h1><svg id="cover" viewBox="0 0 390 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="info"><p>손님마다 일행 수와 묵는 밤이 달라요. 알맞은 방에 들이고, 번 돈으로 방을 늘리고 꾸며 스무 날 뒤 가장 큰 여관을 만드세요.</p><div class="go"><button class="btn" id="new">여관 열기</button></div><div class="foot"><p id="rec"></p><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div></div>
+</section>
+<main id="play" hidden>
+  <header class="bar"><p id="ti"></p><button class="ic qm" id="help"></button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></header>
+  <div id="wr"><svg id="sv" viewBox="0 0 390 366"></svg></div>
+  <div class="pn"><div id="gs"></div><p id="ms" aria-live="polite"></p><div class="ac"><button class="btn o" id="sg"></button><button class="btn" id="nt">밤 보내기</button></div><p class="nx" id="nx"></p></div>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='hill-inn-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='hill-inn',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/* 방 여섯: 0 1 2 아래층, 3 4 5 위층. 같은 층 옆방끼리 소리가 들린다 */
+const DAYS=20,NBR=[[1],[0,2],[1],[4],[3,5],[4]],
+ KD={m:{n:'보부상',s:[1,2],k:[1,3],p:[9,13]},s:{n:'선비',s:[1,1],k:[2,5],p:[10,14]},b:{n:'놀이패',s:[2,4],k:[1,3],p:[17,24]},f:{n:'식구',s:[3,4],k:[1,4],p:[17,22]},l:{n:'나리',s:[1,2],k:[1,3],p:[30,40]}},
+ MIX=d=>d<4?'mmsbmsf':d<9?'mmssbbffl':d<15?'msbbffll':'msbffbll';
+const newRoom=c=>({c,v:1,g:null});
+function newInn(R=Math.random){const g={d:1,w:40,r:[newRoom(2),newRoom(2),null,null,null,null],sg:0,q:[],nx:[],log:[]};g.q=wave(1,3,R);g.nx=wave(2,3,R);return g}
+function guest(d,R){const t=MIX(d)[R()*MIX(d).length|0],K=KD[t],r=a=>a[0]+(R()*(a[1]-a[0]+1)|0);return{t,s:r(K.s),k:r(K.k),p:Math.round(r(K.p)*(1+d*.02))}}
+const wave=(d,n,R)=>[...Array(n)].map(()=>guest(d,R));
+const can=(rm,q)=>!!rm&&!rm.g&&rm.c>=q.s&&!(q.t==='l'&&rm.v<2);
+/* 하룻밤 방값. 꾸민 방은 3할씩 더, 선비는 조용하면 두 배, 시끄러우면 절반 */
+function fee(g,i){const m=g.r[i];if(!m||!m.g)return 0;let p=m.g.p*(1+.3*(m.v-1));if(m.g.t==='s')p*=NBR[i].some(j=>g.r[j]&&g.r[j].g&&g.r[j].g.t==='b')?.5:2;return Math.round(p)}
+const COST={room:g=>[60,90,130,170][g.r.filter(Boolean).length-2],deco:m=>[0,45,80][m.v],big:m=>40,sign:()=>70};
+function night(g,R=Math.random){const e=g.r.map((_,i)=>fee(g,i)),s=e.reduce((a,b)=>a+b,0);g.w+=s;for(const m of g.r)if(m&&m.g&&--m.g.k<=0)m.g=null;g.d++;g.q=g.nx;const n=3+g.sg;while(g.q.length<n)g.q.push(guest(g.d,R));g.nx=wave(g.d+1,n,R);return{e,s}}
+const Q='stroke="#24343a" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"';
+/* 손님 그림: 발밑 0,0, 키 46 안팎 */
+const hd=(x,h)=>`<circle cx="${x}" cy="-28" r="9" fill="#f4d3ae" ${Q}/><circle cx="${x-3}" cy="-28" r="1.500" fill="#24343a"/><circle cx="${x+4}" cy="-28" r="1.500" fill="#24343a"/>${h}`,bd=(c,x=0,w=11)=>`<path d="M${x-w} 0l3-20q${w-3}-5 ${w*2-6} 0l3 20z" fill="${c}" ${Q}/>`;
+const WHO={m:bd('#d8a657')+hd(0,`<path d="M-15-32h30l-9-4q-6-8-12 0z" fill="#b98a4a" ${Q}/>`)+`<path d="M8-18h12v14H8z" fill="#8a5a34" ${Q}/>`,s:bd('#f4f4ee')+hd(0,`<path d="M-17-34h34M-7-35v-11H7v11" fill="#24343a" ${Q}/>`)+`<path d="M6-13l12-3v10l-12 3z" fill="#4f87c4" ${Q}/>`,b:bd('#c8432e')+hd(0,`<path d="M-9-34q9-10 18 0z" fill="#ffd27a" ${Q}/><path d="M8-40q14-6 12 8" fill="none" stroke="#fff" stroke-width="3"/>`)+`<path d="M-20-16h12v12h-12z" fill="#e2a03c" ${Q}/><path d="M-20-10h12" ${Q}/>`,f:bd('#5f9a5a',-8,10)+hd(-8,`<path d="M-17-30q2-10 9-10t9 10q-9-6-18 0z" fill="#24343a"/>`)+`<g transform="translate(12 0) scale(.68)">${bd('#e58aa0')+hd(0,`<path d="M-9-31q2-9 9-9t9 9q-9-5-18 0z" fill="#24343a"/>`)}</g>`,l:bd('#6a4a9c',0,13)+hd(0,`<path d="M-9-33L-6-46 0-39 6-46 9-33z" fill="#24343a" ${Q}/><path d="M-3-20q3 9 6 0" fill="#fff" stroke="#24343a" stroke-width="1.500"/>`)};
+const RK=[[3000,'고을 으뜸 여관'],[2400,'큰 여관'],[1700,'이름난 여관'],[1000,'아담한 여관'],[0,'봇짐 여인숙']],rk=v=>RK.find(r=>v>=r[0])[1];
+let g=null,sel=-1,busy=false,tk=0;const keep=()=>save('game',g.d>DAYS?null:g),say=t=>$('#ms').textContent=t;
+const desc={m:'어디든 잘 묵어요.',s:'옆방이 조용하면 두 배, 놀이패가 있으면 절반을 내요.',b:'옆방 선비가 싫어해요.',f:'넓은 방이 있어야 해요.',l:'한 번이라도 꾸민 방에만 묵어요.'};
+const XY=i=>[37+(i%3)*106,i<3?232:112];
+function draw(fx){const q=sel>=0?g.q[sel]:null;let h=`<path d="M0 340Q60 250 130 270T300 236 390 270V366H0z" fill="#7fa9a6"/><path d="M24 90h342v262H24z" fill="#8a6a4c" ${Q}/><path d="M6 104Q60 92 96 48q99-26 198 0 36 44 90 56l-8 10H14z" fill="#24343a"/><path d="M112 54v44M152 46v54M195 44v56M238 46v54M278 54v44" stroke="#4a5e66" stroke-width="4"/><path d="M14 226h362l-6 10H20z" fill="#24343a"/><path d="M-600 352h1600v600H-600z" fill="#5d8784"/>`;
+ for(let i=0;i<6;i++){const[x,y]=XY(i),m=g.r[i];if(!m){h+=`<g class="rm" data-i="${i}" role="button" tabindex="0" aria-label="빈터, 방 짓기"><rect x="${x}" y="${y}" width="104" height="112" fill="#6d523a" stroke="#4e3a28" stroke-width="2" stroke-dasharray="6 6"/><path d="M${x+52} ${y+36}v26M${x+39} ${y+49}h26" stroke="#d8bd98" stroke-width="5" stroke-linecap="round"/><text x="${x+52}" y="${y+90}" text-anchor="middle" font-size="15" fill="#f1dcbc">방 짓기 ${COST.room(g)}</text></g>`;continue}
+  const ok=q&&can(m,q),G=m.g;h+=`<g class="rm" data-i="${i}" role="button" tabindex="0" aria-label="${m.c}인 방, 꾸밈 ${m.v-1}${G?`, ${KD[G.t].n} ${G.k}밤`:', 비어 있음'}"><rect x="${x}" y="${y}" width="104" height="112" fill="${G?'#ffe3a4':['#efe4cc','#f3dcb4','#f6cf9a'][m.v-1]}" ${Q}/>${m.v>1?`<path d="M${x+2} ${y+18}h100" stroke="${m.v>2?'#c8432e':'#4f87c4'}" stroke-width="7"/>`:''}${m.v>2?`<path d="M${x+2} ${y+27}h100" stroke="#e2a03c" stroke-width="4"/>`:''}<path d="M${x+2} ${y+108}h100" stroke="#a5885f" stroke-width="6"/>`;
+  if(G){const nm=Math.min(G.s,4);h+=`<g transform="translate(${x+52} ${y+104}) scale(${nm>2&&G.t!=='f'?1.05:1.25})">${G.t==='f'||nm<2?WHO[G.t]:nm===2?`<g transform="translate(-13 0)">${WHO[G.t]}</g><g transform="translate(17 0)">${WHO[G.t]}</g>`:`<g transform="translate(-26 0)">${WHO[G.t]}</g><g transform="translate(2 -3)">${WHO[G.t]}</g><g transform="translate(29 0)">${WHO[G.t]}</g>`}</g>`;const p=fee(g,i),qd=G.t==='s';h+=`<rect x="${x+4}" y="${y+4}" width="96" height="22" rx="3" fill="#fff" opacity=".92"/><text x="${x+9}" y="${y+20}" font-size="14" fill="#24343a">${G.k}밤</text><text x="${x+96}" y="${y+20}" text-anchor="end" font-size="15" fill="${qd&&p>=G.p*1.5?'#2c7a3c':qd?'#c8432e':'#24343a'}">+${p}</text>`}
+  else h+=`<path d="M${x+20} ${y+102}h64v-10q-32-8-64 0z" fill="#fff" ${Q}/><text x="${x+52}" y="${y+58}" text-anchor="middle" font-size="16" fill="#6d5a3c">${m.c}명까지</text>`;
+  if(ok)h+=`<rect class="gl" x="${x+3}" y="${y+3}" width="98" height="106" fill="none" stroke="#c8432e" stroke-width="5" stroke-dasharray="9 6"/>`;h+='</g>';if(fx&&fx[i])h+=`<text class="up" x="${x+52}" y="${y+60}" text-anchor="middle" font-size="26" fill="#c8432e" stroke="#fff" stroke-width="5" paint-order="stroke">+${fx[i]}</text>`}
+ $('#sv').innerHTML=h;$$('#sv .rm').forEach(e=>{e.onclick=()=>room(+e.dataset.i);e.onkeydown=v=>{if(v.key==='Enter')room(+e.dataset.i)}});
+ $('#ti').innerHTML=`${Math.min(g.d,DAYS)}일째 <i>${g.w}냥</i>`;const n=3+g.sg;$('#gs').style.gridTemplateColumns=`repeat(${Math.max(n,g.q.length)},1fr)`;$('#gs').innerHTML=g.q.map((c,j)=>c?`<button data-j="${j}" class="${sel===j?'on':g.r.some(m=>can(m,c))?'':'no'}"><svg viewBox="-24 -50 50 52">${WHO[c.t]}</svg>${KD[c.t].n} ${c.s}명<small>${c.k}밤, ${c.p}냥</small></button>`:`<button class="em" disabled aria-label="들어간 손님"></button>`).join('');$$('#gs button[data-j]').forEach(b=>b.onclick=()=>{if(busy)return;const j=+b.dataset.j;sel=sel===j?-1:j;tone(440,0,.05,'triangle',.08);draw();const c=g.q[j];say(sel<0?'손님을 고르고 방을 누르세요.':g.r.some(m=>can(m,c))?desc[c.t]:c.t==='l'&&!g.r.some(m=>m&&m.v>1)?'꾸민 방이 없어 그냥 지나가요.':g.r.some(m=>m&&m.c>=c.s)?'지금은 들일 방이 없어요.':`${c.s}명이 묵을 넓은 방이 없어요. 방을 눌러 넓혀 보세요.`)});
+ $('#sg').textContent=g.sg?'간판 달았음':'간판 70냥';$('#sg').disabled=busy||g.sg||g.w<70;$('#nt').disabled=busy;$('#nt').textContent=g.d===DAYS?'마지막 밤':'밤 보내기';const c={};g.nx.forEach(q=>c[q.t+q.s]=(c[q.t+q.s]||0)+1);$('#nx').textContent=g.d<DAYS?'내일 손님: '+g.nx.map(q=>`${KD[q.t].n} ${q.s}명 ${q.k}밤`).join(', '):'내일이면 셈을 마쳐요.'}
+function room(i){if(busy)return;const m=g.r[i],q=sel>=0?g.q[sel]:null;if(!m){const c=COST.room(g);if(g.w<c)return say(`방을 지으려면 ${c}냥이 있어야 해요.`);return dlg(`<h2>방 짓기</h2><p>두 명까지 묵는 방을 새로 지어요. 짓고 나면 ${g.w-c}냥이 남아요.</p><div class="row"><button class="btn" id="ok">${c}냥에 짓기</button><button class="btn o" id="no">그만두기</button></div>`,{ok:()=>{g.w-=c;g.r[i]=newRoom(2);built('새 방이 생겼어요.')},no:0})}
+ if(q){if(m.g)return say('이미 손님이 있는 방이에요.');if(m.c<q.s)return say(`이 방은 ${m.c}명까지예요.`);if(!can(m,q))return say('나리는 꾸민 방에만 묵어요.');m.g={...q};g.q[sel]=null;sel=-1;tone(523,0,.1,'triangle',.12);tone(659,.08,.14,'triangle',.11);vib(8);draw();const f=fee(g,i);say(q.t==='s'&&f<q.p?'옆방이 시끄러워 방값이 절반이에요.':`${KD[q.t].n}, 하룻밤 ${f}냥이에요.`);keep();return}
+ const dc=COST.deco(m),b=m.c<4?COST.big(m):0;dlg(`<h2>${m.c}명 방</h2><p>꾸밈 ${m.v-1}단계예요. 한 단계마다 방값이 3할씩 올라요.${m.g?` 지금 ${josa(KD[m.g.t].n,'이','가')} ${m.g.k}밤 더 묵어요.`:''}</p><div class="col">${dc?`<button class="btn" id="dc" ${g.w<dc?'disabled':''}><span>방 꾸미기</span><span>${dc}냥</span></button>`:''}${b?`<button class="btn" id="bg" ${g.w<b?'disabled':''}><span>네 명 방으로 넓히기</span><span>${b}냥</span></button>`:''}<button class="btn o" id="no">닫기</button></div>`,{...(dc?{dc:()=>{g.w-=dc;m.v++;built('방을 곱게 꾸몄어요.')}}:{}),...(b?{bg:()=>{g.w-=b;m.c=4;built('방을 넓혔어요.')}}:{}),no:0})}
+function built(t){[0,.13,.26].forEach(x=>{tone(190,x,.07,'square',.07);hiss(.04,.4,1500,x)});tone(784,.42,.2,'triangle',.11);vib('ok');sel=-1;draw();say(t);keep()}
+$('#sg').onclick=()=>{if(busy||g.sg||g.w<70)return;g.w-=70;g.sg=1;g.nx.push(guest(g.d+1,Math.random));built('간판을 달아 날마다 손님이 하나씩 더 와요.')};
+$('#nt').onclick=()=>{if(busy)return;const left=g.q.filter(c=>c&&g.r.some(m=>can(m,c)));if(left.length&&g.warn!==g.d){g.warn=g.d;tone(300,0,.1,'sine',.09);return say('아직 들일 수 있는 손님이 있어요. 한 번 더 누르면 밤이 돼요.')}busy=true;sel=-1;const ou=g.r.map(m=>m&&m.g&&m.g.k===1),r=night(g);keep();draw(r.e);r.e.filter(Boolean).forEach((x,j)=>{tone(880+j*110,j*.09,.12,'triangle',.1)});vib(r.s?12:0);say(`하룻밤에 ${r.s}냥을 벌었어요.${ou.some(Boolean)?` ${ou.filter(Boolean).length}방이 비었어요.`:''}`);const id=tk;setTimeout(()=>{if(id!==tk)return;busy=false;if(g.d>DAYS)return over();draw()},RM?60:900)};
+function over(){busy=true;const v=g.w,B=load('best',0);save('best',Math.max(B,v));save('game',null);vib('win');[392,523,659,784].forEach((f,i)=>tone(f,.1+i*.13,.35,'triangle',.12));const nx=RK.filter(r=>r[0]>v).pop(),id=tk;setTimeout(()=>id===tk&&dlg(`<h2>${rk(v)}</h2><p class="big">${v}냥</p><p>스무 날 동안 방 ${g.r.filter(Boolean).length}개를 꾸려 번 돈이에요. ${v>B?'가장 큰 기록이에요!':`가장 많이 번 기록은 ${B}냥이에요.`}</p>${nx?`<p>${nx[0]}냥을 넘기면 ${nx[1]}이 돼요. 초반에 번 돈을 방에 먼저 쓰면 크게 불어나요.</p>`:''}<div class="row"><button class="btn" id="re">새로 열기</button><button class="btn o" id="ho">처음 화면</button></div>`,{re:()=>begin(newInn()),ho:home},1),RM?30:300)}
+function begin(x){g=x;tk++;busy=false;sel=-1;$('#start').hidden=true;$('#play').hidden=false;draw();say(g.d===1&&g.r.every(m=>!m||!m.g)?'손님을 고른 뒤 방을 누르세요.':'빈방을 누르면 꾸미거나 넓힐 수 있어요.');keep()}
+$('#help').onclick=()=>dlg(`<h2>여관 꾸리기</h2><p>손님은 방 하나에 한 일행만 들어가요. 정한 밤을 다 묵으면 떠나요. 들이지 않은 손님은 다음 날 사라져요.</p><p>선비는 같은 층 옆방에 놀이패가 없으면 방값을 두 배로, 있으면 절반만 내요. 나리는 꾸민 방에만, 식구와 큰 놀이패는 넓은 방에만 묵어요.</p><p>방을 누르면 꾸미거나 넓힐 수 있어요. 아래에 내일 올 손님이 보이니 방을 비워 둘지 정하세요.</p><div class="row"><button class="btn" id="ok">알겠어요</button></div>`,{ok:0});
+$('#quit').onclick=home;$('#new').onclick=()=>begin(load('game',null)||newInn());
+function home(){tk++;busy=false;$('#play').hidden=true;$('#start').hidden=false;const s=load('game',null),B=load('best',0);$('#new').textContent=s?`${s.d}일째 이어 하기`:'여관 열기';$('#rec').textContent=B?`최고 ${B}냥, ${rk(B)}`:'1000냥이면 아담한 여관'}
+$('#cover').innerHTML=`<path d="M-400 200Q-60 60 60 130T260 80 420 130 800 90V340H-400z" fill="#8fb5b1"/><path d="M-400 260Q0 170 120 220T430 190 800 220V340H-400z" fill="#7fa9a6"/><path d="M96 170h198v150H96z" fill="#8a6a4c" ${Q}/><path d="M70 176Q120 160 140 128q55-16 110 0 20 32 70 48l-8 9H78z" fill="#24343a"/><path d="M82 244h226l-5 9H87z" fill="#24343a"/><g fill="#ffd27a" ${Q}><path d="M110 192h46v46h-46zM172 192h46v46h-46zM234 192h46v46h-46zM110 260h46v50h-46zM234 260h46v50h-46z"/></g><path d="M133 192v46M110 215h46M195 192v46M172 215h46M257 192v46M234 215h46M133 260v50M257 260v50" ${Q}/><path d="M174 260h42v60h-42z" fill="#24343a"/><path d="M-400 318H800V340H-400z" fill="#5d8784"/><g transform="translate(40 322) scale(1.250)">${WHO.m}</g><g transform="translate(330 322) scale(1.250)">${WHO.l}</g><g transform="translate(76 322) scale(1.250)">${WHO.b}</g>`;
+home();
+</script>
+</body>
+</html>
