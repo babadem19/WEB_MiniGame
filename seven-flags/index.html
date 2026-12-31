@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>일곱 고개 깃발</title>
+<meta name="description" content="고개마다 세 장씩 패를 놓아 깃발을 차지하는 일대일 카드 전략">
+<meta name="theme-color" content="#e9e2cd">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e9e2cd'/%3E%3Cpath d='M9 4v25' stroke='%2325232b' stroke-width='3'/%3E%3Cpath d='M10 5l17 7-17 8z' fill='%23c8322b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 한지 바탕, 먹, 오방색 패 */
+:root{--pa:#e9e2cd;--p2:#d8ceb0;--ink:#25232b;--re:#c8322b;--bl:#2563b8;--f:'Gowun Batang','Apple SD Gothic Neo',serif;--h:'Do Hyeon',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--pa);color:var(--ink);font:400 17px/1.45 var(--f);overflow:hidden;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+.ic{color:var(--ink)}
+#start,#play{height:100vh;height:100dvh;display:grid}
+#start{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);padding:24px 20px 14px}
+h1{font:400 clamp(62px,19vw,112px)/.95 var(--h);letter-spacing:-.04em}h1 em{font-style:normal;color:var(--re)}
+#cv{width:100%;height:100%;min-height:0}
+#op{display:grid;border-top:2px solid var(--ink)}#op button{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;min-height:52px;text-align:left;border-bottom:1px solid var(--ink);font-size:16px;line-height:1.2}#op b{font:400 23px var(--h);margin-right:8px}#op svg{width:36px;height:40px}#op button:disabled{opacity:.38}
+.sub{display:flex;align-items:center}.sub span{margin-right:auto}
+#play{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}
+.bar{display:flex;align-items:center;padding:2px 2px 0 14px}.bar b{flex:1;font:400 22px var(--h);white-space:nowrap}.tx{height:46px;padding:0 8px;color:inherit;text-decoration:underline;text-underline-offset:5px;font-size:16px}
+#ms{padding:2px 14px;min-height:30px;text-align:center}
+#bw{min-height:0;position:relative}#bd{position:absolute;inset:0;width:100%;height:100%}#bd text,.pc text{font-family:var(--h)}.cl{cursor:pointer}
+.nw{animation:nw .35s;transform-box:fill-box;transform-origin:center}@keyframes nw{from{transform:scale(1.5);opacity:.2}}.wv{animation:wv 1.1s infinite alternate ease-in-out;transform-box:fill-box;transform-origin:0 50%}@keyframes wv{from{transform:skewY(-5deg)}to{transform:skewY(6deg) scaleX(.93)}}
+#hd{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:14px 10px 20px;background:var(--p2);max-width:none}#hd button{transition:transform .12s;max-width:76px;width:100%;justify-self:center}#hd svg{display:block;width:100%}#hd .on{transform:translateY(-10px)}#hd .on svg{outline:4px solid var(--ink);border-radius:6px}
+@media(min-aspect-ratio:1/1){#start{grid-template:auto 1fr auto/minmax(0,1fr) minmax(0,1fr);gap:0 5vw;padding:min(6vh,50px) 5vw}#cv{grid-column:1}#op{grid-area:1/2/3/3;align-self:center}.sub{grid-column:2}h1{font-size:clamp(60px,8.500vw,122px)}#play{grid-template:auto 1fr auto/minmax(0,1fr) minmax(280px,30%)}#bw{grid-area:1/1/4/2;margin:6px}.bar,#ms,#hd{grid-column:2;background:var(--p2)}.bar{flex-wrap:wrap}#hd{grid-template-columns:repeat(3,1fr);gap:8px 12px}#ms{padding:10px 14px}#hd button{max-width:84px}}
+@media(max-height:430px){#start{padding:10px 30px}#op button{min-height:49px}h1{font-size:62px}#hd button{max-width:62px}#hd{padding:12px 10px}}
+dialog{border:0;border-radius:4px;padding:18px;background:var(--pa);color:var(--ink);width:min(94vw,430px);max-height:94vh;overflow:auto}dialog::backdrop{background:rgba(37,35,43,.62)}dialog h2{font:400 29px/1.2 var(--h);margin-bottom:8px}dialog p{margin-bottom:9px}.go{display:block;width:100%;height:56px;background:var(--ink);color:var(--pa);font:400 22px var(--h);margin-top:8px;border-radius:3px}.fm{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:4px 0 10px}.fm div{display:flex;gap:3px}.fm svg{width:38px}.fm b{font:400 20px var(--h);display:block}.fm span{font-size:15px;line-height:1.25}
+</style>
+</head>
+<body>
+<section id="start"><h1>일곱 고개<br><em>깃발</em></h1><svg id="cv" viewBox="0 0 350 190" aria-hidden="true"></svg><div id="op"></div><div class="sub"><span id="bs"></span><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic qm" id="q1"></button></div></section>
+<main id="play" hidden>
+  <header class="bar"><b id="tt"></b><button class="tx" id="cb">조합</button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></header>
+  <p id="ms" aria-live="polite"></p>
+  <div id="bw"><svg id="bd" role="group" aria-label="일곱 고개"></svg></div>
+  <div id="hd"></div>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='seven-flags-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='seven-flags',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/* 일곱 고개 깃발: 패 = 색*9 + (수-1), 색 0~5 */
+const Fl=(()=>{
+const col=c=>c/9|0,num=c=>c%9+1;
+/* 조합의 급: 4 같은 색 이어진 수, 3 같은 수 셋, 2 같은 색, 1 이어진 수, 0 모둠 */
+function form(t){const n=t.map(num).sort((a,b)=>a-b),f=col(t[0])===col(t[1])&&col(t[1])===col(t[2]),s=n[1]===n[0]+1&&n[2]===n[1]+1;return f&&s?4:n[0]===n[2]?3:f?2:s?1:0}
+const str=t=>form(t)*30+num(t[0])+num(t[1])+num(t[2]);
+/* 온 조합 가운데 몇 등쯤인지 0~1 */
+const PC=(()=>{const h=Array(180).fill(0);let n=0;for(let a=0;a<54;a++)for(let b=a+1;b<54;b++)for(let c=b+1;c<54;c++){h[str([a,b,c])]++;n++}let s=0;return h.map(x=>{s+=x;return(s-x/2)/n})})();
+const rank=t=>PC[str(t)];
+function start(r=Math.random){const d=[...Array(54).keys()];for(let i=53;i>0;i--){const j=Math.floor(r()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return{d,h:[d.splice(0,6),d.splice(0,6)],f:[...Array(7)].map(()=>({s:[[],[]],w:-1,fst:-1})),t:0}}
+const seen=G=>{const s=new Set();G.f.forEach(f=>f.s.forEach(a=>a.forEach(c=>s.add(c))));return s};
+/* 상대가 남은 패로 이 조합을 넘어설 수 있는가 */
+function beat(part,un,S){const k=3-part.length;if(k===0)return str(part)>S;if(k===1)return un.some(a=>str([...part,a])>S);for(let i=0;i<un.length;i++)for(let j=i+1;j<un.length;j++){if(k===2){if(str([...part,un[i],un[j]])>S)return true}else for(let l=j+1;l<un.length;l++)if(str([un[i],un[j],un[l]])>S)return true}return false}
+function judge(G){const s=seen(G),un=[];for(let c=0;c<54;c++)if(!s.has(c))un.push(c);const got=[];G.f.forEach((f,i)=>{if(f.w>=0)return;for(const p of[f.fst,1-f.fst]){if(f.fst<0||f.s[p].length<3)continue;const S=str(f.s[p]);/* 비기면 먼저 채운 쪽 */if(!beat(f.s[1-p],un,p===f.fst?S:S-1)){f.w=p;got.push(i);break}}});return got}
+const win=G=>{for(const p of[0,1]){const w=G.f.map(f=>f.w===p);if(w.filter(x=>x).length>=4)return p;for(let i=0;i<5;i++)if(w[i]&&w[i+1]&&w[i+2])return p}return-1};
+const moves=(G,p)=>G.f.map((f,i)=>i).filter(i=>G.f[i].w<0&&G.f[i].s[p].length<3);
+function put(G,p,c,i){const h=G.h[p],k=h.indexOf(c);h.splice(k,1);const f=G.f[i];f.s[p].push(c);if(f.s[p].length===3&&f.fst<0)f.fst=p;if(G.d.length)h.push(G.d.pop());const got=judge(G);G.t=1-p;if(win(G)<0&&!(moves(G,1-p).length&&G.h[1-p].length))G.t=p;return got}
+/* 남은 자리를 채웠을 때 기대되는 등수. mine 은 손에 쥔 패 */
+function pot(part,mine,un,q){const k=3-part.length;if(!k)return rank(part);if(k===3)return .62;const L=[];if(k===1){for(const c of mine)L.push([rank([...part,c]),.9]);for(const c of un)L.push([rank([...part,c]),q])}else{const A=mine.map(c=>[c,.8]).concat(un.map(c=>[c,q]));for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const r=rank([...part,A[i][0],A[j][0]]);if(r>.5)L.push([r,A[i][1]*A[j][1]])}}L.sort((a,b)=>b[0]-a[0]);let p=1,e=0;for(const[r,w]of L){e+=p*w*r;p*=1-w;if(p<.02)break}return e+p*.2}
+/* sk 0~4: 높을수록 상대 쪽도 보고 덜 흔들린다 */
+function think(G,p,sk,r=Math.random){const s=seen(G),un=[];for(let c=0;c<54;c++)if(!s.has(c)&&!G.h[p].includes(c))un.push(c);const ns=[.5,.28,.14,.05,0][sk],look=sk>0,open=moves(G,p),q=.09+.05*G.d.length/42;
+ const opp=G.f.map(f=>f.w>=0?0:look?pot(f.s[1-p],[],un,q):.7);const imp=G.f.map((f,i)=>{if(sk<2)return 1;let v=1;for(const d of[-2,-1,1,2]){const g=G.f[i+d];if(g&&g.w===p)v+=.25;if(g&&g.w===1-p)v+=.25}return v});
+ const L=(a,b,full)=>1/(1+Math.exp(-(a-b)*(full?9:7)));const base=(i,h)=>{const f=G.f[i];return L(pot(f.s[p],h,un,q),opp[i])*imp[i]};
+ let best=null,bv=-1e9;for(const c of G.h[p]){const h=G.h[p].filter(x=>x!==c);const b0=open.map(i=>base(i,h)),sum=b0.reduce((a,b)=>a+b,0);open.forEach((i,k)=>{const f=G.f[i],n=[...f.s[p],c];let v=sum-b0[k]+L(pot(n,h,un,q),opp[i],1)*imp[i];/* 새 자리는 아껴 둔다 */if(!f.s[p].length)v-=.05;if(n.length===3&&sk>1&&f.s[1-p].length<2)v-=.03;v+=(r()-.5)*ns*2;if(v>bv){bv=v;best=[c,i]}})}return best}
+return{col,num,form,str,rank,start,judge,win,moves,put,pot,think,beat}})();
+
+const SU=[['청','#2563b8','#fff'],['적','#c8322b','#fff'],['황','#e9b11b','#25232b'],['백','#fdfbf3','#25232b'],['흑','#25232b','#fff'],['녹','#2c8150','#fff']];
+/* 색마다 무늬도 다르다: 물결, 불, 해, 구름, 산, 솔 */
+const MK=['M-13-3q4-6 8 0t8 0 8 0M-13 5q4-6 8 0t8 0 8 0','M0-10Q8-2 6 5 0 12-6 5-7 0-2-2-2-6 0-10z','M0-5A5 5 0 1 1-.1-5M0-11V-8M0 8V11M-11 0H-8M8 0H11M-8-8l2 2M8-8l-2 2M-8 8l2-2M8 8l-2-2','M-11 5Q-14-3-6-3-4-10 3-8 9-7 8-2 14 0 11 5z','M-13 7L-4-8 1 0 5-5 13 7z','M0-10L8 0H4L10 8H-10L-4 0H-8z'];
+const pc=(c)=>{const s=Fl.col(c),[,b,k]=SU[s],line=s===0||s===2;return`<rect x="1" y="1" width="46" height="62" rx="5" fill="${b}" stroke="#25232b" stroke-width="1.600"/><text x="24" y="29" font-size="31" text-anchor="middle" fill="${k}">${Fl.num(c)}</text><path transform="translate(24 49) scale(.95)" d="${MK[s]}" fill="${line?'none':k}" stroke="${k}" stroke-width="${line?2.600:1}" stroke-linecap="round" stroke-linejoin="round"/>`};
+const pcs=c=>`<svg class="pc" viewBox="0 0 48 64" aria-hidden="true">${pc(c)}</svg>`,nm=c=>SU[Fl.col(c)][0]+'색 '+Fl.num(c);
+const FN=['모둠','이어진 수','같은 색','같은 수 셋','같은 색 이어진 수'],FX=[[2,13,43],[12,31,5],[37,39,44],[6,15,51],[21,22,23]],FD=['세 수의 합으로 견줍니다.','색은 달라도 됩니다.','수는 아무거나.','색은 모두 다릅니다.','가장 셉니다.'];
+const OP=[['나루지기','제 패만 봅니다'],['산지기','상대 패도 살핍니다'],['포수','요긴한 고개를 노립니다'],['훈장','좀처럼 실수가 없습니다'],['대장군','빈틈이 없습니다']];
+const hat=i=>['<path d="M4 20Q20 4 36 20z" fill="#c99a4a"/>','<path d="M8 20Q8 6 20 6T32 20z" fill="#2c8150"/>','<path d="M4 20H36L30 10H10z" fill="#7a5230"/>','<path d="M2 20H38M12 20V6H28V20z" fill="#25232b" stroke="#25232b" stroke-width="3"/>','<path d="M8 22Q8 6 20 6T32 22z" fill="#c8322b"/><path d="M20 6V-2" stroke="#e9b11b" stroke-width="4"/>'][i],face=i=>`<svg viewBox="0 -3 40 46" aria-hidden="true"><circle cx="20" cy="26" r="13" fill="#f0c9a0"/>${hat(i)}<circle cx="15" cy="27" r="1.800" fill="#25232b"/><circle cx="25" cy="27" r="1.800" fill="#25232b"/>${i>2?'<path d="M14 33q6-3 12 0l-3 8h-6z" fill="'+(i>3?'#25232b':'#fdfbf3')+'"/>':'<path d="M16 33q4 3 8 0" stroke="#25232b" stroke-width="1.800" fill="none"/>'}</svg>`;
+let G=null,op=0,sel=-1,busy=true,over=true,last=-1,tk=0,first=0;
+const wait=(ms,f)=>{const id=tk;setTimeout(()=>id===tk&&f(),RM?Math.min(ms,50):ms)},keep=()=>save('now',over?null:{G,op,first}),say=t=>$('#ms').textContent=t;
+function flag(x,y,w){const c=w===0?'#c8322b':w===1?'#25232b':'#a79c7c';return`<g transform="translate(${x} ${y})"><path d="M-13-22V22" stroke="#25232b" stroke-width="3.500" stroke-linecap="round"/><g class="${w<0?'':'wv'}"><path d="M-11-21L18-11-11 0z" fill="${c}"/></g></g>`}
+function draw(){const L=innerWidth>innerHeight,o=L?30:36,CW=52,sh=64+o*2,mid=54,H=sh*2+mid+16,W=7*CW;$('#bd').setAttribute('viewBox',`0 0 ${W} ${H}`);let h='';G.f.forEach((f,i)=>{const x=i*CW,can=sel>=0&&!busy&&f.w<0&&f.s[0].length<3,cy=8+sh+mid/2;h+=`<g class="cl" data-i="${i}" role="button" aria-label="${i+1}번 고개, 내 패 ${f.s[0].map(nm).join(' ')||'없음'}, 상대 패 ${f.s[1].map(nm).join(' ')||'없음'}${f.w>=0?f.w?', 상대 차지':', 내 차지':''}"><rect x="${x+1}" y="0" width="${CW-2}" height="${H}" rx="6" fill="${f.w===0?'#efc9b4':f.w===1?'#c9c3b4':can?'#fff8e0':'#e0d8bd'}"/>`;
+ if(can)h+=`<rect x="${x+4}" y="${8+sh+mid+f.s[0].length*o}" width="44" height="60" rx="5" fill="none" stroke="#c8322b" stroke-width="2.500" stroke-dasharray="5 5"/>`;
+ h+=flag(x+26,cy+(f.w===0?8:f.w===1?-8:0),f.w);f.s[1].forEach((c,k)=>h+=`<g transform="translate(${x+2} ${8+sh-64-(2-k)*o})"><g class="${c===last?'nw':''}">${pc(c)}</g></g>`);f.s[0].forEach((c,k)=>h+=`<g transform="translate(${x+2} ${8+sh+mid+k*o})"><g class="${c===last?'nw':''}">${pc(c)}</g></g>`);h+='</g>'});$('#bd').innerHTML=h;$$('#bd .cl').forEach(e=>e.onclick=()=>place(+e.dataset.i));
+ $('#hd').innerHTML=G.h[0].map((c,i)=>`<button data-c="${c}" class="${sel===c?'on':''}" aria-label="${nm(c)}">${pcs(c)}</button>`).join('');$$('#hd button').forEach(b=>b.onclick=()=>{if(busy)return;const c=+b.dataset.c;sel=sel===c?-1:c;tone(440,0,.05,'triangle',.08);draw();turnMsg()});
+ $('#tt').textContent=`${OP[op][0]} ${G.f.filter(f=>f.w===1).length} : ${G.f.filter(f=>f.w===0).length} 나`}
+function turnMsg(){say(sel>=0?'어느 고개에 놓을까요?':G.d.length?`내 차례입니다. 남은 패 ${G.d.length}장`:'내 차례입니다. 뽑을 패가 없습니다.')}
+function sfx(got){if(got.length){tone(392,.05,.15,'triangle',.13);tone(G.f[got[0]].w===0?587:294,.18,.3,'triangle',.13);vib(20)}else{tone(200,0,.08,'triangle',.18);hiss(.04,.2,1200);vib(8)}}
+function told(got){if(!got.length)return'';return got.map(i=>i+1).join(', ')+`번 고개 깃발을 ${G.f[got[0]].w?OP[op][0]+' 쪽이':'내가'} 차지했습니다.`}
+function place(i){if(busy||over)return;const f=G.f[i];if(sel<0){say(f.w>=0?'이미 주인이 정해진 고개입니다.':'먼저 아래에서 패를 고르세요.');return}if(f.w>=0||f.s[0].length>=3){say(f.w>=0?'이미 주인이 정해진 고개입니다.':'이 고개에는 석 장을 다 놓았습니다.');tone(150,0,.1,'triangle',.1);return}
+ const c=sel;sel=-1;last=c;const got=Fl.put(G,0,c,i);sfx(got);after(got)}
+function after(got){draw();const w=Fl.win(G),stuck=!Fl.moves(G,G.t).length||!G.h[G.t].length;if(w>=0||stuck)return fin(w);keep();if(G.t===1){busy=true;draw();say(told(got)||`${OP[op][0]}, 생각 중입니다.`);wait(got.length?1200:650,()=>{const m=Fl.think(G,1,op);last=m[0];const g=Fl.put(G,1,...m);sfx(g);busy=G.t===1;after(g);if(!over&&G.t===0){busy=false;draw();say(told(g)||`${josa(OP[op][0],'이','가')} ${m[1]+1}번 고개에 놓았습니다.`)}})}else{busy=false;draw();turnMsg()}}
+function fin(w){over=true;busy=true;save('now',null);const a=G.f.filter(f=>f.w===0).length,b=G.f.filter(f=>f.w===1).length;if(w<0)w=a>b?0:1;const R=load('rec',{w:[0,0,0,0,0],l:[0,0,0,0,0],s:0,b:0});if(w)R.l[op]++,R.s=0;else{R.w[op]++;R.s++;R.b=Math.max(R.b,R.s)}save('rec',R);if(w){tone(294,.1,.3,'triangle',.12);tone(220,.35,.5,'triangle',.12);vib(30)}else{[392,494,587,784].forEach((f,i)=>tone(f,.1+i*.12,.35,'triangle',.13));vib('win')}
+ say(w?'고개를 내주었습니다.':'고개를 지켜 냈습니다.');const nx=!w&&op<4&&R.w[op]===1;wait(1100,()=>dlg(`<h2>${w?josa(OP[op][0],'이','가')+' 이겼습니다':'내가 이겼습니다'}</h2><p>깃발 ${a} 대 ${b}. ${w?'':a>=4?'네 개를 먼저 차지했습니다.':'나란한 세 고개를 이었습니다.'}</p><p>${OP[op][0]} 상대로 ${R.w[op]}승 ${R.l[op]}패${R.s>1?`, 지금 ${R.s}판을 이어 이겼습니다.`:'입니다.'}</p>${nx?`<p>${josa(OP[op+1][0],'이','가')} 겨루자고 합니다.</p>`:''}<button class="go" id="ag">${nx?josa(OP[op+1][0],'과','와')+' 겨루기':'한 판 더'}</button><button class="tx" id="ho">처음 화면</button>`,{ag:()=>begin(nx?op+1:op),ho:home},1))}
+function begin(o,s){tk++;op=o;over=false;sel=-1;last=-1;if(s){G=s.G;first=s.first}else{G=Fl.start();first=1-first;G.t=first}$('#start').hidden=true;$('#play').hidden=false;busy=G.t===1;after([]);if(!s&&G.t===0)say('패를 고르고, 놓을 고개를 누르세요.')}
+function home(){tk++;$('#play').hidden=true;$('#start').hidden=false;const R=load('rec',{w:[0,0,0,0,0],l:[0,0,0,0,0],s:0,b:0}),n=load('now',null);$('#op').innerHTML=OP.map((o,i)=>{const ok=!i||R.w[i-1]>0;return`<button data-i="${i}" ${ok?'':'disabled'}>${face(i)}<span><b>${o[0]}</b>${ok?o[1]:josa(OP[i-1][0],'을','를')+' 이기면 열립니다'}</span><span>${n&&n.op===i?'이어서':R.w[i]+R.l[i]?`${R.w[i]}승 ${R.l[i]}패`:''}</span></button>`}).join('');$$('#op button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,n=load('now',null);begin(i,n&&n.op===i?n:null)});$('#bs').textContent=R.b>1?`최고 ${R.b}연승`:''}
+const comb=()=>`<div class="fm">${[4,3,2,1,0].map(i=>`<div>${FX[i].map(pcs).join('')}</div><span><b>${FN[i]}</b>${FD[i]}</span>`).join('')}</div>`;
+const help=()=>dlg(`<h2>깃발 차지하는 법</h2><p>한 차례에 패 한 장을 아무 고개에나 놓습니다. 고개마다 석 장씩 놓고, 더 센 조합이 깃발을 가집니다.</p>${comb()}<p>깃발 네 개를 모으거나 나란한 세 고개를 이으면 이깁니다. 조합이 같으면 합이 큰 쪽, 그마저 같으면 먼저 채운 쪽입니다.</p><p>남은 패로는 절대 넘을 수 없는 고개는 미리 주인이 정해집니다.</p><button class="go" id="x">알겠습니다</button>`,{x:0});
+$('#q1').onclick=help;$('#cb').onclick=()=>dlg(`<h2>센 조합부터</h2>${comb()}<p>네 개 또는 나란한 셋이면 이깁니다.</p><button class="go" id="x">닫기</button>`,{x:0});$('#quit').onclick=home;addEventListener('resize',()=>{if(G&&!$('#play').hidden)draw()});
+/* 첫 화면: 일곱 봉우리와 깃발 */
+{let h='';const X=[25,75,125,175,225,275,325],Y=[92,70,96,52,88,64,98];h+=`<path d="M-600 190V140L${X.map((x,i)=>`${x-25} ${i%2?150:140} ${x} ${Y[i]}`).join(' ')} 350 145 950 140V190z" fill="#25232b"/><path d="M-600 190V172L${X.map((x,i)=>`${x-25} ${174} ${x} ${Y[i]+52}`).join(' ')} 350 174 950 172V190z" fill="#4b4a4f"/>`;X.forEach((x,i)=>{h+=`<g transform="translate(${x+9} ${Y[i]-20}) scale(.95)"><path d="M-10-22V24" stroke="#25232b" stroke-width="3.500" stroke-linecap="round"/><g class="wv"><path d="M-9-21L20-11-9 0z" fill="${['#2563b8','#c8322b','#e9b11b','#c8322b','#25232b','#2c8150','#fdfbf3'][i]}" stroke="#25232b" stroke-width="1.500"/></g></g>`});$('#cv').innerHTML=h}
+home();
+</script>
+</body>
+</html>
