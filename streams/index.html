@@ -10,186 +10,210 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* VOICE: 거실 보드게임 밤 — 차분하지만 긴장감 있게
-   IDEA: 숫자 타일을 강줄기처럼 이어 붙이는 기록지
-   PICTURE: 진행자 화면의 큰 타일 한 장, 참가자 폰의 20칸 기록지
-   COLOUR/TYPE: 깊은 청록 바탕, 크림색 종이와 타일, 산호색 버튼 / Do Hyeon + Noto Sans KR
-   LAYOUT: 진행자는 타일+QR 2단, 아래 참가자·결과·타일 현황 / 참가자는 타일-기록지-버튼 1단 */
-:root{--bg:#0e4a4f;--bg2:#072528;--ink:#fff;--mut:rgba(255,255,255,.72);--acc:#ff7a45;--accd:#b54a1c;--paper:#fbf6ea;--line:#e2d8c3;--dark:#163032;--ok:#41d39a;
-  --lo:#3d8fe0;--mid:#1fa874;--hi:#e8772a;--jk:#d9a400;--b0:#bfe3ff;--b1:#ffe08a;--b2:#c6efbf}
+   IDEA: 숫자 타일을 강줄기처럼 이어 붙이는 ㄹ자 기록지
+   LAYOUT: 진행자·참가자 모두 한 화면(100dvh)에 스크롤 없이. 규칙·남은 타일·결과는 창으로 */
+:root{--bg:#0e4a4f;--bg2:#072528;--ink:#fff;--mut:rgba(255,255,255,.75);--acc:#e0571f;--accd:#9c3a12;--paper:#fbf6ea;--line:#e2d8c3;--dark:#163032;--ok:#41d39a;
+  --lo:#2f74c0;--mid:#12805a;--hi:#c4581a;--jk:#a87d00;--b0:#bfe3ff;--b1:#ffe08a;--b2:#c6efbf;--panel:rgba(0,20,22,.3);--pline:rgba(255,255,255,.1);--path:#d6cbb2}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg2)}
-body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip;
+body{margin:0;color:var(--ink);font:16px/1.5 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip;
   background:radial-gradient(ellipse at 85% -10%,#17707a 0,var(--bg) 45%,var(--bg2) 100%) fixed}
 .disp{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-weight:400}
 h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
-h1{font-size:clamp(30px,4vw,44px)} h2{font-size:20px}
+h2{font-size:18px}
+p{margin:0}
 .view{display:none}
-[data-mode=host] #hostView,[data-mode=player] #playView,[data-mode=remote] #remoteView{display:block}
-.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px)}
-.narrow{max-width:540px}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.top h1{margin-right:auto}
+[data-mode=host] #hostView,[data-mode=player] #playView{display:flex}
+[data-mode=remote] #remoteView{display:block}
 .mut{color:var(--mut)}
-.panel{background:rgba(0,20,22,.3);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:clamp(16px,2.4vw,28px);margin-bottom:18px}
-.panel[hidden]{display:none}
-.btn{min-height:48px;padding:0 22px;border:0;border-radius:14px;font:700 17px 'Noto Sans KR',sans-serif;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 4px 0 var(--accd);transition:transform .08s}
+.panel{background:var(--panel);border:1px solid var(--pline);border-radius:22px;padding:16px 20px}
+[hidden]{display:none!important}
+.btn{min-height:48px;padding:0 20px;border:0;border-radius:14px;font:700 17px 'Noto Sans KR',sans-serif;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 4px 0 var(--accd);transition:transform .08s}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accd)}
-.btn:focus-visible,input:focus-visible,.cell:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.btn.big{min-height:64px;font-size:22px;padding:0 30px}
+.btn:focus-visible,input:focus-visible,.cell:focus-visible,.x:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn.big{min-height:60px;font-size:21px}
 .btn.ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
 .btn.sm{min-height:44px;font-size:15px;padding:0 16px}
-.btn:disabled{opacity:.35;cursor:default;transform:none}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
 .btn.warn{background:#ffd23f;color:#2a2000;box-shadow:0 4px 0 #a88a12}
-.btn[hidden]{display:none}
 .link{background:none;border:0;color:var(--mut);text-decoration:underline;font:inherit;cursor:pointer;min-height:44px}
-.net{font-size:14px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12)}
+.net{font-size:14px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.12)}
 .net.ok::before,.net.bad::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--ok)}
 .net.bad::before{background:#ff5a5f}
-.toggle{display:flex;align-items:center;gap:8px;color:var(--mut);cursor:pointer;min-height:44px}
-.toggle input{width:22px;height:22px;accent-color:var(--acc)}
+.toggle{display:flex;align-items:center;gap:8px;color:var(--mut);cursor:pointer;min-height:44px;font-size:14px}
+.toggle input{width:20px;height:20px;accent-color:var(--acc)}
+.pill{font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);white-space:nowrap}
 /* 타일 */
-.tile{--s:64px;width:var(--s);height:var(--s);border-radius:18%;display:grid;place-items:center;background:var(--paper);color:var(--tc);
-  font:400 calc(var(--s)*.55)/1 'Do Hyeon',sans-serif;box-shadow:inset 0 calc(var(--s)*-.06) 0 var(--tc),0 calc(var(--s)*.08) calc(var(--s)*.14) rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+.tile{--s:64px;width:var(--s);height:var(--s);flex:none;border-radius:18%;display:grid;place-items:center;background:var(--paper);color:var(--tc);
+  font:400 calc(var(--s)*.58)/1 'Do Hyeon',sans-serif;box-shadow:inset 0 calc(var(--s)*-.06) 0 var(--tc),0 calc(var(--s)*.08) calc(var(--s)*.14) rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
 .tile.blank{background:rgba(255,255,255,.12);color:rgba(255,255,255,.6);box-shadow:none;border:2px dashed rgba(255,255,255,.35)}
-.tile.huge{--s:clamp(160px,22vw,250px);margin:0 auto}
 .pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{0%{transform:scale(.3) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-@media(prefers-reduced-motion:reduce){.pop,.shake{animation:none!important}}
-/* 진행자 */
-.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
-.hgrid .panel{margin:0}
-.stage{text-align:center;display:flex;flex-direction:column;gap:14px;justify-content:center}
-.ctrls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
-.join{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
-.qr{background:#fff;padding:14px;border-radius:18px;display:inline-block;line-height:0}
-.qr img,.qr canvas{width:min(280px,62vw)!important;height:auto!important}
-.code{margin:0;font-size:18px}.code b{font-size:36px;letter-spacing:.12em;margin-left:8px;color:var(--acc)}
-.warnbox{background:#ff5a5f;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;margin:0;text-align:left}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-.pl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.13);border-radius:999px;padding:7px 14px;font-weight:700}
-.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
-.chip.off{opacity:.5}.chip.off .dot{background:#999}
-.chip b{font-weight:400;color:var(--mut);font-size:14px}
-.chip.done{background:rgba(65,211,154,.25)}
-.chip.wait{box-shadow:0 0 0 2px #ffd23f inset}
-.empty{color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.pop,.shake,.cell.new{animation:none!important}}
 .seq{display:flex;flex-wrap:wrap;gap:8px}
-.seq .tile{--s:46px}
+.seq .tile{--s:clamp(30px,5vh,46px)}
 .seq .tile.last{outline:3px solid #ffd23f;outline-offset:2px}
-.left{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px}
+.left{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:8px 6px}
 .lt{display:flex;flex-direction:column;align-items:center;gap:3px}
-.lt .tile{--s:40px}
+.lt .tile{--s:clamp(26px,4.4vh,42px)}
 .lt.gone .tile{opacity:.22;box-shadow:none}
 .lt i{display:flex;gap:3px;height:6px}
 .lt i span{width:6px;height:6px;border-radius:50%;background:var(--mut)}
 .lt i span.used{background:rgba(255,255,255,.18)}
-.res{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.res li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:rgba(255,255,255,.08);border-radius:16px;padding:10px 14px}
-.res li.first{background:rgba(255,210,63,.2);box-shadow:0 0 0 2px #ffd23f inset}
-.res .rk{font:400 28px 'Do Hyeon',sans-serif;text-align:center}
+.box .lt i span{background:#7d8a8a}.box .lt i span.used{background:#dfe3e3}
+.pts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:13px}
+.pts span{background:rgba(22,48,50,.07);border-radius:8px;padding:4px 6px;text-align:center}
+.pts b{display:block;font:400 18px 'Do Hyeon',sans-serif;color:var(--acc)}
+/* 결과 */
+.res{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.res li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;background:rgba(22,48,50,.06);border-radius:14px;padding:8px 12px}
+.res li.first{background:#fff4c7;box-shadow:0 0 0 2px #e0b400 inset}
+.res li.me{box-shadow:0 0 0 2px var(--acc) inset}
+.res .rk{font:400 26px 'Do Hyeon',sans-serif;text-align:center}
 .res .nm{font-weight:700}
-.res .sc{font:400 30px 'Do Hyeon',sans-serif;color:#ffd23f}
-.strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;margin-top:6px}
-.strip span{background:var(--paper);color:var(--dark);border-radius:4px;text-align:center;font:400 clamp(10px,1.2vw,15px)/1.7 'Do Hyeon',sans-serif}
-.strip span.b0{background:var(--b0)}.strip span.b1{background:var(--b1)}.strip span.b2{background:var(--b2)}
-.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-/* 모달 */
+.res .sc{font:400 28px 'Do Hyeon',sans-serif;color:var(--acc)}
+.strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;margin-top:5px}
+.strip span{background:#efe9dc;color:var(--dark);border-radius:4px;text-align:center;font:400 clamp(9px,1.1vw,14px)/1.7 'Do Hyeon',sans-serif}
+.b0{background:var(--b0)!important}.b1{background:var(--b1)!important}.b2{background:var(--b2)!important}
+/* 창 */
 .modal{position:fixed;inset:0;background:rgba(0,10,12,.78);display:none;place-items:center;z-index:20;padding:16px}
 .modal.open{display:grid}
-.box{background:#fff;color:var(--dark);border-radius:24px;padding:24px;max-width:380px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
-.box p{margin:0;font-size:15px}
-.box .qr{box-shadow:0 0 0 2px #e3e6e5}
-/* 참가자 */
-#joinBox{display:flex;flex-direction:column;gap:14px}
-#joinBox[hidden],#game[hidden]{display:none}
+.box{background:#fff;color:var(--dark);border-radius:24px;padding:20px;width:min(620px,100%);max-height:calc(100dvh - 32px);overflow:auto;display:flex;flex-direction:column;gap:12px}
+.box.narrow{width:min(380px,100%);text-align:center;align-items:center}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.boxhead h3{font-size:26px}
+.x{min-width:44px;min-height:44px;border:0;background:#eef1f0;color:var(--dark);border-radius:12px;font:700 20px 'Noto Sans KR',sans-serif;cursor:pointer}
+.box .lt .tile{box-shadow:inset 0 calc(var(--s)*-.06) 0 var(--tc);border:1px solid #e6e0d2}
+/* 진행자: 한 화면 */
+#hostView{height:100vh;height:100dvh;flex-direction:column;gap:14px;padding:clamp(12px,2vw,26px);overflow:hidden}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:clamp(28px,3vw,40px);margin-right:4px}
+.top .sp{margin-right:auto}
+.hmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(280px,420px) minmax(0,1fr) minmax(230px,300px);gap:14px}
+.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.8vh,16px);text-align:center}
+.stage .tile{--s:clamp(110px,28vh,240px)}
+.stage .btn{width:100%}
+#hCount{font-size:clamp(16px,2.2vh,20px);font-weight:700}
+#hRound{font-size:15px}
+.mid{display:flex;flex-direction:column;gap:14px;min-height:0}
+.mid .panel{padding:14px 18px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+#plPanel{flex:none;max-height:36%;overflow:auto}
+#leftPanel{flex:1;min-height:0;overflow:auto}
+.pl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.13);border-radius:999px;padding:6px 13px;font-weight:700;font-size:15px}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.chip.off{opacity:.5}.chip.off .dot{background:#999}
+.chip b{font-weight:400;color:rgba(255,255,255,.85);font-size:13px}
+.chip.done{background:rgba(65,211,154,.25)}
+.chip.wait{box-shadow:0 0 0 2px #ffd23f inset}
+.empty{color:var(--mut)}
+.join{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.join h2{font-size:clamp(22px,2.4vw,28px);line-height:1.25}
+.qr{background:#fff;padding:12px;border-radius:16px;display:inline-block;line-height:0}
+.qr img,.qr canvas{width:min(220px,28vh)!important;height:auto!important}
+.box .qr img,.box .qr canvas{width:min(260px,60vw)!important}
+.code{font-size:16px}.code b{font-size:clamp(26px,4vh,34px);letter-spacing:.12em;margin-left:6px;color:#ff9a72}
+.warnbox{background:#ff5a5f;color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;text-align:left}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media (max-width:1000px),(max-height:600px){
+  #hostView{height:auto;overflow:visible}
+  .hmain{grid-template-columns:minmax(0,1fr)}
+  #plPanel,#leftPanel{max-height:none;overflow:visible}
+}
+/* 참가자: 한 화면 */
+#playView{height:100vh;height:100dvh;flex-direction:column;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;overflow:hidden}
+.ptop{display:flex;align-items:center;gap:8px;flex:none}
+.ptop h1{font-size:24px;margin-right:auto}
+#joinBox{display:flex;flex-direction:column;gap:14px;margin-top:8px}
 input[type=text]{min-height:56px;border-radius:14px;border:0;padding:0 16px;font:700 18px 'Noto Sans KR',sans-serif;width:100%}
-.pTop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-bottom:16px}
-.pTop .tile{--s:104px}
-#pStatus{margin:0;font-weight:700;font-size:17px}
-#pSub{margin:4px 0 0;font-size:14px}
-#pNet{display:inline-block;margin:0 0 12px}
+#game{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+#pNet{align-self:flex-start;flex:none}
 #pNet:empty{display:none}
-.sheet{background:var(--paper);border-radius:24px;padding:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;box-shadow:0 24px 40px rgba(0,0,0,.4)}
-.cell{aspect-ratio:1.1;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--dark);position:relative;cursor:default;padding:0;-webkit-tap-highlight-color:transparent;
-  font:400 clamp(28px,9vw,42px)/1 'Do Hyeon',sans-serif;display:grid;place-items:center}
-.cell small{position:absolute;top:4px;left:7px;font:700 11px 'Noto Sans KR',sans-serif;color:#a89f8b}
+.pcard{display:flex;align-items:center;gap:12px;padding:10px 12px;flex:none}
+.pcard .tile{--s:clamp(60px,11vh,92px)}
+#pStatus{font-weight:700;font-size:17px}
+#pSub{font-size:13px;color:var(--mut);margin-top:2px}
+#pGain{font-size:13px;font-weight:700;color:#ffd23f;margin-top:2px}
+#pGain:empty{display:none}
+.sheet{flex:1;min-height:0;background:var(--paper);border-radius:20px;padding:10px;display:flex;flex-direction:column;box-shadow:0 18px 32px rgba(0,0,0,.4)}
+.srow{flex:1;min-height:0;position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.srow::before{content:'';position:absolute;top:50%;height:6px;margin-top:-3px;left:calc((100% - 32px)/10);right:calc((100% - 32px)/10);background:var(--path);border-radius:3px}
+.sturn{flex:none;height:10px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sturn i{width:6px;background:var(--path);justify-self:center}
+.sturn.r i{grid-column:5}.sturn.l i{grid-column:1}
+.cell{position:relative;z-index:1;height:100%;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--dark);padding:0;display:grid;place-items:center;
+  font:400 clamp(22px,min(8vw,5.5vh),40px)/1 'Do Hyeon',sans-serif;cursor:default;-webkit-tap-highlight-color:transparent}
+.cell small{position:absolute;top:3px;left:6px;font:700 11px/1.2 'Noto Sans KR',sans-serif;color:#5f5643}
+.cell em{position:absolute;top:3px;right:5px;font:normal 700 10px/1.2 'Noto Sans KR',sans-serif;color:#5f5643}
+.cell .jv{position:absolute;bottom:3px;right:5px;font:700 10px/1.2 'Noto Sans KR',sans-serif;color:#6b5a14}
 .cell.can{cursor:pointer;border-style:dashed;border-color:#c9bea5;background:#fffdf7}
 .cell.sel{border:3px solid var(--acc);background:#fff1ea}
-.cell.sel .pv{opacity:.55}
-.cell.b0{background:var(--b0);border-color:var(--b0)}.cell.b1{background:var(--b1);border-color:var(--b1)}.cell.b2{background:var(--b2);border-color:var(--b2)}
+.cell.sel small{color:#b23c12}
+.cell.sel .pv{opacity:.45}
+.cell.b0{border-color:var(--b0)}.cell.b1{border-color:var(--b1)}.cell.b2{border-color:var(--b2)}
 .cell.new{animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
-.cell .jv{position:absolute;bottom:3px;right:7px;font:700 11px 'Noto Sans KR',sans-serif;color:#7a6a2a}
 .shake{animation:shake .25s 2}
-.pBot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
-#pScore{font-size:30px;line-height:1}
-#pScore small{display:block;font:400 13px 'Noto Sans KR',sans-serif;color:var(--mut);margin-top:4px}
-#bPlace{flex:1;max-width:260px}
-#pRes{margin-top:18px}
-#pSpect{text-align:center}
-.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;font-size:13px}
-.legend span{background:rgba(255,255,255,.12);border-radius:999px;padding:3px 10px}
-.pts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:13px;margin-top:8px}
-.pts span{background:rgba(255,255,255,.08);border-radius:8px;padding:4px 6px;text-align:center}
-.pts b{display:block;font:400 18px 'Do Hyeon',sans-serif;color:#ffd23f}
+.legend{flex:none;display:flex;gap:6px;flex-wrap:wrap;max-height:54px;overflow:hidden;font-size:12px}
+.legend:empty{display:none}
+.legend span{border-radius:999px;padding:2px 10px;font-weight:700;color:var(--dark)}
+.pbot{flex:none;display:flex;gap:10px}
+.pbot .ghost{flex:none}
+.pbot .grow{flex:1}
+#pSpect{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:6px}
 /* 리모컨 */
-.rbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#remoteView{max-width:540px;margin:0 auto;padding:16px}
+#remoteView .stage{padding:20px}
+.rbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .rbtns #rDraw{grid-column:1/-1;min-height:96px;font-size:28px}
 #rNet{display:inline-block;margin:0 0 12px}#rNet:empty{display:none}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--dark);color:#fff;padding:12px 20px;border-radius:14px;font-weight:700;transition:transform .25s;z-index:40;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:var(--dark);color:#fff;padding:12px 20px;border-radius:14px;font-weight:700;transition:transform .25s;z-index:40;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .toast.on{transform:translate(-50%,0)}
 .fatal{padding:40px 20px;text-align:center}
-@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.strip span{font-size:9px}.res li{grid-template-columns:36px minmax(0,1fr) auto;gap:8px}}
+#remoteView .tile{--s:clamp(140px,40vw,220px);margin:0 auto}
 </style>
 </head>
 <body>
 
-<section id="hostView" class="wrap view">
+<section id="hostView" class="view">
   <header class="top">
     <h1 class="disp">스트림즈</h1>
-    <span id="net" class="net">서버 연결 중</span>
+    <span id="net" class="net">서버 연결 중</span><span class="sp"></span>
+    <button class="btn ghost sm" id="bRules">규칙 · 점수표</button>
     <button class="btn ghost sm" id="bHostQR">진행자 QR</button>
   </header>
-  <div class="hgrid">
+  <div class="hmain">
     <div class="panel stage">
+      <p id="hRound" class="mut"></p>
       <div id="hTile"></div>
-      <p id="hCount" class="mut" style="margin:0"></p>
-      <div class="ctrls">
-        <button class="btn big" id="bStart">게임 시작</button>
-        <button class="btn big" id="bDraw">다음 타일</button>
+      <p id="hCount"></p>
+      <button class="btn big" id="bStart">게임 시작</button>
+      <button class="btn big" id="bDraw">다음 타일</button>
+      <button class="btn big" id="bResult" hidden>결과 보기</button>
+      <label class="toggle"><input type="checkbox" id="autoNext"> 모두 놓으면 자동으로 다음 타일</label>
+    </div>
+    <div class="mid">
+      <div class="panel" id="plPanel">
+        <div class="row"><h2>참가자</h2><span id="pCount" class="mut"></span></div>
+        <ul id="pList" class="pl"></ul>
       </div>
-      <label class="toggle" style="justify-content:center"><input type="checkbox" id="autoNext"> 모두 놓으면 자동으로 다음 타일</label>
+      <div class="panel">
+        <div class="row"><h2>나온 타일</h2><span id="seqInfo" class="mut"></span></div>
+        <div id="seq" class="seq"></div>
+      </div>
+      <div class="panel" id="leftPanel">
+        <div class="row"><h2>남은 타일</h2><span class="mut">점 하나 = 남은 1장</span></div>
+        <div id="left" class="left"></div>
+      </div>
     </div>
     <div class="panel join">
-      <h2 class="disp" style="font-size:clamp(24px,2.6vw,32px)">폰 카메라로 찍고 참가하세요</h2>
+      <h2 class="disp">폰 카메라로 찍고<br>참가하세요</h2>
       <div id="qrJoin" class="qr"></div>
       <p class="code">방 코드<b id="hCode" class="disp"></b></p>
+      <p class="mut" style="font-size:13px">게임 중에 들어온 사람은<br>다음 게임부터 참가해요</p>
       <p id="fileWarn" class="warnbox" hidden>지금은 내 기기의 파일로 열려 있어서 다른 폰이 이 QR로 들어올 수 없어요. 파일을 웹에 올린 뒤 그 주소로 열어 주세요.</p>
     </div>
-  </div>
-  <div class="panel" id="resPanel" style="margin-top:18px" hidden>
-    <div class="row"><h2 class="disp" style="font-size:28px">최종 결과</h2><span class="mut">색이 같은 칸이 하나의 줄(스트림)이에요</span></div>
-    <ol id="res" class="res"></ol>
-  </div>
-  <div class="panel" style="margin-top:18px">
-    <div class="row"><h2>참가자</h2><span id="pCount" class="mut"></span></div>
-    <ul id="pList" class="pl"></ul>
-  </div>
-  <div class="panel">
-    <div class="row"><h2>나온 타일</h2><span id="seqInfo" class="mut"></span></div>
-    <div id="seq" class="seq"></div>
-    <details style="margin-top:14px" open>
-      <summary>남은 타일 (점 하나 = 남은 1장)</summary>
-      <div id="left" class="left"></div>
-    </details>
-  </div>
-  <div class="panel">
-    <h2 style="margin-bottom:6px">규칙</h2>
-    <p class="mut" style="margin:0">타일 40장(1–10, 11–19는 2장씩, 20–30, 조커 ★ 1장) 중 20장을 뽑아요. 타일이 나올 때마다 모두 자기 기록지 빈칸 하나에 그 숫자를 적고, 한 번 적으면 바꿀 수 없어요. 20칸이 다 차면 왼쪽에서 오른쪽으로 숫자가 작아지지 않고 이어진 칸(같은 숫자 포함)이 한 줄이 되고, 줄 길이마다 점수를 받아요. 조커는 어떤 숫자로도 쓸 수 있어요.</p>
-    <div id="ptsTable" class="pts"></div>
   </div>
   <div class="foot">
     <button class="btn ghost sm" id="bRound">새 게임</button>
@@ -198,16 +222,41 @@ input[type=text]{min-height:56px;border-radius:14px;border:0;padding:0 16px;font
 </section>
 
 <div id="mHost" class="modal" role="dialog" aria-modal="true" aria-labelledby="mHostT">
-  <div class="box">
+  <div class="box narrow">
     <h3 id="mHostT" class="disp" style="font-size:28px">진행자 리모컨</h3>
-    <p>진행자 폰으로 찍으면 폰에서 타일을 뽑을 수 있어요. 참가자에게는 보여주지 마세요.</p>
+    <p style="font-size:15px">진행자 폰으로 찍으면 폰에서 타일을 뽑을 수 있어요. 참가자에게는 보여주지 마세요.</p>
     <div id="qrHost" class="qr"></div>
-    <button class="btn" id="mClose">닫기</button>
+    <button class="btn" data-close>닫기</button>
   </div>
 </div>
 
-<section id="playView" class="wrap view narrow">
-  <header class="top"><h1 class="disp">스트림즈</h1><span class="mut">방 <b id="pRoom"></b></span></header>
+<div id="mRules" class="modal" role="dialog" aria-modal="true" aria-labelledby="mRulesT">
+  <div class="box">
+    <div class="boxhead"><h3 id="mRulesT" class="disp">규칙 · 점수표</h3><button class="x" data-close aria-label="닫기">×</button></div>
+    <p style="font-size:15px">타일 40장(1–10, 11–19는 2장씩, 20–30, 조커 ★ 1장) 중 20장을 뽑아요. 타일이 나올 때마다 모두 자기 기록지 빈칸 하나에 그 숫자를 적고, 한 번 적으면 바꿀 수 없어요. 기록지는 1번부터 20번까지 ㄹ자로 이어져 있어요. 20칸이 다 차면 숫자가 작아지지 않고 이어진 칸(같은 숫자 포함)이 한 줄이 되고, 줄 길이마다 점수를 받아요. 조커는 가장 유리한 숫자로 계산돼요.</p>
+    <div class="pts ptsT"></div>
+  </div>
+</div>
+
+<div id="mRes" class="modal" role="dialog" aria-modal="true" aria-labelledby="mResT">
+  <div class="box">
+    <div class="boxhead"><h3 id="mResT" class="disp">최종 결과</h3><button class="x" data-close aria-label="닫기">×</button></div>
+    <p class="hint" style="font-size:14px;color:#4b5b5c">색이 같은 칸이 하나의 줄이에요</p>
+    <ol class="res resL"></ol>
+  </div>
+</div>
+
+<div id="mMore" class="modal" role="dialog" aria-modal="true" aria-labelledby="mMoreT">
+  <div class="box">
+    <div class="boxhead"><h3 id="mMoreT" class="disp">남은 타일 · 점수표</h3><button class="x" data-close aria-label="닫기">×</button></div>
+    <p style="font-size:14px;color:#4b5b5c">점 하나 = 남은 1장. 숫자가 작아지지 않고 이어진 칸이 한 줄이에요. 줄이 길수록 점수가 크게 올라요.</p>
+    <div id="pLeft" class="left"></div>
+    <div class="pts ptsT"></div>
+  </div>
+</div>
+
+<section id="playView" class="view">
+  <header class="ptop"><h1 class="disp">스트림즈</h1><span class="pill">방 <b id="pRoom"></b></span><span id="pRoundChip" class="pill" hidden></span></header>
   <form id="joinBox" class="panel">
     <h2 class="disp" style="font-size:28px">닉네임을 정하고 입장하세요</h2>
     <input type="text" id="pName" maxlength="12" placeholder="닉네임 (12자까지)" autocomplete="nickname" required>
@@ -215,33 +264,25 @@ input[type=text]{min-height:56px;border-radius:14px;border:0;padding:0 16px;font
   </form>
   <div id="game" hidden>
     <p id="pNet" class="net bad"></p>
-    <div class="pTop">
+    <div class="panel pcard">
       <div id="pTile"></div>
-      <div><p id="pStatus">입장하는 중…</p><p id="pSub" class="mut"></p></div>
+      <div><p id="pStatus">입장하는 중…</p><p id="pSub"></p><p id="pGain"></p></div>
     </div>
-    <div id="pSpect" class="panel" hidden><h2 class="disp" style="font-size:24px">게임이 이미 진행 중이에요</h2><p class="mut" style="margin:6px 0 0">다음 게임부터 함께할 수 있어요. 화면을 켜 두고 기다려 주세요.</p></div>
-    <div id="sheetWrap">
-      <div id="sheet" class="sheet" aria-label="내 기록지"></div>
-      <div class="pBot"><span id="pScore" class="disp"></span><button id="bPlace" class="btn big" disabled>칸을 고르세요</button></div>
-      <div id="pRuns" class="legend"></div>
+    <div id="pSpect" class="panel" hidden><h2 class="disp" style="font-size:24px">게임이 이미 진행 중이에요</h2><p class="mut">다음 게임부터 함께할 수 있어요. 화면을 켜 두고 기다려 주세요.</p></div>
+    <div id="sheet" class="sheet" aria-label="내 기록지"></div>
+    <div id="pRuns" class="legend"></div>
+    <div class="pbot">
+      <button class="btn ghost" id="bMore">남은 타일</button>
+      <button class="btn big grow" id="bPlace" disabled>칸을 고르세요</button>
+      <button class="btn big grow" id="bRes" hidden>순위 보기</button>
     </div>
-    <div id="pRes" class="panel" hidden><h2 class="disp" style="font-size:24px;margin-bottom:10px">순위</h2><ol id="pResList" class="res"></ol></div>
-    <details class="panel" style="padding-top:8px;padding-bottom:8px">
-      <summary>남은 타일 보기</summary>
-      <div id="pLeft" class="left" style="margin:8px 0"></div>
-    </details>
-    <details class="panel" style="padding-top:8px;padding-bottom:8px">
-      <summary>점수표 · 규칙</summary>
-      <p class="mut" style="margin:4px 0 0;font-size:14px">숫자가 작아지지 않고 이어진 칸(같은 숫자 포함)이 한 줄이에요. 줄이 길수록 점수가 크게 올라요. 조커 ★는 가장 점수가 높아지는 숫자로 자동 계산돼요.</p>
-      <div id="pPts" class="pts" style="margin-bottom:8px"></div>
-    </details>
   </div>
 </section>
 
-<section id="remoteView" class="wrap view narrow">
-  <header class="top"><h1 class="disp">진행자 리모컨</h1><span class="mut">방 <b id="rRoom"></b></span></header>
+<section id="remoteView" class="view">
+  <header class="top" style="margin-bottom:14px"><h1 class="disp sp">진행자 리모컨</h1><span class="mut">방 <b id="rRoom"></b></span></header>
   <p id="rNet" class="net bad">연결 중…</p>
-  <div class="panel stage"><div id="rTile"></div><p id="rInfo" class="mut" style="margin:0"></p></div>
+  <div class="panel stage"><div id="rTile"></div><p id="rInfo" class="mut"></p></div>
   <div class="rbtns">
     <button class="btn big" id="rDraw">다음 타일</button>
     <button class="btn" id="rStart">게임 시작</button>
@@ -317,9 +358,16 @@ function stripHTML(slots){
   return `<div class="strip">${slots.map((v, i) => `<span class="${b[i] >= 0 ? 'b' + b[i] : ''}">${v === null ? '' : label(v)}</span>`).join('')}</div>`;
 }
 function resHTML(list){
-  return list.map(r => `<li class="${r.rank === 1 ? 'first' : ''}"><span class="rk">${r.rank}</span><div><div class="nm">${esc(r.name)}</div>${r.slots ? stripHTML(r.slots) : ''}</div><span class="sc">${r.score}점</span></li>`).join('');
+  return list.map(r => `<li class="${r.rank === 1 ? 'first' : ''}${r.me ? ' me' : ''}"><span class="rk">${r.rank}</span><div><div class="nm">${esc(r.name)}</div>${r.slots ? stripHTML(r.slots) : ''}</div><span class="sc">${r.score}점</span></li>`).join('');
 }
 function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
+function openM(id){ $(id).classList.add('open'); }
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest && t.closest('[data-close]')) t.closest('.modal').classList.remove('open');
+  else if (t.classList && t.classList.contains('modal')) t.classList.remove('open');
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open')); });
 function twice(btn, fn){
   const lbl = btn.textContent;
   btn.addEventListener('click', () => {
@@ -377,7 +425,7 @@ function host(){
   let S = store.get('st-host');
   if (!S || !S.code) S = {code:rid(5), key:rid(10), players:{}, bag:[], drawn:[], phase:'lobby', autoNext:true};
   const conns = new Map();
-  let mc, nextT = null, shown, lastOn = '';
+  let mc, nextT = null, shown, lastOn = '', resShown = false;
   const save = () => store.set('st-host', S);
   const base = () => location.href.split('#')[0].split('?')[0];
   const joinURL = () => base() + '?room=' + S.code;
@@ -507,11 +555,14 @@ function host(){
 
   function render(){
     const cur = S.drawn.length ? S.drawn[S.drawn.length - 1] : null, key = S.phase + S.drawn.length;
-    if (key !== shown) { $('#hTile').innerHTML = tileHTML(S.phase === 'lobby' ? null : cur, 'huge' + (cur !== null && S.phase === 'play' ? ' pop' : '')); shown = key; }
+    if (key !== shown) { $('#hTile').innerHTML = tileHTML(S.phase === 'lobby' ? null : cur, cur !== null && S.phase === 'play' ? 'pop' : ''); shown = key; }
     const act = active(), wait = waiting(), on = online();
+    $('#hRound').textContent = S.phase === 'lobby' ? '대기 중' : S.phase === 'end' ? '20 / 20 · 게임 끝' : `${S.drawn.length} / ${DRAWS}번째 타일`;
     $('#hCount').textContent = S.phase === 'lobby' ? '참가자가 모이면 게임을 시작하세요'
-      : S.phase === 'end' ? '게임 끝! 아래에서 결과를 확인하세요'
-      : `${S.drawn.length} / ${DRAWS}번째 타일 · ${act.length - wait.length} / ${act.length}명 놓음`;
+      : S.phase === 'end' ? '게임 끝! 결과를 확인하세요'
+      : `${act.length - wait.length} / ${act.length}명 놓음`;
+    $('#bResult').hidden = S.phase !== 'end';
+    $('#autoNext').parentNode.hidden = S.phase === 'end';
     $('#bStart').hidden = S.phase !== 'lobby';
     const bd = $('#bDraw');
     bd.hidden = S.phase !== 'play';
@@ -526,24 +577,25 @@ function host(){
       return `<li class="chip ${cls}"><span class="dot"></span>${esc(p.name)}${st ? `<b>${st}</b>` : ''}</li>`;
     }).join('') : '<li class="empty">QR을 찍고 입장하면 여기에 이름이 나타나요</li>';
 
-    $('#resPanel').hidden = S.phase !== 'end';
-    if (S.phase === 'end') $('#res').innerHTML = resHTML(results());
+    if (S.phase === 'end') {
+      $('#mRes .resL').innerHTML = resHTML(results());
+      if (!resShown) { resShown = true; openM('#mRes'); }
+    } else { resShown = false; $('#mRes').classList.remove('open'); }
     $('#seqInfo').textContent = `${S.drawn.length} / ${DRAWS}장 · 남은 타일 ${40 - S.drawn.length}장`;
     $('#seq').innerHTML = S.drawn.length ? S.drawn.map((v, i) => tileHTML(v, i === S.drawn.length - 1 && S.phase === 'play' ? 'last' : '')).join('') : '<span class="empty">게임을 시작하면 뽑힌 타일이 순서대로 쌓여요</span>';
     $('#left').innerHTML = leftHTML(S.drawn);
   }
 
-  $('#ptsTable').innerHTML = ptsHTML();
+  document.querySelectorAll('.ptsT').forEach(el => el.innerHTML = ptsHTML());
   $('#bStart').onclick = begin;
+  $('#bRules').onclick = () => openM('#mRules');
+  $('#bResult').onclick = () => openM('#mRes');
   guarded($('#bDraw'), () => blockers().length, draw, render);
   $('#autoNext').onchange = e => { S.autoNext = e.target.checked; sync(); flow(); };
   twice($('#bRound'), newGame);
   twice($('#bNew'), () => { store.set('st-host', null); location.reload(); });
-  $('#bHostQR').onclick = () => { qr($('#qrHost'), joinURL() + '&key=' + S.key); $('#mHost').classList.add('open'); };
-  $('#mClose').onclick = () => $('#mHost').classList.remove('open');
-  $('#mHost').onclick = e => { if (e.target.id === 'mHost') $('#mHost').classList.remove('open'); };
+  $('#bHostQR').onclick = () => { qr($('#qrHost'), joinURL() + '&key=' + S.key); openM('#mHost'); };
   addEventListener('keydown', e => {
-    if (e.key === 'Escape') $('#mHost').classList.remove('open');
     if (e.code === 'Space' && e.target === document.body && S.phase === 'play') { e.preventDefault(); $('#bDraw').click(); }
   });
   renderQR(); render(); start();
@@ -553,9 +605,11 @@ function host(){
 function player(){
   const kP = 'st-p-' + ROOM;
   const me = store.get(kP) || {pid:rid(12), name:''};
-  let st = null, sel = -1, shownTile, fresh = -1, net = null;
+  let st = null, sel = -1, shownTile, fresh = -1, net = null, resShown = false;
   $('#pRoom').textContent = ROOM;
-  $('#pPts').innerHTML = ptsHTML();
+  document.querySelectorAll('.ptsT').forEach(el => el.innerHTML = ptsHTML());
+  $('#bMore').onclick = () => openM('#mMore');
+  $('#bRes').onclick = () => openM('#mRes');
 
   function enter(){
     $('#joinBox').hidden = true; $('#game').hidden = false;
@@ -592,30 +646,52 @@ function player(){
       : can ? `${st.round}번째 타일이에요` : '놓았어요!';
     $('#pSub').textContent = st.spect ? '' : st.phase === 'lobby' ? '진행자가 게임을 시작할 때까지 기다려 주세요'
       : st.phase === 'end' ? '진행자가 새 게임을 열면 다시 할 수 있어요'
-      : can ? (st.tile === JOKER ? '조커! 어디든 놓으면 가장 유리한 숫자로 계산돼요' : '빈칸을 눌러 고른 뒤 한 번 더 누르거나 아래 버튼으로 놓으세요')
+      : can ? (st.tile === JOKER ? '조커! 어디든 놓으면 가장 유리한 숫자로 계산돼요' : '빈칸을 고른 뒤 한 번 더 누르면 놓여요')
       : `${st.round} / ${DRAWS} · ${st.wait ? st.wait + '명 기다리는 중' : '다음 타일을 기다리는 중'}`;
 
+    $('#pRoundChip').hidden = st.phase === 'lobby';
+    $('#pRoundChip').textContent = st.phase === 'end' ? '게임 끝' : `${st.round} / ${DRAWS}`;
+    let gain = '';
+    if (can && sel >= 0) {
+      const t = st.slots.slice(); t[sel] = st.tile;
+      const d = evalSheet(t).total - ev.total;
+      gain = `지금 ${ev.total}점 · ${sel + 1}번에 놓으면 ${d > 0 ? '+' + d + '점' : '점수 그대로'}`;
+    } else if (!st.spect && st.phase !== 'lobby' && st.phase !== 'end') gain = `지금 ${ev.total}점`;
+    $('#pGain').textContent = gain;
+
     $('#pSpect').hidden = !st.spect;
-    $('#sheetWrap').hidden = st.spect;
-    $('#sheet').innerHTML = st.slots.map((v, i) => {
-      const isSel = i === sel && can, cls = ['cell'];
+    $('#sheet').hidden = $('#pRuns').hidden = !!st.spect;
+    const cellHTML = i => {
+      const v = st.slots[i], isSel = i === sel && can, cls = ['cell'];
       if (v === null && can) cls.push('can');
       if (isSel) cls.push('sel');
       if (v !== null && b[i] >= 0) cls.push('b' + b[i]);
       if (i === fresh) cls.push('new');
+      const tag = i === 0 ? '<em>출발</em>' : i === SLOTS - 1 ? '<em>도착</em>' : '';
       const body = v !== null ? `<span>${label(v)}</span>${v === JOKER && ev.jv && st.phase === 'end' ? `<span class="jv">=${ev.jv}</span>` : ''}`
         : isSel ? `<span class="pv">${label(st.tile)}</span>` : '';
-      return `<button class="${cls.join(' ')}" data-i="${i}" ${v === null && can ? '' : 'tabindex="-1"'} aria-label="${i + 1}번 칸${v !== null ? ' ' + label(v) : ' 빈칸'}"><small>${i + 1}</small>${body}</button>`;
-    }).join('');
+      return `<button class="${cls.join(' ')}" data-i="${i}" ${v === null && can ? '' : 'tabindex="-1"'} aria-label="${i + 1}번 칸${v !== null ? ' ' + label(v) : ' 빈칸'}"><small>${i + 1}</small>${tag}${body}</button>`;
+    };
+    let h = '';
+    for (let r = 0; r < 4; r++) {
+      const idx = [0, 1, 2, 3, 4].map(k => r * 5 + k);
+      if (r % 2) idx.reverse();
+      h += `<div class="srow">${idx.map(cellHTML).join('')}</div>`;
+      if (r < 3) h += `<div class="sturn ${r % 2 ? 'l' : 'r'}" aria-hidden="true"><i></i></div>`;
+    }
+    $('#sheet').innerHTML = h;
     fresh = -1;
-    $('#pScore').innerHTML = `${ev.total}점<small>${st.phase === 'end' ? '최종 점수' : '지금까지 이어진 줄 기준'}</small>`;
     const bp = $('#bPlace');
-    bp.hidden = st.phase !== 'play';
+    bp.hidden = st.phase === 'end';
     bp.disabled = !can || sel < 0;
-    bp.textContent = !can ? '기다리는 중' : sel < 0 ? '칸을 고르세요' : `${sel + 1}번 칸에 놓기`;
-    $('#pRuns').innerHTML = ev.runs.filter(r => r.len >= 2).map(r => `<span>${r.s + 1}–${r.e + 1}번 ${r.len}칸 · ${r.pts}점</span>`).join('');
-    $('#pRes').hidden = !st.results;
-    if (st.results) $('#pResList').innerHTML = resHTML(st.results);
+    bp.textContent = st.phase === 'lobby' || st.spect ? '시작을 기다리는 중' : !can ? '기다리는 중' : sel < 0 ? '칸을 고르세요' : `${sel + 1}번 칸에 놓기`;
+    $('#bRes').hidden = st.phase !== 'end';
+    let k = 0;
+    $('#pRuns').innerHTML = ev.runs.filter(r => r.len >= 2).map(r => `<span class="b${k++ % 3}">${r.s + 1}–${r.e + 1}번 ${r.len}칸 · ${r.pts}점</span>`).join('');
+    if (st.results) {
+      $('#mRes .resL').innerHTML = resHTML(st.results);
+      if (!resShown) { resShown = true; openM('#mRes'); }
+    } else { resShown = false; $('#mRes').classList.remove('open'); }
     $('#pLeft').innerHTML = leftHTML(st.drawn || []);
   }
   function doPlace(){
@@ -653,7 +729,7 @@ function remote(){
     if (d.t !== 'r') return;
     st = d;
     const k = d.phase + d.round;
-    if (k !== shown) { $('#rTile').innerHTML = tileHTML(d.phase === 'lobby' ? null : d.tile, 'huge' + (d.phase === 'play' ? ' pop' : '')); shown = k; }
+    if (k !== shown) { $('#rTile').innerHTML = tileHTML(d.phase === 'lobby' ? null : d.tile, d.phase === 'play' ? 'pop' : ''); shown = k; }
     $('#rInfo').textContent = d.phase === 'lobby' ? `참가자 ${d.count}명 (접속 ${d.on}명) · 시작을 눌러 주세요`
       : d.phase === 'end' ? '게임 끝! 진행자 화면에서 결과를 보여 주세요'
       : `${d.round} / ${DRAWS}번째 · ${d.count - d.wait} / ${d.count}명 놓음`;
@@ -661,7 +737,7 @@ function remote(){
     $('#rAuto').textContent = d.autoNext ? '자동 넘김 켜짐' : '자동 넘김 꺼짐';
     rr();
   }, s => { $('#rNet').textContent = s; });
-  $('#rTile').innerHTML = tileHTML(null, 'huge');
+  $('#rTile').innerHTML = tileHTML(null);
   guarded($('#rDraw'), () => st ? st.block : 0, () => net.send({t:'cmd', c:'draw'}), rr);
   $('#rStart').onclick = () => net.send({t:'cmd', c:'start'});
   $('#rAuto').onclick = () => net.send({t:'cmd', c:'auto'});
