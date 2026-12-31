@@ -15,7 +15,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&family=Yeon+Sung&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* 쌓아 둔 보드게임 상자. 상자마다 그 게임의 색과 제목 글꼴을 쓴다.
-   게임 추가: .shelf 안의 <li> 하나를 복사해 href, 색(--bg --ink), 글꼴(--f), 제목, 설명, 인원, 그림을 바꾼다. */
+   게임 추가: .shelf 안의 <li> 하나를 복사해 href, 색(--bg --ink), 글꼴(--f), 제목, 설명, 인원, 그림을 바꾼다.
+   <li> 속성: data-age 가장 어린 이용 탭(kid 어린이 / teen 미성년자 / adult 성인), data-min·data-max 인원, data-bot 봇 추가 가능할 때만, data-k 검색용 낱말 */
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:#ffc93c;color:#2b1d00;font:17px/1.55 'Noto Sans KR',system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
 main{max-width:1080px;margin:0 auto;padding:clamp(28px,5vh,56px) clamp(14px,4vw,48px) 48px}
@@ -30,6 +31,42 @@ h1{margin:0;font:400 clamp(42px,7vw,76px)/1.05 'Black Han Sans','Noto Sans KR',s
 .box p{margin:6px 0 0;font-size:16px;line-height:1.45}
 .box .n{font-weight:700}
 .box svg{display:block;width:100%;height:auto;max-height:124px}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:is(button,input):focus-visible,.chk:focus-within{outline:3px solid #2b1d00;outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border:3px solid #2b1d00;border-radius:6px;overflow:hidden}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;padding:0 4px;border:0;border-left:3px solid #2b1d00;background:none;font:400 clamp(18px,2.6vw,25px)/1 'Black Han Sans','Noto Sans KR',sans-serif}
+.tabs button:first-child{border-left:0}
+.tabs button:focus-visible{outline-offset:-7px}
+.tabs [aria-pressed=true]{background:#2b1d00;color:#ffc93c}
+.tabs [aria-pressed=true]:focus-visible{outline-color:#ffc93c}
+.tabs svg{width:15px;height:18px;flex:none}
+.find{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 10px}
+.find>*{min-height:48px;border-radius:6px;background:#fff3d0}
+#q{flex:1 1 240px;min-width:0;border:0;padding:0 16px;-webkit-appearance:none;appearance:none}
+.find ::placeholder,#q::placeholder{color:#6e5a2c;opacity:1}
+.cnt,.chk{display:flex;align-items:center;gap:8px;padding:0 14px;flex:1 0 auto}
+@media(min-width:700px){.cnt,.chk{flex:none}}
+.cnt input{width:3.4em;height:36px;border:0;border-bottom:2px solid #2b1d00;background:none;text-align:center;font-weight:700;border-radius:0}
+.chk{cursor:pointer}
+.chk input{width:21px;height:21px;margin:0;accent-color:#2b1d00;outline:0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:8px}
+.bar p{margin:0}
+.txt{border:0;background:none;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px}
+.none{background:#fff3d0;padding:28px 20px;text-align:center}
+.none p{margin:0}
+.box .bn{font-weight:700}
+dialog{width:min(360px,calc(100vw - 32px));border:0;border-radius:8px;padding:24px;background:#fff8e4;color:#2b1d00}
+dialog::backdrop{background:rgba(43,29,0,.7)}
+dialog h2{margin:0;font:400 27px/1.2 'Black Han Sans','Noto Sans KR',sans-serif}
+dialog p{margin:8px 0 16px;font-size:16px}
+#pin{display:block;width:100%;height:64px;border:3px solid #2b1d00;border-radius:6px;background:#fff;text-align:center;font-size:32px;font-weight:700;letter-spacing:.4em;text-indent:.4em}
+#pin.hide{-webkit-text-security:disc}
+dialog .err{min-height:1.5em;margin:6px 0 10px;color:#b3261e;font-weight:700}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.act button{min-height:50px;border:3px solid #2b1d00;border-radius:6px;background:none;font-weight:700}
+.act .go{background:#2b1d00;color:#ffc93c}
 @media(min-width:700px){
   .shelf li:nth-child(5n+1){--l:26px;--r:10px}.shelf li:nth-child(5n+2){--r:44px}.shelf li:nth-child(5n+3){--l:14px}.shelf li:nth-child(5n+4){--l:40px;--r:22px}.shelf li:nth-child(5n){--l:6px;--r:6px}
 }
@@ -40,37 +77,47 @@ h1{margin:0;font:400 clamp(42px,7vw,76px)/1.05 'Black Han Sans','Noto Sans KR',s
 <main>
 <h1>오늘은 뭐 하지?</h1>
 <p class="how">TV나 노트북 같은 큰 화면에서 게임을 고르세요. 친구들은 화면에 뜬 QR을 폰으로 찍으면 바로 참가해요.</p>
+<div class="tabs" role="group" aria-label="누가 하나요?">
+<button type="button" data-tab="adult">성인용</button><button type="button" data-tab="teen">미성년자용</button><button type="button" data-tab="kid">어린이용</button>
+</div>
+<div class="find">
+<input id="q" type="search" placeholder="게임 이름 검색" aria-label="게임 검색" autocomplete="off" enterkeyhint="search">
+<label class="cnt">인원 <input id="num" type="number" inputmode="numeric" min="1" max="99" placeholder="전체"> 명</label>
+<label class="chk"><input id="bot" type="checkbox"> 봇 추가 가능</label>
+</div>
+<div class="bar"><p id="sum" role="status"></p><button type="button" class="txt" id="setCode"></button></div>
+<div class="none" id="none" hidden><p>조건에 맞는 게임이 없어요.</p><button type="button" class="txt" id="clear">검색과 필터 지우기</button></div>
 <ul class="shelf">
 
-<li><a class="box" href="qr-bingo/" style="--bg:#1a2fa0;--ink:#fff;--f:'Black Han Sans'">
+<li data-age="kid" data-min="2" data-max="80" data-k="큐알 bingo 숫자"><a class="box" href="qr-bingo/" style="--bg:#1a2fa0;--ink:#fff;--f:'Black Han Sans'">
 <div><h2>QR 빙고</h2><p>번호를 뽑고, 내 폰의 빙고판을 채워요</p><p class="n">80명까지</p></div>
 <svg viewBox="0 0 200 120" aria-hidden="true" font-family="'Black Han Sans',sans-serif" text-anchor="middle" fill="#14183a">
 <circle cx="48" cy="72" r="36" fill="#ff5d5d"/><circle cx="48" cy="72" r="22" fill="#fff"/><text x="48" y="81" font-size="25">7</text>
 <circle cx="150" cy="76" r="36" fill="#3ecf8e"/><circle cx="150" cy="76" r="22" fill="#fff"/><text x="150" y="85" font-size="25">52</text>
 <circle cx="100" cy="44" r="38" fill="#ffd23f"/><circle cx="100" cy="44" r="24" fill="#fff"/><text x="100" y="54" font-size="28">38</text></svg></a></li>
 
-<li><a class="box" href="streams/" style="--bg:#0e4a4f;--ink:#fff;--f:'Do Hyeon'">
-<div><h2>스트림즈</h2><p>숫자 타일을 작은 수부터 길게 이어요</p><p class="n">60명까지</p></div>
+<li data-age="kid" data-min="1" data-max="60" data-bot data-k="streams 숫자 타일"><a class="box" href="streams/" style="--bg:#0e4a4f;--ink:#fff;--f:'Do Hyeon'">
+<div><h2>스트림즈</h2><p>숫자 타일을 작은 수부터 길게 이어요</p><p class="n">60명까지, 봇 추가 가능</p></div>
 <svg viewBox="0 0 200 120" aria-hidden="true" font-family="'Do Hyeon',sans-serif" font-size="32" text-anchor="middle" fill="#163032">
 <path d="M4 34h144v52H52" fill="none" stroke="#41d39a" stroke-width="10"/>
 <g fill="#fbf6ea"><rect x="8" y="8" width="50" height="50" rx="7"/><rect x="66" y="8" width="50" height="50" rx="7"/><rect x="124" y="8" width="50" height="50" rx="7"/><rect x="124" y="64" width="50" height="50" rx="7"/><rect x="66" y="64" width="50" height="50" rx="7" fill="#e0571f"/></g>
 <text x="33" y="44">3</text><text x="91" y="44">11</text><text x="149" y="44">17</text><text x="149" y="100">24</text><text x="91" y="100" fill="#fff">★</text></svg></a></li>
 
-<li><a class="box" href="sketch-drift/" style="--bg:#dbe6f8;--ink:#23264f;--f:'Jua'">
-<div><h2>산으로 간 그림</h2><p>그리고 맞히다 보면 말이 산으로 가요</p><p class="n">3–24명</p></div>
+<li data-age="kid" data-min="3" data-max="24" data-bot data-k="그리기 이어그리기"><a class="box" href="sketch-drift/" style="--bg:#dbe6f8;--ink:#23264f;--f:'Jua'">
+<div><h2>산으로 간 그림</h2><p>그리고 맞히다 보면 말이 산으로 가요</p><p class="n">3–24명, 봇 추가 가능</p></div>
 <svg viewBox="0 0 200 120" aria-hidden="true">
 <path d="M0 120V84l44-36 30 22 50-52 76 66v36z" fill="#aebbe6"/><path d="M0 120v-14l62-32 40 20 46-28 52 36v18z" fill="#4a519a"/>
 <path d="M10 114q34-6 50-28t36-18 24-34" fill="none" stroke="#d92b73" stroke-width="5" stroke-dasharray="9 7" stroke-linecap="round"/>
 <path d="M96 22h56l-11 17h-34z" fill="#d92b73"/><path d="M122 19V-1l22 20z" fill="#ffd21f"/><path d="M118 19V3l-15 16z" fill="#fff"/></svg></a></li>
 
-<li><a class="box" href="bluff-market/" style="--bg:#33203f;--ink:#fff6e6;--f:'Yeon Sung'">
-<div><h2>허풍 야시장</h2><p>정체를 숨기고 허풍 쳐서 끝까지 살아남아요</p><p class="n">2–10명</p></div>
+<li data-age="teen" data-min="2" data-max="10" data-bot data-k="심리 카드 거짓말"><a class="box" href="bluff-market/" style="--bg:#33203f;--ink:#fff6e6;--f:'Yeon Sung'">
+<div><h2>허풍 야시장</h2><p>정체를 숨기고 허풍 쳐서 끝까지 살아남아요</p><p class="n">2–10명, 봇 추가 가능</p></div>
 <svg viewBox="0 0 200 120" aria-hidden="true">
 <g transform="rotate(-9 60 62)"><rect x="24" y="14" width="70" height="96" rx="8" fill="#fff3d9"/><rect x="24" y="14" width="70" height="96" rx="8" fill="none" stroke="#d2601a" stroke-width="5"/>
 <g transform="translate(31 32) scale(.56)"><path d="M14 12l24 20h24l24-20-4 40-32 36-32-36z" fill="#e8772a"/><path d="M18 52l32 36 32-36-20 4-12 14-12-14z" fill="#fff"/><path d="M22 38h56l-6 16H56l-6-7-6 7H28z" fill="#6b2350"/><circle cx="36" cy="46" r="4" fill="#ffd968"/><circle cx="64" cy="46" r="4" fill="#ffd968"/><circle cx="50" cy="82" r="5" fill="#2a1a30"/></g></g>
 <g transform="rotate(8 138 62)"><rect x="104" y="14" width="70" height="96" rx="8" fill="#8e2024"/><g transform="translate(94 17) scale(.9)" color="#ffb52e"><path d="M50 6v12M50 78v16M42 94h16" stroke="currentColor" stroke-width="4"/><rect x="34" y="16" width="32" height="7" rx="2" fill="currentColor"/><ellipse cx="50" cy="48" rx="31" ry="26" fill="currentColor"/><path d="M50 22v52M36 25q-9 23 0 46M64 25q9 23 0 46" fill="none" stroke="#7a2f3a" stroke-width="3"/><rect x="34" y="73" width="32" height="7" rx="2" fill="currentColor"/></g></g></svg></a></li>
 
-<li><a class="box" href="plankton-revolt/" style="--bg:#0f6fa8;--ink:#fff;--f:'Black Han Sans'">
+<li data-age="teen" data-min="3" data-max="10" data-bot data-k="바다 카드"><a class="box" href="plankton-revolt/" style="--bg:#0f6fa8;--ink:#fff;--f:'Black Han Sans'">
 <div><h2>플랑크톤의 반란</h2><p>카드를 먼저 털고 바다의 서열을 뒤집어요</p><p class="n">3–10명, 봇 추가 가능</p></div>
 <svg viewBox="0 0 200 120" aria-hidden="true" font-family="'Black Han Sans',sans-serif" text-anchor="middle" fill="#13203f">
 <g transform="rotate(-14 52 70)"><rect x="20" y="22" width="62" height="88" rx="8" fill="#d8efa3"/><text x="51" y="58" font-size="30">12</text><text x="51" y="96" font-size="28">🦠</text></g>
@@ -79,5 +126,82 @@ h1{margin:0;font:400 clamp(42px,7vw,76px)/1.05 'Black Han Sans','Noto Sans KR',s
 
 </ul>
 </main>
+<dialog id="dlg" aria-labelledby="dT"><form id="pinForm">
+<h2 id="dT"></h2><p id="dP"></p>
+<input id="pin" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="숫자 4자리" aria-describedby="dE">
+<p class="err" id="dE" role="alert"></p>
+<div class="act"><button type="button" id="dNo">취소</button><button class="go" id="dOk"></button></div>
+</form></dialog>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), RANK = {kid:0, teen:1, adult:2}, NAME = {kid:'어린이용', teen:'미성년자용', adult:'성인용'};
+  const LOCK = '<svg viewBox="0 0 15 18" aria-label="잠김" role="img"><path d="M4 8V5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="1" y="7.5" width="13" height="10" rx="2" fill="currentColor"/></svg>';
+  /* 탭과 보안코드는 이 기기의 브라우저에만 저장. 저장이 막힌 브라우저에서는 창을 닫을 때까지만 유지 */
+  const mem = {};
+  const get = k => { try { return localStorage.getItem(k) ?? mem[k] ?? null; } catch (e) { return mem[k] ?? null; } };
+  const set = (k, v) => { mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} };
+  const cur = () => NAME[get('hub-tab')] ? get('hub-tab') : 'adult', code = () => get('hub-code');
+  const items = [...document.querySelectorAll('.shelf li')], flat = t => t.toLowerCase().replace(/\s/g, '');
+  for (const li of items) {
+    li.key = flat(li.querySelector('h2').textContent + li.querySelector('p').textContent + li.dataset.k);
+    li.note = Object.assign(document.createElement('p'), {className:'bn', hidden:true});
+    li.querySelector('.n').after(li.note);
+  }
+  function render(){
+    const t = cur(), locked = t !== 'adult' && code();
+    document.querySelectorAll('.tabs button').forEach(b => {
+      const on = b.dataset.tab === t;
+      b.setAttribute('aria-pressed', on);
+      b.innerHTML = NAME[b.dataset.tab] + (locked && !on ? LOCK : '');
+    });
+    $('#setCode').hidden = t !== 'adult';
+    $('#setCode').textContent = code() ? '보안코드 바꾸기' : '보안코드 만들기';
+    const q = flat($('#q').value), n = Math.floor(+$('#num').value) || 0, bot = $('#bot').checked;
+    let c = 0;
+    for (const li of items) {
+      const d = li.dataset, has = 'bot' in d, lack = n > 0 ? Math.max(0, d.min - n) : 0;
+      const ok = RANK[d.age] <= RANK[t] && li.key.includes(q) && (!bot || has) && (n <= 0 || n <= +d.max && (!lack || has));
+      li.hidden = !ok; c += ok;
+      li.note.hidden = !lack; li.note.textContent = lack ? `봇 ${lack}명을 넣으면 할 수 있어요` : '';
+    }
+    $('#sum').textContent = `게임 ${c}개`;
+    $('#none').hidden = c > 0; $('.shelf').hidden = !c;
+  }
+
+  let done = null, making = false;
+  function ask(make, title, text, ok, fn){
+    making = make; done = fn;
+    $('#dT').textContent = title; $('#dP').textContent = text; $('#dOk').textContent = ok; $('#dE').textContent = '';
+    $('#pin').value = ''; $('#pin').className = make ? '' : 'hide';
+    $('#dlg').showModal(); $('#pin').focus();
+  }
+  const make = fn => ask(true, code() ? '보안코드 바꾸기' : '보안코드 만들기', '숫자 4자리를 정하세요. 어린이용이나 미성년자용에서 다른 탭으로 갈 때 물어봐요.', '저장', fn);
+  function go(t){
+    const c = cur(); if (t === c) return;
+    const move = () => { set('hub-tab', t); render(); };
+    if (c !== 'adult' && code()) ask(false, '보안코드 입력', `${NAME[t]} 탭을 열려면 보안코드가 필요해요.`, '열기', move);
+    else if (t !== 'adult' && !code()) make(move);
+    else move();
+  }
+  $('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.tab); };
+  $('#setCode').onclick = () => make(render);
+  $('#pin').oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); $('#dE').textContent = ''; };
+  $('#pinForm').onsubmit = e => {
+    e.preventDefault();
+    const v = $('#pin').value;
+    if (v.length !== 4) return $('#dE').textContent = '숫자 4자리를 입력하세요';
+    if (making) set('hub-code', v);
+    else if (v !== code()) { $('#pin').value = ''; $('#pin').focus(); return $('#dE').textContent = '보안코드가 달라요'; }
+    $('#dlg').close(); done();
+  };
+  $('#dNo').onclick = () => $('#dlg').close();
+  $('#q').oninput = $('#num').oninput = $('#bot').onchange = render;
+  $('#clear').onclick = () => { $('#q').value = $('#num').value = ''; $('#bot').checked = false; render(); };
+  /* 뒤로 가기로 돌아오거나 다른 창에서 탭을 바꿔도 잠금 상태를 맞춤 */
+  addEventListener('pageshow', render);
+  addEventListener('storage', () => { if ($('#dlg').open) $('#dlg').close(); render(); });
+  render();
+})();
+</script>
 </body>
 </html>
