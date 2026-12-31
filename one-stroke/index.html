@@ -110,7 +110,7 @@ svg{display:block}
 #home{grid-template-columns:1fr}
 #title{top:14px}#title h1{font-size:62px}#title p{max-width:11em}
 #msg{min-height:92px}#cock,#res{min-height:0}
-#res .r{display:grid;justify-items:center;text-align:center}
+#res .r{display:grid;justify-content:center;justify-items:center;text-align:center}
 #res .b{grid-template-columns:1fr}#res .b .go{order:-1}
 #crowd{height:26px}#crowd svg{height:26px}
 #mute0{right:8px}}
@@ -374,7 +374,7 @@ $('#bAgain').onclick=()=>mode==='fuel'?fuel():stage(ci,li);
 $('#bNext').onclick=()=>{if(mode==='fuel')return home();const n=next();n?stage(...n):map()};
 
 /* ── 손가락과 마우스 ── */
-let drag=false,last=null;
+let drag=false,last=null,down=null;
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),R=()=>Math.min(32,G.gap*T.s*.44);
 const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 function nodeAt(q){let b=-1,m=Math.max(26,R());G.f.p.forEach((p,i)=>{const d=dist(PX(p),q);if(d<m){m=d;b=i}});return b}
@@ -384,21 +384,24 @@ function trace(q){let b=null,bm=1e9;for(const w of ways()){const[d,t]=near(w.l,q
   if(!b){G.part=null;return}
   if(dist(PX(G.f.p[b.w.to]),q)<R()&&b.t>b.w.l.L*.55){fly(b.w);return}
   G.part=bm<T.s*1.1&&dist(PX(G.f.p[b.w.from]),q)>R()*.5?b:null}
+const mid=q=>{let b,m=24;for(const w of ways()){const d=near(w.l,q)[0];if(d<m){m=d;b=w}}return[b,m]};
 function why(i){const v=G.f.v,s=G.f.e.map((s,k)=>[s,k]).filter(([s])=>v[s.a]===v[G.at]&&v[s.b]===v[i]||v[s.b]===v[G.at]&&v[s.a]===v[i]);
   if(!s.length)return;shake=.3;snd.no();say(s.some(([x,k])=>!G.used[k])?'바람을 거슬러 날 수 없어요. 화살표 방향을 봐요.':'이미 지나온 길이에요.',1)}
-cv.addEventListener('pointerdown',e=>{if(scr!=='play'||G.done||e.button>0||drag)return;const q=pt(e),i=nodeAt(q);cur=-1;
+cv.addEventListener('pointerdown',e=>{if(scr!=='play'||G.done||e.button>0||drag)return;const q=pt(e),i=nodeAt(q);cur=-1;down=null;
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(G.at<0){if(i>=0){begin(i);drag=e.pointerId;last=q}return}
-  if(i>=0&&same(i,G.at)){drag=e.pointerId;last=q;return}
+  if(i>=0&&same(i,G.at)){drag=e.pointerId;last=down=q;return}
   const w=i>=0&&ways().filter(w=>w.to===i).sort((a,b)=>near(a.l,q)[0]-near(b.l,q)[0])[0];
-  const mid=()=>{let b,m=24;for(const w of ways()){const d=near(w.l,q)[0];if(d<m){m=d;b=w}}return[b,m]};
   if(w)fly(w);
-  else if(i>=0){const[b,m]=mid();if(b&&m<dist(PX(G.f.p[i]),q)*.6)fly(b);else if(!G.mv.length){begin(i)}else{why(i);return}}
-  else{const[b]=mid();if(!b)return;fly(b)}
+  else if(i>=0){const[b,m]=mid(q);if(b&&m<dist(PX(G.f.p[i]),q)*.6)fly(b);else if(!G.mv.length){begin(i)}else{why(i);return}}
+  else{const[b]=mid(q);if(!b)return;fly(b)}
   if(!G.done){drag=e.pointerId;last=q}});
 cv.addEventListener('pointermove',e=>{if(drag===false||e.pointerId!==drag||G.done)return;const q=pt(e),n=Math.max(1,Math.ceil(dist(last,q)/7)),a=last;
   for(let k=1;k<=n&&!G.done;k++)trace([a[0]+(q[0]-a[0])*k/n,a[1]+(q[1]-a[1])*k/n]);last=q});
-const lift=e=>{if(e.pointerId!==drag)return;drag=false;if(G.done)return;G.part=null;if(e.type==='pointerup'&&ways().length){const i=nodeAt(pt(e));if(i>=0&&!same(i,G.at))why(i)}};
+const lift=e=>{if(e.pointerId!==drag)return;drag=false;if(G.done)return;G.part=null;
+  /* 짧은 길은 가운데를 눌러도 지금 점 근처라서, 끌지 않고 떼면 누른 길로 난다 */
+  if(e.type==='pointerup'&&down&&dist(down,pt(e))<8){const q=pt(e),d=Math.min(...G.f.p.map((p,i)=>same(i,G.at)?dist(PX(p),q):1e9)),[b,m]=mid(q);if(b&&d>14&&m<d*.6){fly(b);return}}
+  if(e.type==='pointerup'&&ways().length){const i=nodeAt(pt(e));if(i>=0&&!same(i,G.at))why(i)}};
 cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
 addEventListener('keydown',e=>{if(scr!=='play'||G.done||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
   if(k==='z'||k==='Backspace'||k==='ㅋ'){e.preventDefault();return undo()}if(k==='r'||k==='ㄱ')return reset();if((k==='h'||k==='ㅗ')&&mode==='stage')return hint();
