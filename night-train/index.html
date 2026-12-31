@@ -126,7 +126,7 @@ input[type=text]{width:100%;min-height:56px;border:2px solid var(--line);border-
 <body>
 <section id="hostView" class="view wrap">
   <header class="top"><h1>덜컹! 밤열차</h1><span id="net" class="net">서버 연결 중</span>
-    <button class="btn sub" id="bSnd" aria-pressed="true">소리 켜짐</button><button class="btn sub" id="bJoinQR">참가 QR</button><button class="btn sub" id="bHostQR">진행자 QR</button></header>
+    <button class="btn" type="button" data-tut>튜토리얼</button><button class="btn sub" id="bSnd" aria-pressed="true">소리 켜짐</button><button class="btn sub" id="bJoinQR">참가 QR</button><button class="btn sub" id="bHostQR">진행자 QR</button></header>
   <div class="sign"><div role="status"><h2 id="hT"></h2><p id="hS"></p></div><div id="hC" class="clock"></div></div>
   <div class="ctrls" style="margin-bottom:14px"><button class="btn big" id="bStart">밤열차 출발</button><button class="btn big" id="bSkip"></button>
     <button class="btn sub" id="bBot">연습 봇 추가</button><button class="btn sub" id="bUnbot">봇 모두 빼기</button>
@@ -145,7 +145,7 @@ input[type=text]{width:100%;min-height:56px;border:2px solid var(--line);border-
 <div id="mQR" class="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="p"><h2 id="mT"></h2><p id="mP"></p><div id="qrBig" class="qr"></div><button class="btn" id="mClose">닫기</button></div></div>
 
 <section id="playView" class="view wrap narrow">
-  <header class="top"><h1>덜컹! 밤열차</h1><span>방 <b id="pRoom"></b></span><button class="vibQ" type="button" data-vib></button></header>
+  <header class="top"><h1>덜컹! 밤열차</h1><span>방 <b id="pRoom"></b></span><button class="tutQ" type="button" data-tut style="background:#f8edd4;color:#2a211b">튜토리얼</button><button class="vibQ" type="button" data-vib></button></header>
   <form id="joinBox" class="p stack"><h2>이름을 적고 열차에 타세요</h2><input type="text" id="pName" maxlength="10" placeholder="이름 (10자까지)" aria-label="이름" autocomplete="nickname" required><button class="btn big">타기</button></form>
   <div id="game" hidden><p style="margin-bottom:10px"><span id="pNet" class="net"></span></p>
     <div class="sign"><div role="status"><h2 id="pT" style="font-size:30px"></h2><p id="pS"></p></div><div id="pC" class="clock" style="font-size:46px"></div></div>
@@ -182,6 +182,123 @@ const vib=(()=>{
     on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
   document.addEventListener('DOMContentLoaded',f.paint);
   return f;
+})();
+</script>
+<!-- 튜토리얼 -->
+<style>
+/* 튜토리얼 창: 색은 게임마다 --tb(바탕) --ti(글자) --ts(그림 바탕) --ta(강조) --tf(제목 글꼴)로 정한다.
+   그림 조각은 요소의 원래 모습이 마지막 장면이고, 움직임은 시작 모습만 정한다. 그래서 움직임 줄이기에서는 완성된 그림이 멈춘 채로 보인다 */
+.tut{box-sizing:border-box;border:0;margin:auto;padding:clamp(10px,1.6vw,22px);width:min(1200px,calc(100vw - 24px));height:min(760px,calc(100vh - 24px));height:min(760px,calc(100dvh - 24px));max-width:none;max-height:none;border-radius:20px;background:var(--tb);color:var(--ti);overflow:hidden;overscroll-behavior:contain;word-break:keep-all;overflow-wrap:break-word}
+.tut[open]{display:flex;flex-direction:column;gap:clamp(6px,1.4vh,14px)}
+.tut::backdrop{background:rgba(0,0,0,.72)}
+.tut-h,.tut-f{display:flex;align-items:center;gap:10px;flex:none}
+.tut-h h2{flex:1;margin:0;color:inherit;font:400 clamp(22px,3vw,38px)/1.15 var(--tf)}
+.tut-n{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tut .btn{flex:none;width:auto;margin:0;min-height:46px;padding:4px 16px;font-size:16px;white-space:nowrap}
+.tut-f .go{margin-left:auto;min-width:112px}
+.tut-m{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:clamp(12px,2vw,28px);align-items:center}
+.tut-s{height:100%;min-height:0;border-radius:14px;background:var(--ts);overflow:hidden}
+.tut-s>svg{display:block;width:100%;height:100%}
+.tut-s text{font-family:var(--tf);text-anchor:middle}
+.tut-d{list-style:none;margin:0;padding:0;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:clamp(8px,2vh,20px);font-size:clamp(15px,1.85vw,23px);line-height:1.5}
+.tut-d li{margin:0;padding:0 0 0 14px;border:0;border-left:4px solid var(--ta);color:inherit;font-weight:400}
+.tut-p{flex:none;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ti) 20%,transparent);overflow:hidden}
+.tut-p i{display:block;height:100%;background:var(--ta);transform-origin:0 50%;animation:ttP var(--len) linear both}
+.tut-l{flex:none;margin:0;font-size:14px;line-height:1.35;color:inherit;text-align:center}
+.tut-l.on{font-weight:700;font-size:16px}
+@keyframes ttP{from{transform:scaleX(0)}}
+.tut [class^=tt-]{animation:ttIn var(--t,.6s) cubic-bezier(.3,.8,.4,1) var(--d,0s) both;transform-box:fill-box;transform-origin:50% 50%}
+.tut .tt-mv{animation-name:ttMv;animation-timing-function:ease-in-out}
+.tut .tt-pop{animation-name:ttPop}
+.tut .tt-out{opacity:0;animation-name:ttOut}
+.tut .tt-tap{opacity:0;animation-name:ttTap}
+.tut .tt-draw{stroke-dasharray:1;animation-name:ttDraw;animation-timing-function:linear}
+.tut .tt-flip{animation-name:ttFlip}
+.tut .tt-back{transform:scaleX(0);animation-name:ttBack}
+.tut .tt-hit{animation-name:ttHit;animation-iteration-count:var(--n,2)}
+.tut .tt-shk{animation-name:ttShk;animation-iteration-count:2}
+@keyframes ttIn{from{opacity:0;transform:translate(var(--x,0px),var(--y,10px))}}
+@keyframes ttMv{from{transform:translate(var(--x,0px),var(--y,0px))}}
+@keyframes ttPop{0%{transform:scale(0)}70%{transform:scale(1.15)}}
+@keyframes ttOut{from{opacity:1}}
+@keyframes ttTap{0%{opacity:0;transform:translate(12px,18px)}35%{opacity:1;transform:none}52%{opacity:1;transform:scale(.84)}72%{opacity:1;transform:none}}
+@keyframes ttDraw{from{stroke-dashoffset:1.02}}
+@keyframes ttFlip{from{transform:scaleX(0)}}
+@keyframes ttBack{from{transform:scaleX(1)}}
+@keyframes ttHit{50%{transform:scale(1.12)}}
+@keyframes ttShk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tut.ps *{animation-play-state:paused!important}
+.tut.calm *{animation:none!important}
+.tut.calm :is(.tut-p,[data-t=stop]){display:none}
+/* 폰 머리말의 튜토리얼 단추 */
+.tutQ{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:10px;font:700 14px/1 'Noto Sans KR',system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+@media(max-aspect-ratio:1/1){.tut{height:auto;max-height:calc(100dvh - 24px)}.tut-m{display:flex;flex-direction:column;align-items:stretch;overflow:auto}.tut-s{flex:none;height:auto;aspect-ratio:480/290}.tut-d{flex:none;max-height:none;min-height:11.5em;font-size:clamp(16px,2.6vw,24px)}}
+@media(max-width:600px){.tut .btn{padding:4px 11px;font-size:15px}.tut-f{gap:6px}.tut-f .go{min-width:88px}}
+@media(max-height:480px){.tut .btn{min-height:44px}.tut-h h2{font-size:22px}.tut-d{font-size:15px;line-height:1.4}.tut-l{font-size:13px}.tut-l.on{font-size:14px}}
+</style>
+<script>
+/* 튜토리얼: 게임 상태나 통신은 건드리지 않고 창만 띄운다. 장면은 게임 코드 맨 끝의 tut.scenes({...})에 있다.
+   장면 하나 = {t:제목, d:[[나오는 때(초), 설명], …], a:그림(480×290 SVG 조각)} */
+const tut=(()=>{
+  const A=(k,d,s,o={})=>`<g class="tt-${k}" style="--d:${d}s${o.t?`;--t:${o.t}s`:''}${o.x!=null?`;--x:${o.x}px`:''}${o.y!=null?`;--y:${o.y}px`:''}${o.n?`;--n:${o.n}`:''}">${s}</g>`;
+  const tx=(x,y,s,z=18,c='currentColor',o='')=>`<text x="${x}" y="${y}" font-size="${z}" fill="${c}" ${o}>${s}</text>`;
+  const box=(x,y,w,h,f,r=8,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${o}/>`;
+  const at=(x,y,s,k=1)=>`<g transform="translate(${x} ${y})${k===1?'':` scale(${k})`}">${s}</g>`;
+  const phone=(x,y,w,h,f,s='')=>at(x,y,box(0,0,w,h,'#15151c',11,'stroke="#8d90a3" stroke-width="2"')+box(4,7,w-8,h-14,f,6)+s);
+  const guy=(x,y,c,n='',ink='currentColor')=>at(x,y,`<circle cy="-13" r="11" fill="#f3c9a5" stroke="${c}" stroke-width="3"/><path d="M-19 20q0-20 19-20t19 20z" fill="${c}"/>${n?tx(0,36,n,15,ink):''}`);
+  const tap=(x,y,d)=>at(x,y,A('tap',d,'<circle r="15" fill="none" stroke="#fff" stroke-width="7"/><circle r="15" fill="none" stroke="#15151c" stroke-width="3"/><path d="M-5 4a5 5 0 0 1 10 0v11l13 4q5 2 4 7l-3 14H-3l-11-16q-1-6 5-4l4 3z" fill="#fff" stroke="#15151c" stroke-width="2.5" stroke-linejoin="round"/>',{t:1.3}));
+  const say=(x,y,w,s,f='#fff',c='#22202a',z=16,side=1)=>{const l=[].concat(s),h=14+l.length*(z+5);return at(x,y,`<path d="M${side*-w*.22} ${h-2}l${side*-10} 15 ${side*26}-15z" fill="${f}"/>`+box(-w/2,0,w,h,f,10)+l.map((q,i)=>tx(0,z+5+i*(z+5),q,z,c)).join(''))};
+  const go=(x1,y1,x2,y2,c,d,o='')=>{const r=Math.atan2(y2-y1,x2-x1)*180/Math.PI;return `<path class="tt-draw" pathLength="1" style="--d:${d}s" d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="4" ${o}/>`+at(x2,y2,`<g transform="rotate(${r})">${A('in',d+.4,`<path d="M-3-8L11 0-3 8z" fill="${c}"/>`,{y:0,t:.2})}</g>`)};
+  /* 찍히지 않는 가짜 QR 그림 */
+  const qr=(x,y,s)=>{let g=box(0,0,s,s,'#fff',4),u=s/13,B=(a,b,w,h,c='#15151c')=>`<path d="M${a*u} ${b*u}h${w*u}v${h*u}h${-w*u}z" fill="${c}"/>`;
+    for(const [a,b] of [[1,1],[8,1],[1,8]])g+=B(a,b,4,4)+B(a+1,b+1,2,2,'#fff');
+    for(const [a,b] of [[6,1],[6,3],[6,5],[7,6],[9,6],[11,6],[1,6],[3,6],[5,7],[6,8],[8,8],[10,8],[7,9],[9,10],[11,9],[6,11],[8,11],[10,11],[5,5]])g+=B(a,b,1,1);return at(x,y,g)};
+  /* 접속 장면: 큰 화면의 QR을 폰으로 찍고, 이름이 큰 화면에 나타난다 */
+  const join=o=>at(0,12,box(14,20,292,200,'#15151c',12,'stroke="#8d90a3" stroke-width="2"')+box(22,28,276,184,o.scr,7)+`<path d="M130 220h60l12 26h-84z" fill="#15151c" stroke="#8d90a3" stroke-width="2"/>`+at(22,28,o.art)+qr(186,46,92)
+    +A('out',2.4,A('in',1.2,`<path d="M372 112L278 46v92z" fill="${o.acc}" opacity=".5"/>`,{y:0,t:.3}),{t:.3})
+    +A('mv',.3,phone(350,62,92,164,o.pap,box(12,26,68,22,'#fff',5,`stroke="${o.acc}" stroke-width="2"`)+A('in',2.8,tx(46,42,o.n[0],15,'#22202a'),{y:0})+box(12,56,68,28,o.acc,6)+tx(46,75,o.go,15,o.accI)+A('pop',4,`<circle cx="46" cy="120" r="19" fill="#1d7a50"/><path d="M37 120l7 7 12-14" fill="none" stroke="#fff" stroke-width="4.5"/>`)),{x:140,t:.9})
+    +tap(396,132,3.1)+o.n.map((n,i)=>at(34+i*88,170,A('pop',4.3+i*.45,box(0,0,82,30,o.chip,15)+tx(41,21,n,16,o.chipI)))).join(''));
+
+  let dl,cfg,i=0,ends=false,last='',tm=0;
+  const calmQ=matchMedia('(prefers-reduced-motion:reduce)');
+  const $=s=>dl.querySelector(s);
+  function build(){
+    dl=document.createElement('dialog');dl.className='tut';dl.setAttribute('aria-labelledby','tutT');
+    for(const k in cfg.look)dl.style.setProperty('--t'+k,cfg.look[k]);
+    const m=cfg.btn||'btn',s=cfg.sub||'btn ghost',b=(t,c,l)=>`<button type="button" class="${c}" data-t="${t}">${l}</button>`;
+    dl.innerHTML=`<div class="tut-h"><span class="tut-n"></span><h2 id="tutT"></h2>${b('skip',s,'건너뛰기')}</div><div class="tut-m"><div class="tut-s" aria-hidden="true"></div><ul class="tut-d"></ul></div><div class="tut-p"></div><div class="tut-f">${b('prev',s,'이전')}${b('stop',s,'멈춤')}${b('again',s,'다시 보기')}${b('next',m+' go','다음')}</div><p class="tut-l" role="status"></p>`;
+    document.body.append(dl);
+    dl.addEventListener('click',e=>{const q=e.target.closest('[data-t]');if(!q)return;const t=q.dataset.t,end=i===cfg.list.length-1;
+      if(t==='skip'||t==='next'&&end)dl.close();else if(t==='next')show(i+1);else if(t==='prev')show(i-1);else if(t==='again')show(end?0:i);else hold(!dl.classList.contains('ps'))});
+    dl.addEventListener('animationend',e=>{if(e.animationName!=='ttP')return;if(i<cfg.list.length-1)show(i+1);else{ends=true;$('[data-t=stop]').disabled=true}});
+    dl.addEventListener('close',()=>{clearInterval(tm);$('.tut-s').innerHTML='';$('.tut-p').innerHTML=''});
+  }
+  function hold(on){if(ends)return;dl.classList.toggle('ps',on);$('[data-t=stop]').textContent=on?'계속':'멈춤'}
+  function show(n){
+    const L=cfg.list,s=L[i=Math.max(0,Math.min(L.length-1,n))],end=i===L.length-1,f=document.activeElement;
+    ends=false;hold(false);dl.classList.toggle('calm',calmQ.matches);
+    $('.tut-n').textContent=`${i+1} / ${L.length}`;$('#tutT').textContent=s.t;
+    $('.tut-s').innerHTML=`<svg viewBox="0 0 480 290">${s.a}</svg>`;
+    $('.tut-d').innerHTML=s.d.map(([d,t])=>`<li class="tt-in" style="--d:${d}s">${t}</li>`).join('');$('.tut-d').scrollTop=$('.tut-m').scrollTop=0;
+    const w=s.d.map(q=>q[1].length),len=Math.max(s.d[s.d.length-1][0]+w[w.length-1]*.12+2.5,w.reduce((a,b)=>a+b,0)*.12+3);
+    $('.tut-p').innerHTML=`<i style="--len:${len.toFixed(1)}s"></i>`;
+    $('[data-t=prev]').disabled=!i;$('[data-t=stop]').disabled=false;
+    $('[data-t=again]').textContent=end?'처음부터':'다시 보기';$('[data-t=again]').hidden=calmQ.matches&&!end;$('[data-t=again]').style.display=$('[data-t=again]').hidden?'none':'';
+    $('[data-t=next]').textContent=end?'다 봤어요':'다음';
+    if(f&&f.disabled)$('[data-t=next]').focus();
+  }
+  const live=()=>{try{return (cfg.live()||'').trim()}catch(e){return ''}};
+  function open(){
+    if(!dl)build();if(dl.open)return;
+    const l=$('.tut-l');l.className='tut-l';l.textContent='그림은 모두 예시예요. 보는 동안에도 게임은 그대로 이어져요.';last=live();
+    dl.showModal();show(0);$('[data-t=next]').focus({preventScroll:true});
+    clearInterval(tm);tm=setInterval(()=>{const t=live();if(t&&t!==last){last=t;l.textContent='지금 게임: '+t;l.classList.add('on')}},500);
+  }
+  /* 열려 있는 동안 누른 키가 게임으로 가지 않게 막는다 */
+  addEventListener('keydown',e=>{if(!dl||!dl.open)return;e.stopPropagation();
+    if(e.key==='ArrowRight'&&i<cfg.list.length-1)show(i+1);else if(e.key==='ArrowLeft'&&i)show(i-1);
+    else if(e.code==='Space'&&!(e.target.closest&&e.target.closest('.tut button'))){e.preventDefault();if(!calmQ.matches)hold(!dl.classList.contains('ps'))}},true);
+  return {A,tx,box,at,phone,guy,tap,say,go,qr,join,scenes(c){cfg=c;document.querySelectorAll('[data-tut]').forEach(b=>b.onclick=open)}};
 })();
 </script>
 <script>
@@ -837,6 +954,45 @@ function remote(){
 document.body.dataset.mode = MODE;
 if (typeof mqtt === 'undefined') document.body.innerHTML = '<div class="wrap"><h1>연결 도구를 불러오지 못했어요</h1><p>인터넷 연결을 확인하고 새로고침해 주세요.</p></div>';
 else if (MODE === 'host') host(); else if (MODE === 'player') player(); else remote();
+
+/* ---------------- 튜토리얼 장면 ---------------- */
+{
+const {A, tx, box, at, phone, guy, tap, join, say, go} = tut, K = '#2a211b', P = '#f8edd4', C = '#7d2230', B = '#d9a441', RD = '#b3261e', W = '#fff4dc';
+const pic = (k, x, y, s) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 64 64" color="${K}">${ART[k]}</svg>`;
+const NM = ['하나','두리','세모','네모'], PC = ['#d98ab0','#5d9b4a','#4f6fc0','#d9802a'];
+const slip = (x, y, w, h, s) => at(x, y, box(0, 0, w, h, P, 8) + Array.from({length:Math.floor(h/20)}, (_, i) => `<circle cy="${12+i*20}" r="5" fill="#223350"/>`).join('') + s);
+const wheels = y => [60,130,240,350,420].map(x => `<circle cx="${x}" cy="${y}" r="13" fill="#241c1c" stroke="${B}" stroke-width="4"/>`).join('');
+/* 객차: 방 네 칸. shut/open 커튼이 닫히거나 열리는 때 */
+const car = (y, {shut, open, low = ''} = {}) => box(8, y, 464, 150, C, 14) + box(8, y, 464, 8, '#571420', 4) + box(8, y+142, 464, 8, B, 3) + wheels(y+160)
+  + NM.map((n, i) => { const cur = `<path d="M0 0h50v54H0z" fill="#a63c46"/><path d="M10 0v54M22 0v54M34 0v54" stroke="#8a2c37" stroke-width="5"/>`;
+    return at(18+i*113, y+16, box(0, 0, 105, 118, '#571420', 10) + `<svg x="5" y="6" width="95" height="54" viewBox="0 0 95 54">${box(0, 0, 95, 54, '#ffd98a', 6)}${tx(48, 35, i+1+'호실', 22, K)}${shut != null ? A('mv', shut, cur, {x:-44, t:1}) + A('mv', shut, at(46, 0, cur), {x:44, t:1}) : open != null ? at(-42, 0, A('mv', open, cur, {x:42, t:1})) + at(88, 0, A('mv', open, cur, {x:-42, t:1})) : ''}</svg>` + tx(52, 82, n, 19, W)) }).join('') + low;
+const door = (x, y, n, d) => at(x, y, A('pop', d, box(-38, -15, 76, 30, W, 8) + tx(0, 7, `${n}번`, 21, K)));
+tut.scenes({
+  look:{b:P, i:K, s:'#16263f', a:RD, f:"'Do Hyeon','Noto Sans KR',sans-serif"}, sub:'btn sub',
+  live:() => $(MODE === 'host' ? '#hT' : '#pT').textContent,
+  list:[
+    {t:'폰으로 열차에 타요', d:[[0,'큰 화면에 있는 QR을 폰 카메라로 찍어요.'],[2.6,'이름을 적고 타기를 눌러요. 출발하면 객실이 하나씩 정해져요.'],[4.4,'4명부터 10명까지 탈 수 있어요. 진행자가 직업 구성을 고르고 출발해요.']],
+      a:join({scr:'#37507a', art:box(8, 40, 146, 84, C, 12) + [0,1,2].map(i => box(18+i*45, 54, 36, 34, '#ffd98a', 5)).join('') + box(8, 116, 146, 7, B, 2) + `<circle cx="46" cy="130" r="9" fill="#241c1c"/><circle cx="118" cy="130" r="9" fill="#241c1c"/>`, acc:C, accI:'#fff', pap:P, go:'타기', n:NM.slice(0, 3), chip:P, chipI:K})},
+    {t:'승차권은 나만 봐요', d:[[0,'나만 보기를 누르면 내 직업이 적힌 승차권이 나와요. 옆 사람에게 보여 주지 마세요.'],[3.2,'밤도둑의 승차권은 가짜예요. 적힌 직업의 일은 할 수 없지만 그 직업인 척할 수는 있어요.'],[5.8,'밤도둑은 4~5명이면 1명, 6~8명이면 2명, 9~10명이면 3명이에요.']],
+      a:phone(14, 20, 116, 214, P, box(12, 60, 92, 40, C, 8) + tx(58, 87, '나만 보기', 19, '#fff')) + tap(78, 104, .7)
+        + at(150, 20, A('in', 1.7, slip(0, 0, 316, 112, pic('inspect', 18, 18, 76) + at(158, 32, box(-40, -15, 80, 28, 'none', 5, 'stroke="#1d6b4f" stroke-width="3"') + tx(0, 6, '승객', 19, '#1d6b4f')) + tx(202, 78, JOBS.inspect.n, 29, K) + tx(204, 102, '진짜 승차권', 17, '#6b5a48')), {x:-60, y:0}))
+        + at(150, 152, A('in', 3.4, slip(0, 0, 316, 112, pic('scale', 18, 18, 76) + at(158, 32, box(-46, -15, 92, 28, RD, 5) + tx(0, 6, '밤도둑', 19, '#fff')) + tx(202, 78, JOBS.scale.n, 29, K) + tx(204, 102, '가짜 승차권', 17, RD)), {x:-60, y:0}))},
+    {t:'밤에는 몰래 움직여요', d:[[0,'커튼이 닫히면 모두 동시에 폰으로 오늘 밤 할 일을 골라요.'],[2.6,'다른 방을 찾아가면 그 방에 문소리가 남아요.'],[4.2,'누가 어디로 갔는지는 아직 아무도 몰라요.']],
+      a:`<circle cx="424" cy="42" r="24" fill="#ffe9a8"/><circle cx="414" cy="36" r="21" fill="#16263f"/>` + [[60,30],[140,52],[250,24],[330,48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#fff"/>`).join('') + car(84, {shut:.2})
+        + [[70,296,1.4,-26],[70,409,2,0],[183,296,2.8,26],[296,70,3.6,0]].map(([a, b, d, x]) => A('in', d, `<path class="tt-draw" pathLength="1" style="--d:${d}s;--t:.9s" d="M${a} 84Q${(a+b)/2} ${84-Math.abs(a-b)*.24} ${b} 82" fill="none" stroke="${B}" stroke-width="4"/>`, {y:0, t:.1}) + at(b+x, 204, A('pop', d+1, box(-25, -13, 50, 26, W, 7) + tx(0, 6, '덜컹', 17, K)))).join('')},
+    {t:'아침에 문소리가 공개돼요', d:[[0,'방마다 문이 몇 번 열렸는지 모두에게 보여요.'],[2.4,'내가 알아낸 것은 내 폰에만 나와요.'],[4,'밤도둑마다 재주가 달라요. 문소리를 크게 내는 도둑도, 소리 없이 다니는 도둑도 있어요.']],
+      a:`<path d="M-400-300H900V600H-400z" fill="#f6c79b"/><circle cx="60" cy="44" r="26" fill="#fff0b0"/>` + car(12, {open:.2}) + [1,0,2,1].map((n, i) => door(70+i*113, 128, n, 1+i*.3)).join('') + at(240, 236, A('in', 2.6, box(-200, -36, 400, 84, P, 12) + pic('inspect', -188, -24, 60) + tx(30, -4, '어젯밤 나는', 17, '#6b5a48') + tx(30, 26, '3·4호실에 가짜 승차권 1장', 24, K)))},
+    {t:'이야기하며 단서를 맞춰요', d:[[0,'누가 어디에 갔는지 말로 묻고 답해요.'],[2,'폰에서 기록 쓰기로 밤 기록을 모두에게 알릴 수 있어요. 꾸며 말해도 괜찮아요.'],[4.4,'말과 문소리가 맞지 않는 사람을 찾아보세요. 다 됐으면 투표할 준비 됐어요를 눌러요.']],
+      a:`<path d="M-400-300H900V600H-400z" fill="#fbe6c4"/>` + guy(66, 218, PC[0], '하나', K) + guy(240, 218, PC[2], '세모', K) + guy(414, 218, PC[3], '네모', K)
+        + at(112, 34, A('pop', .5, say(0, 0, 200, ['검표원이에요.','가짜가 1장 있었어요'], '#fff', K, 19))) + at(262, 118, A('pop', 2.2, say(0, 0, 176, ['저는 방에만','있었어요'], '#fff', K, 19))) + at(394, 30, A('pop', 4.4, say(0, 0, 160, ['3호실은 문소리가','2번인데요?'], W, K, 18, -1)))},
+    {t:'한 명을 골라 투표해요', d:[[0,'밤도둑 같은 사람을 폰에서 한 명 지목해요.'],[2.6,'표를 가장 많이 받은 한 명을 붙잡아요.'],[4,'표가 같으면 그 사람들만 두고 한 번 더 투표해요. 또 같으면 아무도 붙잡지 못해요.']],
+      a:`<path d="M-400-300H900V600H-400z" fill="#e98f6a"/>` + car(14) + [[0,2,.6],[1,2,1],[3,2,1.4],[2,0,1.8]].map(([f, t, d], j) => at(70+t*113+(t === 2 ? (j-1)*28 : 0), 232, A('mv', d, box(-12, -16, 24, 32, W, 4, `stroke="${K}" stroke-width="2"`) + `<path d="M-5 0l4 5 7-9" fill="none" stroke="${RD}" stroke-width="3"/>`, {x:(f-t)*113, y:-90, t:.9}))).join('') + A('in', 2.8, box(240, 26, 113, 126, 'none', 12, `stroke="#fff" stroke-width="6"`)) + A('in', 2.8, tx(296, 274, '3표', 24, K)) + tx(70, 274, '1표', 24, K)},
+    {t:'밤도둑을 잡으면 승객 승리', d:[[0,'붙잡힌 사람이 밤도둑이면 승객이 이겨요. 밤도둑이 여럿이어도 한 명만 잡으면 돼요.'],[3,'승객을 잘못 잡거나 아무도 못 잡으면 밤도둑이 이겨요.'],[4.8,'내기꾼은 내기 쪽지를 둔 사람이 붙잡히면 혼자 따로 이겨요.']],
+      a:`<path d="M-400-300H900V600H-400z" fill="#8fc6dc"/>` + [['밤도둑이었어요','승객 승리!','lock','#1d6b4f',.6],['승객이었어요','밤도둑 승리!','lunch',RD,3]].map(([a, b, k, c, d], i) => at(14+i*232, 14, box(0, 0, 220, 196, P, 12) + tx(110, 32, '붙잡고 보니', 18, '#6b5a48') + A('flip', d, pic(k, 72, 42, 76)) + A('in', d+.3, tx(110, 142, a, 22, K)) + at(110, 170, A('pop', d+.9, box(-82, -17, 164, 36, c, 8) + tx(0, 9, b, 23, '#fff'))))).join('')
+        + at(240, 248, A('in', 4.8, box(-190, -28, 380, 58, W, 12) + pic('bet', -178, -22, 46) + tx(26, 9, '내기꾼은 따로 이길 수 있어요', 22, K)))}
+  ]
+});
+}
 }
 </script>
 </body>

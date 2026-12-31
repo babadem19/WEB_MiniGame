@@ -137,6 +137,7 @@ details.panel{padding-top:8px;padding-bottom:8px}
   <header class="top">
     <h1 class="disp">허풍 야시장</h1>
     <span id="net" class="net">서버 연결 중</span>
+    <button class="btn sm" type="button" data-tut>튜토리얼</button>
     <button class="btn ghost sm" id="bJoinQR">참가 QR</button>
     <button class="btn ghost sm" id="bHostQR">진행자 QR</button>
   </header>
@@ -180,7 +181,7 @@ details.panel{padding-top:8px;padding-bottom:8px}
 </div>
 
 <section id="playView" class="wrap view narrow">
-  <header class="top"><h1 class="disp">허풍 야시장</h1><span class="mut">방 <b id="pRoom"></b></span><button class="vibQ" type="button" data-vib></button></header>
+  <header class="top"><h1 class="disp">허풍 야시장</h1><span class="mut">방 <b id="pRoom"></b></span><button class="tutQ" type="button" data-tut style="background:#ffb52e;color:#2b1a00">튜토리얼</button><button class="vibQ" type="button" data-vib></button></header>
   <form id="joinBox" class="panel">
     <h2 class="disp" style="font-size:28px">닉네임을 정하고 입장하세요</h2>
     <input type="text" id="pName" maxlength="10" placeholder="닉네임 (10자까지)" aria-label="닉네임" autocomplete="nickname" required>
@@ -234,6 +235,123 @@ const vib=(()=>{
     on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
   document.addEventListener('DOMContentLoaded',f.paint);
   return f;
+})();
+</script>
+<!-- 튜토리얼 -->
+<style>
+/* 튜토리얼 창: 색은 게임마다 --tb(바탕) --ti(글자) --ts(그림 바탕) --ta(강조) --tf(제목 글꼴)로 정한다.
+   그림 조각은 요소의 원래 모습이 마지막 장면이고, 움직임은 시작 모습만 정한다. 그래서 움직임 줄이기에서는 완성된 그림이 멈춘 채로 보인다 */
+.tut{box-sizing:border-box;border:0;margin:auto;padding:clamp(10px,1.6vw,22px);width:min(1200px,calc(100vw - 24px));height:min(760px,calc(100vh - 24px));height:min(760px,calc(100dvh - 24px));max-width:none;max-height:none;border-radius:20px;background:var(--tb);color:var(--ti);overflow:hidden;overscroll-behavior:contain;word-break:keep-all;overflow-wrap:break-word}
+.tut[open]{display:flex;flex-direction:column;gap:clamp(6px,1.4vh,14px)}
+.tut::backdrop{background:rgba(0,0,0,.72)}
+.tut-h,.tut-f{display:flex;align-items:center;gap:10px;flex:none}
+.tut-h h2{flex:1;margin:0;color:inherit;font:400 clamp(22px,3vw,38px)/1.15 var(--tf)}
+.tut-n{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tut .btn{flex:none;width:auto;margin:0;min-height:46px;padding:4px 16px;font-size:16px;white-space:nowrap}
+.tut-f .go{margin-left:auto;min-width:112px}
+.tut-m{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:clamp(12px,2vw,28px);align-items:center}
+.tut-s{height:100%;min-height:0;border-radius:14px;background:var(--ts);overflow:hidden}
+.tut-s>svg{display:block;width:100%;height:100%}
+.tut-s text{font-family:var(--tf);text-anchor:middle}
+.tut-d{list-style:none;margin:0;padding:0;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:clamp(8px,2vh,20px);font-size:clamp(15px,1.85vw,23px);line-height:1.5}
+.tut-d li{margin:0;padding:0 0 0 14px;border:0;border-left:4px solid var(--ta);color:inherit;font-weight:400}
+.tut-p{flex:none;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ti) 20%,transparent);overflow:hidden}
+.tut-p i{display:block;height:100%;background:var(--ta);transform-origin:0 50%;animation:ttP var(--len) linear both}
+.tut-l{flex:none;margin:0;font-size:14px;line-height:1.35;color:inherit;text-align:center}
+.tut-l.on{font-weight:700;font-size:16px}
+@keyframes ttP{from{transform:scaleX(0)}}
+.tut [class^=tt-]{animation:ttIn var(--t,.6s) cubic-bezier(.3,.8,.4,1) var(--d,0s) both;transform-box:fill-box;transform-origin:50% 50%}
+.tut .tt-mv{animation-name:ttMv;animation-timing-function:ease-in-out}
+.tut .tt-pop{animation-name:ttPop}
+.tut .tt-out{opacity:0;animation-name:ttOut}
+.tut .tt-tap{opacity:0;animation-name:ttTap}
+.tut .tt-draw{stroke-dasharray:1;animation-name:ttDraw;animation-timing-function:linear}
+.tut .tt-flip{animation-name:ttFlip}
+.tut .tt-back{transform:scaleX(0);animation-name:ttBack}
+.tut .tt-hit{animation-name:ttHit;animation-iteration-count:var(--n,2)}
+.tut .tt-shk{animation-name:ttShk;animation-iteration-count:2}
+@keyframes ttIn{from{opacity:0;transform:translate(var(--x,0px),var(--y,10px))}}
+@keyframes ttMv{from{transform:translate(var(--x,0px),var(--y,0px))}}
+@keyframes ttPop{0%{transform:scale(0)}70%{transform:scale(1.15)}}
+@keyframes ttOut{from{opacity:1}}
+@keyframes ttTap{0%{opacity:0;transform:translate(12px,18px)}35%{opacity:1;transform:none}52%{opacity:1;transform:scale(.84)}72%{opacity:1;transform:none}}
+@keyframes ttDraw{from{stroke-dashoffset:1.02}}
+@keyframes ttFlip{from{transform:scaleX(0)}}
+@keyframes ttBack{from{transform:scaleX(1)}}
+@keyframes ttHit{50%{transform:scale(1.12)}}
+@keyframes ttShk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tut.ps *{animation-play-state:paused!important}
+.tut.calm *{animation:none!important}
+.tut.calm :is(.tut-p,[data-t=stop]){display:none}
+/* 폰 머리말의 튜토리얼 단추 */
+.tutQ{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:10px;font:700 14px/1 'Noto Sans KR',system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+@media(max-aspect-ratio:1/1){.tut{height:auto;max-height:calc(100dvh - 24px)}.tut-m{display:flex;flex-direction:column;align-items:stretch;overflow:auto}.tut-s{flex:none;height:auto;aspect-ratio:480/290}.tut-d{flex:none;max-height:none;min-height:11.5em;font-size:clamp(16px,2.6vw,24px)}}
+@media(max-width:600px){.tut .btn{padding:4px 11px;font-size:15px}.tut-f{gap:6px}.tut-f .go{min-width:88px}}
+@media(max-height:480px){.tut .btn{min-height:44px}.tut-h h2{font-size:22px}.tut-d{font-size:15px;line-height:1.4}.tut-l{font-size:13px}.tut-l.on{font-size:14px}}
+</style>
+<script>
+/* 튜토리얼: 게임 상태나 통신은 건드리지 않고 창만 띄운다. 장면은 게임 코드 맨 끝의 tut.scenes({...})에 있다.
+   장면 하나 = {t:제목, d:[[나오는 때(초), 설명], …], a:그림(480×290 SVG 조각)} */
+const tut=(()=>{
+  const A=(k,d,s,o={})=>`<g class="tt-${k}" style="--d:${d}s${o.t?`;--t:${o.t}s`:''}${o.x!=null?`;--x:${o.x}px`:''}${o.y!=null?`;--y:${o.y}px`:''}${o.n?`;--n:${o.n}`:''}">${s}</g>`;
+  const tx=(x,y,s,z=18,c='currentColor',o='')=>`<text x="${x}" y="${y}" font-size="${z}" fill="${c}" ${o}>${s}</text>`;
+  const box=(x,y,w,h,f,r=8,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${o}/>`;
+  const at=(x,y,s,k=1)=>`<g transform="translate(${x} ${y})${k===1?'':` scale(${k})`}">${s}</g>`;
+  const phone=(x,y,w,h,f,s='')=>at(x,y,box(0,0,w,h,'#15151c',11,'stroke="#8d90a3" stroke-width="2"')+box(4,7,w-8,h-14,f,6)+s);
+  const guy=(x,y,c,n='',ink='currentColor')=>at(x,y,`<circle cy="-13" r="11" fill="#f3c9a5" stroke="${c}" stroke-width="3"/><path d="M-19 20q0-20 19-20t19 20z" fill="${c}"/>${n?tx(0,36,n,15,ink):''}`);
+  const tap=(x,y,d)=>at(x,y,A('tap',d,'<circle r="15" fill="none" stroke="#fff" stroke-width="7"/><circle r="15" fill="none" stroke="#15151c" stroke-width="3"/><path d="M-5 4a5 5 0 0 1 10 0v11l13 4q5 2 4 7l-3 14H-3l-11-16q-1-6 5-4l4 3z" fill="#fff" stroke="#15151c" stroke-width="2.5" stroke-linejoin="round"/>',{t:1.3}));
+  const say=(x,y,w,s,f='#fff',c='#22202a',z=16,side=1)=>{const l=[].concat(s),h=14+l.length*(z+5);return at(x,y,`<path d="M${side*-w*.22} ${h-2}l${side*-10} 15 ${side*26}-15z" fill="${f}"/>`+box(-w/2,0,w,h,f,10)+l.map((q,i)=>tx(0,z+5+i*(z+5),q,z,c)).join(''))};
+  const go=(x1,y1,x2,y2,c,d,o='')=>{const r=Math.atan2(y2-y1,x2-x1)*180/Math.PI;return `<path class="tt-draw" pathLength="1" style="--d:${d}s" d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="4" ${o}/>`+at(x2,y2,`<g transform="rotate(${r})">${A('in',d+.4,`<path d="M-3-8L11 0-3 8z" fill="${c}"/>`,{y:0,t:.2})}</g>`)};
+  /* 찍히지 않는 가짜 QR 그림 */
+  const qr=(x,y,s)=>{let g=box(0,0,s,s,'#fff',4),u=s/13,B=(a,b,w,h,c='#15151c')=>`<path d="M${a*u} ${b*u}h${w*u}v${h*u}h${-w*u}z" fill="${c}"/>`;
+    for(const [a,b] of [[1,1],[8,1],[1,8]])g+=B(a,b,4,4)+B(a+1,b+1,2,2,'#fff');
+    for(const [a,b] of [[6,1],[6,3],[6,5],[7,6],[9,6],[11,6],[1,6],[3,6],[5,7],[6,8],[8,8],[10,8],[7,9],[9,10],[11,9],[6,11],[8,11],[10,11],[5,5]])g+=B(a,b,1,1);return at(x,y,g)};
+  /* 접속 장면: 큰 화면의 QR을 폰으로 찍고, 이름이 큰 화면에 나타난다 */
+  const join=o=>at(0,12,box(14,20,292,200,'#15151c',12,'stroke="#8d90a3" stroke-width="2"')+box(22,28,276,184,o.scr,7)+`<path d="M130 220h60l12 26h-84z" fill="#15151c" stroke="#8d90a3" stroke-width="2"/>`+at(22,28,o.art)+qr(186,46,92)
+    +A('out',2.4,A('in',1.2,`<path d="M372 112L278 46v92z" fill="${o.acc}" opacity=".5"/>`,{y:0,t:.3}),{t:.3})
+    +A('mv',.3,phone(350,62,92,164,o.pap,box(12,26,68,22,'#fff',5,`stroke="${o.acc}" stroke-width="2"`)+A('in',2.8,tx(46,42,o.n[0],15,'#22202a'),{y:0})+box(12,56,68,28,o.acc,6)+tx(46,75,o.go,15,o.accI)+A('pop',4,`<circle cx="46" cy="120" r="19" fill="#1d7a50"/><path d="M37 120l7 7 12-14" fill="none" stroke="#fff" stroke-width="4.5"/>`)),{x:140,t:.9})
+    +tap(396,132,3.1)+o.n.map((n,i)=>at(34+i*88,170,A('pop',4.3+i*.45,box(0,0,82,30,o.chip,15)+tx(41,21,n,16,o.chipI)))).join(''));
+
+  let dl,cfg,i=0,ends=false,last='',tm=0;
+  const calmQ=matchMedia('(prefers-reduced-motion:reduce)');
+  const $=s=>dl.querySelector(s);
+  function build(){
+    dl=document.createElement('dialog');dl.className='tut';dl.setAttribute('aria-labelledby','tutT');
+    for(const k in cfg.look)dl.style.setProperty('--t'+k,cfg.look[k]);
+    const m=cfg.btn||'btn',s=cfg.sub||'btn ghost',b=(t,c,l)=>`<button type="button" class="${c}" data-t="${t}">${l}</button>`;
+    dl.innerHTML=`<div class="tut-h"><span class="tut-n"></span><h2 id="tutT"></h2>${b('skip',s,'건너뛰기')}</div><div class="tut-m"><div class="tut-s" aria-hidden="true"></div><ul class="tut-d"></ul></div><div class="tut-p"></div><div class="tut-f">${b('prev',s,'이전')}${b('stop',s,'멈춤')}${b('again',s,'다시 보기')}${b('next',m+' go','다음')}</div><p class="tut-l" role="status"></p>`;
+    document.body.append(dl);
+    dl.addEventListener('click',e=>{const q=e.target.closest('[data-t]');if(!q)return;const t=q.dataset.t,end=i===cfg.list.length-1;
+      if(t==='skip'||t==='next'&&end)dl.close();else if(t==='next')show(i+1);else if(t==='prev')show(i-1);else if(t==='again')show(end?0:i);else hold(!dl.classList.contains('ps'))});
+    dl.addEventListener('animationend',e=>{if(e.animationName!=='ttP')return;if(i<cfg.list.length-1)show(i+1);else{ends=true;$('[data-t=stop]').disabled=true}});
+    dl.addEventListener('close',()=>{clearInterval(tm);$('.tut-s').innerHTML='';$('.tut-p').innerHTML=''});
+  }
+  function hold(on){if(ends)return;dl.classList.toggle('ps',on);$('[data-t=stop]').textContent=on?'계속':'멈춤'}
+  function show(n){
+    const L=cfg.list,s=L[i=Math.max(0,Math.min(L.length-1,n))],end=i===L.length-1,f=document.activeElement;
+    ends=false;hold(false);dl.classList.toggle('calm',calmQ.matches);
+    $('.tut-n').textContent=`${i+1} / ${L.length}`;$('#tutT').textContent=s.t;
+    $('.tut-s').innerHTML=`<svg viewBox="0 0 480 290">${s.a}</svg>`;
+    $('.tut-d').innerHTML=s.d.map(([d,t])=>`<li class="tt-in" style="--d:${d}s">${t}</li>`).join('');$('.tut-d').scrollTop=$('.tut-m').scrollTop=0;
+    const w=s.d.map(q=>q[1].length),len=Math.max(s.d[s.d.length-1][0]+w[w.length-1]*.12+2.5,w.reduce((a,b)=>a+b,0)*.12+3);
+    $('.tut-p').innerHTML=`<i style="--len:${len.toFixed(1)}s"></i>`;
+    $('[data-t=prev]').disabled=!i;$('[data-t=stop]').disabled=false;
+    $('[data-t=again]').textContent=end?'처음부터':'다시 보기';$('[data-t=again]').hidden=calmQ.matches&&!end;$('[data-t=again]').style.display=$('[data-t=again]').hidden?'none':'';
+    $('[data-t=next]').textContent=end?'다 봤어요':'다음';
+    if(f&&f.disabled)$('[data-t=next]').focus();
+  }
+  const live=()=>{try{return (cfg.live()||'').trim()}catch(e){return ''}};
+  function open(){
+    if(!dl)build();if(dl.open)return;
+    const l=$('.tut-l');l.className='tut-l';l.textContent='그림은 모두 예시예요. 보는 동안에도 게임은 그대로 이어져요.';last=live();
+    dl.showModal();show(0);$('[data-t=next]').focus({preventScroll:true});
+    clearInterval(tm);tm=setInterval(()=>{const t=live();if(t&&t!==last){last=t;l.textContent='지금 게임: '+t;l.classList.add('on')}},500);
+  }
+  /* 열려 있는 동안 누른 키가 게임으로 가지 않게 막는다 */
+  addEventListener('keydown',e=>{if(!dl||!dl.open)return;e.stopPropagation();
+    if(e.key==='ArrowRight'&&i<cfg.list.length-1)show(i+1);else if(e.key==='ArrowLeft'&&i)show(i-1);
+    else if(e.code==='Space'&&!(e.target.closest&&e.target.closest('.tut button'))){e.preventDefault();if(!calmQ.matches)hold(!dl.classList.contains('ps'))}},true);
+  return {A,tx,box,at,phone,guy,tap,say,go,qr,join,scenes(c){cfg=c;document.querySelectorAll('[data-tut]').forEach(b=>b.onclick=open)}};
 })();
 </script>
 <script>
@@ -806,6 +924,42 @@ if (typeof mqtt === 'undefined') {
 } else if (MODE === 'host') host();
 else if (MODE === 'player') player();
 else remote();
+
+/* ---------------- 튜토리얼 장면 ---------------- */
+{
+const {A, tx, box, at, phone, guy, tap, join, say, go} = tut, K = '#2a1a30', P = '#fff3d9', G = '#ffb52e', I = '#fff6e6', M = '#d9c8d9', R = '#e5484d';
+const pic = (r, x, y, s) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100">${ROLES[r].s}</svg>`;
+const plate = (r, x, y, w = 72) => at(x, y, box(1, 1, w-2, w*1.33, P, 9, `stroke="${ROLES[r].c}" stroke-width="4"`) + pic(r, w*.1, w*.1, w*.8) + tx(w/2, w*1.16, ROLES[r].n.split(' ')[0], w*.24, K));
+const back = (x, y, w = 72) => at(x, y, box(1, 1, w-2, w*1.33, '#7a2f3a', 9, 'stroke="#f0b04a" stroke-width="4"') + `<path d="M${w/2} ${w*.2}v${w*.12}M${w/2} ${w*.98}v${w*.16}" stroke="#f0b04a" stroke-width="3"/><ellipse cx="${w/2}" cy="${w*.65}" rx="${w*.28}" ry="${w*.32}" fill="#f0b04a"/>`);
+const off = (x, y, d, w = 72) => at(x, y, A('in', d, box(1, 1, w-2, w*1.33, 'rgba(20,10,26,.8)', 9) + tx(w/2, w*.76, '꺼짐', w*.28, '#fff'), {y:0}));
+const coin = (x, y, r = 12) => at(x, y, `<circle r="${r}" fill="${G}" stroke="#a8690a" stroke-width="2.5"/>` + box(-r*.32, -r*.32, r*.64, r*.64, K, 1));
+const coins = (n, x, y, d = 0, k = .15, s = 26) => Array.from({length:n}, (_, i) => at(x+i*s, y, A('pop', d+i*k, coin(0, 0)))).join('');
+tut.scenes({
+  look:{b:'#2a1a34', i:I, s:'#170f20', a:G, f:"'Yeon Sung','Noto Sans KR',sans-serif"},
+  live:() => ($(MODE === 'host' ? '#hSay h2' : '#askSay h2')).textContent,
+  list:[
+    {t:'폰으로 들어와요', d:[[0,'큰 화면에 있는 QR을 폰 카메라로 찍어요.'],[2.6,'닉네임을 적고 입장하면 야시장의 상인이 돼요.'],[4.4,'2명부터 10명까지 할 수 있고, 모자라면 연습 봇을 넣어도 돼요.']],
+      a:join({scr:'#33203f', art:back(16, 28, 62) + back(88, 28, 62), acc:G, accI:K, pap:'#33203f', go:'입장하기', n:['하나','두리','세모'], chip:P, chipI:K})},
+    {t:'비밀 등패와 엽전을 받아요', d:[[0,'모두 비밀 등패 2장과 엽전 2닢으로 시작해요.'],[2.6,'내 등패는 내 폰에만 보여요. 옆 사람이 볼 것 같으면 패 가리기를 눌러요.'],[4.8,'등패 한 장이 내 등불 하나예요. 둘 다 꺼지면 탈락이에요.']],
+      a:back(20, 90, 80) + back(26, 84, 80) + tx(66, 222, '등패 더미', 19, M) + phone(176, 8, 280, 274, '#33203f', tx(140, 44, '내 등패', 23, I) + coins(2, 124, 226, 3, .3, 32) + tx(210, 234, '2닢', 24, G))
+        + [['fox',216],['toad',324]].map(([r, x], i) => A('mv', .4+i*.5, at(x, 66, A('back', 1.8+i*.4, back(0, 0, 92), {t:.3}) + A('flip', 2.1+i*.4, plate(r, 0, 0, 92), {t:.3})), {x:26-x, y:18, t:.9})).join('')},
+    {t:'내 차례에 행동 하나', d:[[0,'위쪽 세 가지는 누구나 할 수 있어요.'],[2.4,'아래쪽 네 가지는 그림에 있는 등패의 재주예요.'],[4.6,'재주를 쓰면 의심받을 수 있지만, 위쪽 세 가지는 의심받지 않아요.']],
+      a:[['wage','1닢 받기'],['aid','2닢 받기'],['oust','7닢 내고 1장 끄기']].map(([k, s], i) => at(14+i*154, 18, A('in', .3+i*.5, box(0, 0, 144, 92, '#4a3355', 12) + tx(72, 40, ACTS[k].n, 23, G) + tx(72, 72, s, 18, I)))).join('')
+        + [['rent','3닢 받기'],['steal','2닢 훔치기'],['snuff','3닢 내고','1장 끄기'],['swap','패 바꾸기']].map(([k, s, s2], i) => at(10+i*117, 124, A('in', 2.4+i*.4, box(0, 0, 109, 156, '#3a2647', 12, `stroke="${ROLES[ACTS[k].role].c}" stroke-width="3"`) + pic(ACTS[k].role, 26, 8, 58) + tx(55, 90, ACTS[k].n, 20, G) + tx(55, 114, s, 17, I) + (s2 ? tx(55, 136, s2, 17, I) : '')))).join('')},
+    {t:'없어도 있는 척할 수 있어요', d:[[0,'재주를 쓸 때는 그 등패가 있다고 말하는 셈이에요.'],[2.6,'그런데 정말 있는지는 나만 알아요. 없어도 있는 척 허풍을 쳐도 돼요.'],[4.8,'다른 상인들은 믿고 넘어갈지 의심할지 골라요.']],
+      a:guy(92, 128, G, '하나', I) + at(120, 24, A('pop', .5, say(60, 0, 220, '나는 두꺼비 전주다!', P, K, 21))) + A('in', 2.6, tx(92, 192, '하나의 진짜 등패', 17, M) + plate('fox', 26, 202, 60) + plate('magpie', 98, 202, 60)) + at(214, 236, A('pop', 3.4, box(-42, -20, 84, 40, R, 10) + tx(0, 8, '허풍!', 23, '#fff')))
+        + guy(330, 190, '#5fd39a', '두리', I) + guy(424, 190, '#7fb4e8', '세모', I) + [330, 424].map((x, i) => at(x, 144, A('pop', 4.8+i*.3, tx(0, 0, '?', 40, G)))).join('')},
+    {t:'허풍 같으면 의심해요', d:[[0,'누구든 허풍이야! 의심하기를 누를 수 있어요.'],[2.2,'허풍이었다면 허풍을 친 사람이 등패 1장을 잃고, 행동도 못 해요.'],[4.8,'진짜였다면 의심한 사람이 등패 1장을 잃어요. 보여 준 진짜 등패는 새것으로 바뀌어요.']],
+      a:[['허풍이었다면','하나','허풍 친 사람',G,2.2,'magpie'],['진짜였다면','두리','의심한 사람','#5fd39a',4.8,'turtle']].map(([t, n, s, c, d, r], i) => at(12+i*232, 14, box(0, 0, 224, 262, '#33203f', 14) + tx(112, 36, t, 25, i ? '#8fe0b8' : '#ff9c9f') + guy(56, 104, c, n, I) + tx(56, 166, s, 16, M) + back(112, 66, 48) + plate(r, 166, 66, 48) + A('in', d, off(166, 66, d+.4, 48) + tx(112, 220, '등패 1장을 잃어요', 22, I)))).join('')},
+    {t:'나를 노리면 막을 수 있어요', d:[[0,'외상, 소매치기, 등불 끄기는 막을 수 있어요. 외상은 누구나, 나머지는 당하는 사람만 막아요.'],[3.6,'막을 때도 있는 척할 수 있고, 그 말도 의심받을 수 있어요.'],[5.6,'등불 끄기가 막히면 낸 3닢은 돌려받지 못해요.']],
+      a:guy(60, 74, G, '하나', I) + guy(420, 74, '#5fd39a', '두리', I) + go(96, 74, 286, 74, R, .5) + tx(190, 56, '소매치기', 21, I) + at(316, 74, A('pop', 1.6, `<path d="M-24-28q24-4 24-12 0 8 24 12v28q0 24-24 36-24-12-24-36z" fill="#5fd39a" stroke="#fff" stroke-width="3"/><path d="M-10 2l8 8 14-17" fill="none" stroke="#143" stroke-width="5"/>`))
+        + [['aid',['toad'],'두꺼비가 막아요'],['steal',['magpie','fox'],'까치나 여우가 막아요'],['snuff',['turtle'],'거북이 막아요']].map(([k, r, s], i) => at(10+i*156, 136, A('in', 2.2+i*.5, box(0, 0, 148, 144, '#33203f', 12) + tx(74, 30, ACTS[k].n, 21, G) + r.map((q, j) => pic(q, r.length > 1 ? 12+j*66 : 43, 38, 58)).join('') + tx(74, 128, s, 17, I)))).join('')},
+    {t:'마지막 등불이 이겨요', d:[[0,'엽전 7닢을 내면 쫓아내기로 상대 등패 1장을 꺼요. 막을 수도 의심할 수도 없어요.'],[3.4,'10닢 이상 모으면 반드시 쫓아내기를 해야 해요.'],[5,'마지막까지 등불이 남은 상인이 이겨요.']],
+      a:coins(7, 26, 40, .3, .12) + go(214, 40, 280, 40, R, 1.4) + back(300, 12, 56) + back(364, 12, 56) + off(364, 12, 2.1, 56)
+        + [['하나',G,1],['두리','#5fd39a',0],['세모','#7fb4e8',0]].map(([n, c, w], i) => at(24+i*152, 114, A('in', 4.6, box(0, 0, 134, 166, w ? '#5a3b52' : '#241730', 14, w ? `stroke="${G}" stroke-width="4"` : '')) + guy(67, 48, c, n, I) + back(22, 92, 42) + off(22, 92, w ? 3.4 : 2.8, 42) + back(70, 92, 42) + (w ? '' : off(70, 92, 3.8+i*.4, 42)))).join('') + at(90, 116, A('pop', 5.4, box(-40, -18, 80, 34, G, 10) + tx(0, 7, '승리!', 22, K)))}
+  ]
+});
+}
 }
 </script>
 </body>

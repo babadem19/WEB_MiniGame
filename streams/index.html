@@ -184,6 +184,7 @@ input[type=text]{min-height:56px;border-radius:14px;border:0;padding:0 16px;font
   <header class="top">
     <h1 class="disp">스트림즈</h1>
     <span id="net" class="net">서버 연결 중</span><span class="sp"></span>
+    <button class="btn sm" type="button" data-tut>튜토리얼</button>
     <button class="btn ghost sm" id="bRules">규칙 · 점수표</button>
     <button class="btn ghost sm" id="bHostQR">진행자 QR</button>
   </header>
@@ -260,7 +261,7 @@ input[type=text]{min-height:56px;border-radius:14px;border:0;padding:0 16px;font
 </div>
 
 <section id="playView" class="view">
-  <header class="ptop"><h1 class="disp">스트림즈</h1><span class="pill">방 <b id="pRoom"></b></span><button class="vibQ" type="button" data-vib></button><span id="pRoundChip" class="pill" hidden></span></header>
+  <header class="ptop"><h1 class="disp">스트림즈</h1><span class="pill">방 <b id="pRoom"></b></span><button class="tutQ" type="button" data-tut style="background:#fbf6ea;color:#163032">튜토리얼</button><button class="vibQ" type="button" data-vib></button><span id="pRoundChip" class="pill" hidden></span></header>
   <form id="joinBox" class="panel">
     <h2 class="disp" style="font-size:28px">닉네임을 정하고 입장하세요</h2>
     <input type="text" id="pName" maxlength="12" placeholder="닉네임 (12자까지)" autocomplete="nickname" required>
@@ -320,6 +321,123 @@ const vib=(()=>{
     on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
   document.addEventListener('DOMContentLoaded',f.paint);
   return f;
+})();
+</script>
+<!-- 튜토리얼 -->
+<style>
+/* 튜토리얼 창: 색은 게임마다 --tb(바탕) --ti(글자) --ts(그림 바탕) --ta(강조) --tf(제목 글꼴)로 정한다.
+   그림 조각은 요소의 원래 모습이 마지막 장면이고, 움직임은 시작 모습만 정한다. 그래서 움직임 줄이기에서는 완성된 그림이 멈춘 채로 보인다 */
+.tut{box-sizing:border-box;border:0;margin:auto;padding:clamp(10px,1.6vw,22px);width:min(1200px,calc(100vw - 24px));height:min(760px,calc(100vh - 24px));height:min(760px,calc(100dvh - 24px));max-width:none;max-height:none;border-radius:20px;background:var(--tb);color:var(--ti);overflow:hidden;overscroll-behavior:contain;word-break:keep-all;overflow-wrap:break-word}
+.tut[open]{display:flex;flex-direction:column;gap:clamp(6px,1.4vh,14px)}
+.tut::backdrop{background:rgba(0,0,0,.72)}
+.tut-h,.tut-f{display:flex;align-items:center;gap:10px;flex:none}
+.tut-h h2{flex:1;margin:0;color:inherit;font:400 clamp(22px,3vw,38px)/1.15 var(--tf)}
+.tut-n{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tut .btn{flex:none;width:auto;margin:0;min-height:46px;padding:4px 16px;font-size:16px;white-space:nowrap}
+.tut-f .go{margin-left:auto;min-width:112px}
+.tut-m{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:clamp(12px,2vw,28px);align-items:center}
+.tut-s{height:100%;min-height:0;border-radius:14px;background:var(--ts);overflow:hidden}
+.tut-s>svg{display:block;width:100%;height:100%}
+.tut-s text{font-family:var(--tf);text-anchor:middle}
+.tut-d{list-style:none;margin:0;padding:0;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:clamp(8px,2vh,20px);font-size:clamp(15px,1.85vw,23px);line-height:1.5}
+.tut-d li{margin:0;padding:0 0 0 14px;border:0;border-left:4px solid var(--ta);color:inherit;font-weight:400}
+.tut-p{flex:none;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ti) 20%,transparent);overflow:hidden}
+.tut-p i{display:block;height:100%;background:var(--ta);transform-origin:0 50%;animation:ttP var(--len) linear both}
+.tut-l{flex:none;margin:0;font-size:14px;line-height:1.35;color:inherit;text-align:center}
+.tut-l.on{font-weight:700;font-size:16px}
+@keyframes ttP{from{transform:scaleX(0)}}
+.tut [class^=tt-]{animation:ttIn var(--t,.6s) cubic-bezier(.3,.8,.4,1) var(--d,0s) both;transform-box:fill-box;transform-origin:50% 50%}
+.tut .tt-mv{animation-name:ttMv;animation-timing-function:ease-in-out}
+.tut .tt-pop{animation-name:ttPop}
+.tut .tt-out{opacity:0;animation-name:ttOut}
+.tut .tt-tap{opacity:0;animation-name:ttTap}
+.tut .tt-draw{stroke-dasharray:1;animation-name:ttDraw;animation-timing-function:linear}
+.tut .tt-flip{animation-name:ttFlip}
+.tut .tt-back{transform:scaleX(0);animation-name:ttBack}
+.tut .tt-hit{animation-name:ttHit;animation-iteration-count:var(--n,2)}
+.tut .tt-shk{animation-name:ttShk;animation-iteration-count:2}
+@keyframes ttIn{from{opacity:0;transform:translate(var(--x,0px),var(--y,10px))}}
+@keyframes ttMv{from{transform:translate(var(--x,0px),var(--y,0px))}}
+@keyframes ttPop{0%{transform:scale(0)}70%{transform:scale(1.15)}}
+@keyframes ttOut{from{opacity:1}}
+@keyframes ttTap{0%{opacity:0;transform:translate(12px,18px)}35%{opacity:1;transform:none}52%{opacity:1;transform:scale(.84)}72%{opacity:1;transform:none}}
+@keyframes ttDraw{from{stroke-dashoffset:1.02}}
+@keyframes ttFlip{from{transform:scaleX(0)}}
+@keyframes ttBack{from{transform:scaleX(1)}}
+@keyframes ttHit{50%{transform:scale(1.12)}}
+@keyframes ttShk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tut.ps *{animation-play-state:paused!important}
+.tut.calm *{animation:none!important}
+.tut.calm :is(.tut-p,[data-t=stop]){display:none}
+/* 폰 머리말의 튜토리얼 단추 */
+.tutQ{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:10px;font:700 14px/1 'Noto Sans KR',system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+@media(max-aspect-ratio:1/1){.tut{height:auto;max-height:calc(100dvh - 24px)}.tut-m{display:flex;flex-direction:column;align-items:stretch;overflow:auto}.tut-s{flex:none;height:auto;aspect-ratio:480/290}.tut-d{flex:none;max-height:none;min-height:11.5em;font-size:clamp(16px,2.6vw,24px)}}
+@media(max-width:600px){.tut .btn{padding:4px 11px;font-size:15px}.tut-f{gap:6px}.tut-f .go{min-width:88px}}
+@media(max-height:480px){.tut .btn{min-height:44px}.tut-h h2{font-size:22px}.tut-d{font-size:15px;line-height:1.4}.tut-l{font-size:13px}.tut-l.on{font-size:14px}}
+</style>
+<script>
+/* 튜토리얼: 게임 상태나 통신은 건드리지 않고 창만 띄운다. 장면은 게임 코드 맨 끝의 tut.scenes({...})에 있다.
+   장면 하나 = {t:제목, d:[[나오는 때(초), 설명], …], a:그림(480×290 SVG 조각)} */
+const tut=(()=>{
+  const A=(k,d,s,o={})=>`<g class="tt-${k}" style="--d:${d}s${o.t?`;--t:${o.t}s`:''}${o.x!=null?`;--x:${o.x}px`:''}${o.y!=null?`;--y:${o.y}px`:''}${o.n?`;--n:${o.n}`:''}">${s}</g>`;
+  const tx=(x,y,s,z=18,c='currentColor',o='')=>`<text x="${x}" y="${y}" font-size="${z}" fill="${c}" ${o}>${s}</text>`;
+  const box=(x,y,w,h,f,r=8,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${o}/>`;
+  const at=(x,y,s,k=1)=>`<g transform="translate(${x} ${y})${k===1?'':` scale(${k})`}">${s}</g>`;
+  const phone=(x,y,w,h,f,s='')=>at(x,y,box(0,0,w,h,'#15151c',11,'stroke="#8d90a3" stroke-width="2"')+box(4,7,w-8,h-14,f,6)+s);
+  const guy=(x,y,c,n='',ink='currentColor')=>at(x,y,`<circle cy="-13" r="11" fill="#f3c9a5" stroke="${c}" stroke-width="3"/><path d="M-19 20q0-20 19-20t19 20z" fill="${c}"/>${n?tx(0,36,n,15,ink):''}`);
+  const tap=(x,y,d)=>at(x,y,A('tap',d,'<circle r="15" fill="none" stroke="#fff" stroke-width="7"/><circle r="15" fill="none" stroke="#15151c" stroke-width="3"/><path d="M-5 4a5 5 0 0 1 10 0v11l13 4q5 2 4 7l-3 14H-3l-11-16q-1-6 5-4l4 3z" fill="#fff" stroke="#15151c" stroke-width="2.5" stroke-linejoin="round"/>',{t:1.3}));
+  const say=(x,y,w,s,f='#fff',c='#22202a',z=16,side=1)=>{const l=[].concat(s),h=14+l.length*(z+5);return at(x,y,`<path d="M${side*-w*.22} ${h-2}l${side*-10} 15 ${side*26}-15z" fill="${f}"/>`+box(-w/2,0,w,h,f,10)+l.map((q,i)=>tx(0,z+5+i*(z+5),q,z,c)).join(''))};
+  const go=(x1,y1,x2,y2,c,d,o='')=>{const r=Math.atan2(y2-y1,x2-x1)*180/Math.PI;return `<path class="tt-draw" pathLength="1" style="--d:${d}s" d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="4" ${o}/>`+at(x2,y2,`<g transform="rotate(${r})">${A('in',d+.4,`<path d="M-3-8L11 0-3 8z" fill="${c}"/>`,{y:0,t:.2})}</g>`)};
+  /* 찍히지 않는 가짜 QR 그림 */
+  const qr=(x,y,s)=>{let g=box(0,0,s,s,'#fff',4),u=s/13,B=(a,b,w,h,c='#15151c')=>`<path d="M${a*u} ${b*u}h${w*u}v${h*u}h${-w*u}z" fill="${c}"/>`;
+    for(const [a,b] of [[1,1],[8,1],[1,8]])g+=B(a,b,4,4)+B(a+1,b+1,2,2,'#fff');
+    for(const [a,b] of [[6,1],[6,3],[6,5],[7,6],[9,6],[11,6],[1,6],[3,6],[5,7],[6,8],[8,8],[10,8],[7,9],[9,10],[11,9],[6,11],[8,11],[10,11],[5,5]])g+=B(a,b,1,1);return at(x,y,g)};
+  /* 접속 장면: 큰 화면의 QR을 폰으로 찍고, 이름이 큰 화면에 나타난다 */
+  const join=o=>at(0,12,box(14,20,292,200,'#15151c',12,'stroke="#8d90a3" stroke-width="2"')+box(22,28,276,184,o.scr,7)+`<path d="M130 220h60l12 26h-84z" fill="#15151c" stroke="#8d90a3" stroke-width="2"/>`+at(22,28,o.art)+qr(186,46,92)
+    +A('out',2.4,A('in',1.2,`<path d="M372 112L278 46v92z" fill="${o.acc}" opacity=".5"/>`,{y:0,t:.3}),{t:.3})
+    +A('mv',.3,phone(350,62,92,164,o.pap,box(12,26,68,22,'#fff',5,`stroke="${o.acc}" stroke-width="2"`)+A('in',2.8,tx(46,42,o.n[0],15,'#22202a'),{y:0})+box(12,56,68,28,o.acc,6)+tx(46,75,o.go,15,o.accI)+A('pop',4,`<circle cx="46" cy="120" r="19" fill="#1d7a50"/><path d="M37 120l7 7 12-14" fill="none" stroke="#fff" stroke-width="4.5"/>`)),{x:140,t:.9})
+    +tap(396,132,3.1)+o.n.map((n,i)=>at(34+i*88,170,A('pop',4.3+i*.45,box(0,0,82,30,o.chip,15)+tx(41,21,n,16,o.chipI)))).join(''));
+
+  let dl,cfg,i=0,ends=false,last='',tm=0;
+  const calmQ=matchMedia('(prefers-reduced-motion:reduce)');
+  const $=s=>dl.querySelector(s);
+  function build(){
+    dl=document.createElement('dialog');dl.className='tut';dl.setAttribute('aria-labelledby','tutT');
+    for(const k in cfg.look)dl.style.setProperty('--t'+k,cfg.look[k]);
+    const m=cfg.btn||'btn',s=cfg.sub||'btn ghost',b=(t,c,l)=>`<button type="button" class="${c}" data-t="${t}">${l}</button>`;
+    dl.innerHTML=`<div class="tut-h"><span class="tut-n"></span><h2 id="tutT"></h2>${b('skip',s,'건너뛰기')}</div><div class="tut-m"><div class="tut-s" aria-hidden="true"></div><ul class="tut-d"></ul></div><div class="tut-p"></div><div class="tut-f">${b('prev',s,'이전')}${b('stop',s,'멈춤')}${b('again',s,'다시 보기')}${b('next',m+' go','다음')}</div><p class="tut-l" role="status"></p>`;
+    document.body.append(dl);
+    dl.addEventListener('click',e=>{const q=e.target.closest('[data-t]');if(!q)return;const t=q.dataset.t,end=i===cfg.list.length-1;
+      if(t==='skip'||t==='next'&&end)dl.close();else if(t==='next')show(i+1);else if(t==='prev')show(i-1);else if(t==='again')show(end?0:i);else hold(!dl.classList.contains('ps'))});
+    dl.addEventListener('animationend',e=>{if(e.animationName!=='ttP')return;if(i<cfg.list.length-1)show(i+1);else{ends=true;$('[data-t=stop]').disabled=true}});
+    dl.addEventListener('close',()=>{clearInterval(tm);$('.tut-s').innerHTML='';$('.tut-p').innerHTML=''});
+  }
+  function hold(on){if(ends)return;dl.classList.toggle('ps',on);$('[data-t=stop]').textContent=on?'계속':'멈춤'}
+  function show(n){
+    const L=cfg.list,s=L[i=Math.max(0,Math.min(L.length-1,n))],end=i===L.length-1,f=document.activeElement;
+    ends=false;hold(false);dl.classList.toggle('calm',calmQ.matches);
+    $('.tut-n').textContent=`${i+1} / ${L.length}`;$('#tutT').textContent=s.t;
+    $('.tut-s').innerHTML=`<svg viewBox="0 0 480 290">${s.a}</svg>`;
+    $('.tut-d').innerHTML=s.d.map(([d,t])=>`<li class="tt-in" style="--d:${d}s">${t}</li>`).join('');$('.tut-d').scrollTop=$('.tut-m').scrollTop=0;
+    const w=s.d.map(q=>q[1].length),len=Math.max(s.d[s.d.length-1][0]+w[w.length-1]*.12+2.5,w.reduce((a,b)=>a+b,0)*.12+3);
+    $('.tut-p').innerHTML=`<i style="--len:${len.toFixed(1)}s"></i>`;
+    $('[data-t=prev]').disabled=!i;$('[data-t=stop]').disabled=false;
+    $('[data-t=again]').textContent=end?'처음부터':'다시 보기';$('[data-t=again]').hidden=calmQ.matches&&!end;$('[data-t=again]').style.display=$('[data-t=again]').hidden?'none':'';
+    $('[data-t=next]').textContent=end?'다 봤어요':'다음';
+    if(f&&f.disabled)$('[data-t=next]').focus();
+  }
+  const live=()=>{try{return (cfg.live()||'').trim()}catch(e){return ''}};
+  function open(){
+    if(!dl)build();if(dl.open)return;
+    const l=$('.tut-l');l.className='tut-l';l.textContent='그림은 모두 예시예요. 보는 동안에도 게임은 그대로 이어져요.';last=live();
+    dl.showModal();show(0);$('[data-t=next]').focus({preventScroll:true});
+    clearInterval(tm);tm=setInterval(()=>{const t=live();if(t&&t!==last){last=t;l.textContent='지금 게임: '+t;l.classList.add('on')}},500);
+  }
+  /* 열려 있는 동안 누른 키가 게임으로 가지 않게 막는다 */
+  addEventListener('keydown',e=>{if(!dl||!dl.open)return;e.stopPropagation();
+    if(e.key==='ArrowRight'&&i<cfg.list.length-1)show(i+1);else if(e.key==='ArrowLeft'&&i)show(i-1);
+    else if(e.code==='Space'&&!(e.target.closest&&e.target.closest('.tut button'))){e.preventDefault();if(!calmQ.matches)hold(!dl.classList.contains('ps'))}},true);
+  return {A,tx,box,at,phone,guy,tap,say,go,qr,join,scenes(c){cfg=c;document.querySelectorAll('[data-tut]').forEach(b=>b.onclick=open)}};
 })();
 </script>
 <script>
@@ -828,6 +946,41 @@ if (typeof mqtt === 'undefined') {
 } else if (MODE === 'host') host();
 else if (MODE === 'player') player();
 else remote();
+
+/* ---------------- 튜토리얼 장면 ---------------- */
+{
+const {A, tx, box, at, phone, tap, join, go} = tut, K = '#163032', P = '#fbf6ea', O = '#e0571f';
+const TC = v => v === JOKER ? '#a87d00' : v <= 10 ? '#2f74c0' : v <= 19 ? '#12805a' : '#c4581a';
+const tile = (v, x, y, s) => at(x, y, box(0, 0, s, s, P, s*.18) + box(s*.12, s*.86, s*.76, s*.06, TC(v), 2) + tx(s/2, s*.7, label(v), s*.58, TC(v)));
+const cell = (x, y, u, n, v, bg = '#fff') => at(x, y, box(0, 0, u, u, bg, 6, 'stroke="#d6cbb2" stroke-width="2"') + (n ? tx(u*.25, u*.32, n, u*.27, '#5f5643') : '') + (v != null ? tx(u*.54, u*.76, label(v), u*.5, K) : ''));
+const seat = (x, n, vals, to, d) => at(x, 150, phone(0, 0, 132, 96, '#0e4a4f', tx(66, 30, n, 18, '#fff') + vals.map((v, i) => cell(9+i*23, 50, 22, 0, v)).join('')) + A('mv', d, tile(14, 9+to*23, 50, 22), {x:240-x-(9+to*23)-11, y:-138, t:1}));
+const score = [3,8,8,14,21,12,17,6,25,30], band = [0,0,0,0,0,1,1,2,2,2], BC = ['#bfe3ff','#ffe08a','#c6efbf'];
+tut.scenes({
+  look:{b:'#0b3b40', i:'#fff', s:'#072528', a:'#ff8a57', f:"'Do Hyeon','Noto Sans KR',sans-serif"},
+  live:() => MODE === 'host' ? $('#hRound').textContent : $('#pStatus').textContent,
+  list:[
+    {t:'폰으로 들어와요', d:[[0,'큰 화면에 있는 QR을 폰 카메라로 찍어요.'],[2.6,'닉네임을 적고 입장하면 폰에 빈 기록지가 생겨요.'],[4.6,'게임 중에 들어온 사람은 다음 게임부터 함께해요.']],
+      a:join({scr:'#0e4a4f', art:tile(8, 20, 24, 60) + tile(23, 88, 48, 60), acc:O, accI:'#fff', pap:'#0e4a4f', go:'입장하기', n:['하나','두리','세모'], chip:P, chipI:K})},
+    {t:'타일 40장 가운데 20장', d:[[0,'숫자 타일은 1부터 30까지 있어요. 11부터 19까지만 두 장씩이고 나머지는 한 장씩이에요.'],[3,'무엇으로든 쓸 수 있는 조커 ★도 한 장 있어요.'],[4.4,'한 게임에는 이 40장 가운데 20장만 나와요.']],
+      a:[[[4],'1~10','한 장씩',.3],[[15,15],'11~19','두 장씩',1.1],[[27],'20~30','한 장씩',1.9],[[JOKER],'조커','한 장',3]].map(([v, n, c, d], i) => at(22+i*114, 34, A('pop', d, v.map((q, k) => tile(q, (v.length > 1 ? 4 : 13)+k*16, k*-10, 68)).join('') + tx(47, 100, n, 23, '#fff') + tx(47, 126, c, 18, '#cfe0e0')))).join('')
+        + Array.from({length:40}, (_, i) => at(31+i%20*21, 200+Math.floor(i/20)*28, box(0, 0, 18, 22, 'rgba(255,255,255,.16)', 4) + (i < 20 ? A('pop', 4.4+i*.09, box(0, 0, 18, 22, O, 4)) : ''))).join('') + tx(240, 278, '20장이 나오면 끝', 19, '#fff')},
+    {t:'나온 숫자를 한 칸에 적어요', d:[[0,'타일이 한 장 나오면 모두 같은 숫자를 자기 기록지의 빈칸 하나에 적어요. 어디에 적을지는 각자 정해요.'],[3.4,'칸을 고른 뒤 한 번 더 누르면 놓여요. 한 번 놓으면 바꿀 수 없어요.'],[5.4,'모두 놓으면 다음 타일로 넘어가요.']],
+      a:A('pop', .4, tile(14, 200, 18, 80)) + seat(16, '하나', [3,null,null,21,null], 2, 1.6) + seat(174, '두리', [null,9,null,null,30], 3, 1.9) + seat(332, '세모', [null,null,16,null,null], 1, 2.2)},
+    {t:'1번부터 20번까지 이어진 길', d:[[0,'기록지는 1번 칸에서 출발해 ㄹ자로 꺾이며 20번 칸까지 이어져요.'],[3.4,'줄이 바뀔 때는 바로 아래 칸으로 내려가 반대쪽으로 가요. 5번 다음은 바로 아래 6번이에요.']],
+      a:(() => { const pos = i => { const r = Math.floor(i/5), c = r%2 ? 4-i%5 : i%5; return [84+c*64, 12+r*68]; };
+        return box(66, 2, 348, 286, P, 14) + `<path d="M${Array.from({length:20}, (_, i) => pos(i).map(v => v+28).join(' ')).join('L')}" fill="none" stroke="#d6cbb2" stroke-width="8"/>`
+          + Array.from({length:20}, (_, i) => cell(...pos(i), 56, i+1)).join('')
+          + `<path class="tt-draw" pathLength="1" style="--d:.5s;--t:5s" d="M${Array.from({length:20}, (_, i) => pos(i).map((v, k) => v+28+k*8).join(' ')).join('L')}" fill="none" stroke="${O}" stroke-width="6" stroke-linejoin="round"/>` + tx(34, 50, '출발', 19, '#fff') + tx(34, 256, '도착', 19, '#fff'); })()},
+    {t:'작아지지 않게 이어요', d:[[0,'20칸이 다 차면 점수를 매겨요. 다음 숫자가 같거나 커지면 한 줄로 이어져요.'],[2.8,'숫자가 작아지는 곳에서 줄이 끊겨요.'],[4.4,'줄이 길수록 점수가 껑충 뛰어요. 5칸은 7점, 10칸은 25점, 20칸을 모두 이으면 300점이에요.']],
+      a:score.map((v, i) => at(20+i*44, 84, cell(0, 0, 42, 0, null) + A('in', .4+i*.3, box(1, 1, 40, 40, BC[band[i]], 6) + tx(21, 29, v, 24, K)))).join('')
+        + [[240,'21보다 12가 작아요',3,84],[328,'17보다 6이 작아요',3.6,40]].map(([x, s, d, w]) => A('in', d, `<path d="M${x-1} 72v66" stroke="#ff8a57" stroke-width="5"/>`)).join('') + A('in', 3, tx(284, 58, '작아져서 끊겨요', 19, '#ffb08a'))
+        + [[20,218,'5칸','7점',0,4.4],[240,86,'2칸','1점',1,4.8],[328,130,'3칸','3점',2,5.2]].map(([x, w, n, s, b, d]) => at(x, 146, A('pop', d, box(1, 0, w-2, 58, BC[b], 10) + tx(w/2, 24, n, 18, K) + tx(w/2, 49, s, 24, K)))).join('') + A('pop', 6, tx(240, 250, '7 + 1 + 3 = 11점', 30, '#fff'))},
+    {t:'점수가 가장 높으면 1등', d:[[0,'조커 ★는 점수가 가장 높아지는 숫자로 저절로 계산돼요.'],[3,'모든 줄의 점수를 더해 가장 높은 사람이 이겨요.']],
+      a:[8, JOKER, 15].map((v, i) => at(150+i*62, 18, i === 1 ? A('hit', .8, tile(v, 0, 0, 54)) : tile(v, 0, 0, 54))).join('') + A('in', 1.4, `<path d="M156 84q84 26 168 0" fill="none" stroke="#ffe08a" stroke-width="4"/>` + tx(240, 118, '이어졌어요', 18, '#ffe08a'))
+        + [['1','하나','48점',4.2],['2','세모','39점',3.6],['3','두리','28점',3]].map(([r, n, s, d], i) => at(90, 134+i*50, A('in', d, box(0, 0, 300, 44, i ? '#14595f' : '#fff4c7', 12, i ? '' : 'stroke="#e0b400" stroke-width="3"') + tx(32, 31, r, 25, i ? '#fff' : K) + tx(120, 31, n, 23, i ? '#fff' : K) + tx(248, 31, s, 25, i ? '#ffb08a' : '#b23c12')))).join('')}
+  ]
+});
+}
 }
 </script>
 </body>
