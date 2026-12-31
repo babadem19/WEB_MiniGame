@@ -6,7 +6,7 @@
 <title>QR 빙고</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* VOICE: 동네 빙고 대회 — 왁자지껄, 큼직하게
@@ -222,7 +222,6 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L = 'BINGO', COL = ['#ff7a7f','#ffb020','#7fdcff','#4fe39a','#c3a4ff'];
 const colOf = n => Math.floor((n - 1) / 15);
-const PRE = 'qrbingo-v1-';
 const Q = new URLSearchParams(location.search);
 const ROOM = (Q.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const KEY = Q.get('key') || '';
@@ -258,44 +257,53 @@ function twice(btn, fn){
     setTimeout(() => { if (btn.dataset.arm) { delete btn.dataset.arm; btn.textContent = label; btn.classList.remove('warn'); } }, 3000);
   });
 }
+/* 모든 기기가 같은 MQTT 중계 서버를 거쳐 통신: 서로 다른 와이파이·LTE에서도 연결됨 */
+const BROKER = 'wss://broker.emqx.io:8084/mqtt';
+const TOP = 'hamgame/qrbingo-v1/';
+const ALIVE = 12000;
+const mqOpts = () => ({clientId:'qb_' + rid(12), keepalive:30, reconnectPeriod:2000, connectTimeout:10000, clean:true});
+const parse = b => { try { const d = JSON.parse(b.toString()); return d && typeof d === 'object' ? d : null; } catch(e){ return null; } };
 function link(hello, onMsg, status){
-  let peer, conn, timer;
-  const later = () => { clearTimeout(timer); timer = setTimeout(go, 3000); };
-  function go(){
-    if (conn && conn.open) return;
-    if (!peer || peer.destroyed) {
-      peer = new Peer();
-      peer.on('open', dial);
-      peer.on('error', e => { status(e.type === 'peer-unavailable' ? '방을 찾을 수 없어요. 진행자 화면이 켜져 있는지 확인해 주세요' : '연결이 불안정해요. 다시 시도하는 중…'); later(); });
-      peer.on('disconnected', () => { if (!peer.destroyed) { try { peer.reconnect(); } catch(e){} } });
-      return;
-    }
-    if (peer.open) dial(); else { try { peer.reconnect(); } catch(e){} later(); }
-  }
-  function dial(){
-    if (conn && conn.open) return;
-    const c = conn = peer.connect(PRE + ROOM, {reliable:true});
-    c.on('open', () => { status(''); c.send(hello()); });
-    c.on('data', onMsg);
-    c.on('close', () => { if (conn === c) { conn = null; status('연결이 끊겼어요. 다시 연결하는 중…'); later(); } });
-    setTimeout(() => { if (conn === c && !c.open) { conn = null; try { c.close(); } catch(e){} later(); } }, 9000);
-  }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
-  go();
-  return { send(m){ if (conn && conn.open) { conn.send(m); return true; } toast('연결 중이에요. 잠시 후 다시 눌러 주세요'); return false; } };
+  const cid = rid(12), inT = TOP + ROOM + '/c/' + cid, outT = TOP + ROOM + '/h';
+  let last = Date.now(), got = false;
+  const c = mqtt.connect(BROKER, mqOpts());
+  const pub = m => c.publish(outT, JSON.stringify(Object.assign({}, m, {f:cid})), {qos:1});
+  status('서버에 연결하는 중…');
+  c.on('connect', () => {
+    status(got ? '' : '진행자 화면을 찾는 중…');
+    c.subscribe(inT, {qos:1}, err => { if (!err) { last = Date.now(); pub(hello()); } });
+  });
+  c.on('message', (t, b) => {
+    const d = parse(b); if (!d) return;
+    last = Date.now(); got = true; status('');
+    if (d.t === 'who') return pub(hello());
+    if (d.t !== 'pong') onMsg(d);
+  });
+  c.on('reconnect', () => status('서버에 다시 연결하는 중…'));
+  c.on('offline', () => status('인터넷 연결이 끊겼어요. 다시 연결하는 중…'));
+  setInterval(() => {
+    if (!c.connected) return;
+    if (Date.now() - last > ALIVE) {
+      status(got ? '진행자와 연결이 끊겼어요. 다시 연결하는 중…' : '방을 찾을 수 없어요. 진행자 화면이 켜져 있는지, QR이 맞는지 확인해 주세요');
+      pub(hello());
+    } else pub({t:'ping'});
+  }, 4000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && c.connected) pub(hello()); });
+  return { send(m){ if (c.connected) { pub(m); return true; } toast('연결 중이에요. 잠시 후 다시 눌러 주세요'); return false; } };
 }
 
 /* ---------------- 진행자 ---------------- */
 function host(){
   let S = store.get('qb-host');
   if (!S || !S.code) S = {code:rid(5), key:rid(10), players:{}, called:[], phase:'lobby', target:3, winners:[]};
-  const conns = new Set();
-  let peer, tries = 0, auto = null, shown = undefined;
+  const conns = new Map();
+  let mc, auto = null, shown = undefined, lastOn = '';
   const save = () => store.set('qb-host', S);
   const base = () => location.href.split('#')[0].split('?')[0];
   const joinURL = () => base() + '?room=' + S.code;
-  const send = (c, m) => { try { if (c.open) c.send(m); } catch(e){} };
-  const online = () => new Set([...conns].filter(c => c.open && c.qbPid).map(c => c.qbPid));
+  const fresh = c => Date.now() - c.seen < ALIVE;
+  const send = (c, m) => { try { if (mc && mc.connected) mc.publish(TOP + S.code + '/c/' + c.cid, JSON.stringify(m), {qos:1}); } catch(e){} };
+  const online = () => new Set([...conns.values()].filter(c => fresh(c) && c.qbPid).map(c => c.qbPid));
   const setNet = (cls, t) => { const n = $('#net'); n.className = 'net ' + cls; n.textContent = t; };
   if (location.protocol === 'file:') $('#fileWarn').hidden = false;
 
@@ -307,22 +315,22 @@ function host(){
   function renderQR(){ $('#hCode').textContent = S.code; qr($('#qrJoin'), joinURL()); }
 
   function start(){
-    peer = new Peer(PRE + S.code);
-    peer.on('open', () => { tries = 0; setNet('ok', '방 열림'); });
-    peer.on('connection', c => {
-      conns.add(c);
-      c.on('data', d => onData(c, d));
-      c.on('close', () => { conns.delete(c); render(); });
-      c.on('error', () => {});
+    mc = mqtt.connect(BROKER, mqOpts());
+    mc.on('connect', () => { mc.subscribe(TOP + S.code + '/h', {qos:1}, err => setNet(err ? 'bad' : 'ok', err ? '방 여는 중…' : '방 열림')); });
+    mc.on('reconnect', () => setNet('bad', '서버 재연결 중'));
+    mc.on('offline', () => setNet('bad', '인터넷 연결 끊김 · 재시도 중'));
+    mc.on('message', (t, b) => {
+      const d = parse(b); if (!d) return;
+      const cid = String(d.f || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 20); if (!cid) return;
+      let c = conns.get(cid); if (!c) conns.set(cid, c = {cid});
+      c.seen = Date.now();
+      onData(c, d);
     });
-    peer.on('error', e => {
-      if (e.type === 'unavailable-id') {
-        setNet('bad', '방 여는 중…'); peer.destroy();
-        if (++tries > 6) { S.code = rid(5); save(); renderQR(); tries = 0; }
-        setTimeout(start, 3000);
-      } else if (['network','server-error','socket-error','socket-closed'].includes(e.type)) setNet('bad', '서버 연결 끊김 · 재시도 중');
-    });
-    peer.on('disconnected', () => { if (peer.destroyed) return; setNet('bad', '재연결 중'); setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch(e){} }, 2000); });
+    setInterval(() => {
+      for (const [k, c] of conns) if (Date.now() - c.seen > 60000) conns.delete(k);
+      const sig = [...online()].sort().join();
+      if (sig !== lastOn) { lastOn = sig; render(); for (const c of conns.values()) if (c.qbRemote && fresh(c)) send(c, rstate()); }
+    }, 3000);
   }
 
   function pstate(pid){
@@ -334,11 +342,11 @@ function host(){
   }
   function sync(){
     save();
-    for (const c of conns) { if (c.qbRemote) send(c, rstate()); else if (c.qbPid && S.players[c.qbPid]) send(c, pstate(c.qbPid)); }
+    for (const c of conns.values()) { if (!fresh(c)) continue; if (c.qbRemote) send(c, rstate()); else if (c.qbPid && S.players[c.qbPid]) send(c, pstate(c.qbPid)); }
     render();
   }
   function onData(c, d){
-    if (!d || typeof d !== 'object') return;
+    if (d.t === 'ping') return send(c, c.qbPid || c.qbRemote ? {t:'pong'} : {t:'who'});
     if (d.t === 'join') {
       const pid = String(d.pid || '').slice(0, 20); if (!pid) return;
       const name = String(d.name || '').trim().slice(0, 12) || '참가자';
@@ -507,7 +515,7 @@ function remote(){
 }
 
 document.body.dataset.mode = MODE;
-if (typeof Peer === 'undefined') {
+if (typeof mqtt === 'undefined') {
   document.body.innerHTML = '<div class="fatal"><h1 class="disp">연결 도구를 불러오지 못했어요</h1><p>인터넷 연결을 확인하고 새로고침해 주세요.</p></div>';
 } else if (MODE === 'host') host();
 else if (MODE === 'player') player();
