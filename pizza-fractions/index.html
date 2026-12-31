@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>분수 피자</title>
+<meta name="description" content="주문한 분수만큼 피자를 똑같이 잘라 손님에게 담아 주는 놀이">
+<meta name="theme-color" content="#C9311C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23c98235'/%3E%3Cpath d='M16 16V4a12 12 0 1 0 12 12z' fill='%23ffc844'/%3E%3Ccircle cx='11' cy='20' r='3' fill='%23c9311c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Jua&display=swap" rel="stylesheet">
+<style>
+/* 화덕 피자집. 토마토빛 벽, 구운 돌 작업대, 치즈와 바질.
+   분모(자르기)는 토마토색, 분자(담기)는 바질색 글자로 이어 준다. */
+:root{--wall:#C9311C;--wall2:#A92413;--stone:#3B1216;--stone2:#4C1A1E;--dough:#FFF1D2;--cheese:#FFC844;--basil:#1F7A3C;--ink:#3B1216;
+--fat:'Bagel Fat One','Jua','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{overflow:hidden;background:var(--stone);color:var(--ink);font:400 20px/1.35 Jua,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;word-break:keep-all;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,[role=button]:focus-visible{outline:4px solid #fff;outline-offset:3px}
+svg{display:block}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+.view{position:fixed;inset:0;display:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+[data-view=start] #start,[data-view=play] #play,[data-view=end] #end{display:grid}
+.ic{width:64px;height:64px;flex:none;display:grid;place-items:center;color:var(--dough)}
+.ic svg{width:40px;height:40px}
+.ic:active,.cut:active,.bell:active,.go:active{transform:scale(.94)}
+.fr{display:inline-grid;justify-items:center;font-family:var(--fat);font-size:1em;line-height:.98;vertical-align:middle}
+.fr b{font-weight:400;padding:0 .12em}
+.fr b:first-child{color:var(--basil);border-bottom:.09em solid var(--ink);padding-bottom:.05em;min-width:.95em;text-align:center}
+.fr b:last-child{color:var(--wall);padding-top:.05em}
+
+/* 시작 */
+#start{background:var(--wall);overflow:hidden auto;grid-template:auto minmax(300px,1fr) auto/minmax(0,1fr);justify-items:center;align-items:center;gap:4px}
+#start .oven{position:fixed;left:50%;bottom:-40px;width:max(112vw,640px);height:66vh;transform:translateX(-50%);background:var(--stone);border:26px solid var(--wall2);border-bottom:0;border-radius:50% 50% 0 0/70% 70% 0 0}
+#start>*{position:relative}
+#start .ic{position:absolute;right:8px;top:8px;z-index:2}
+.title{margin-top:18px;font:400 clamp(56px,17vw,84px)/1 var(--fat);color:var(--dough);text-align:center}
+.title span{display:block}
+.title span:first-child{border-bottom:9px solid var(--cheese);padding:0 .22em .08em;margin-bottom:.08em}
+#menu{width:100%;height:100%;max-height:560px;min-height:300px;overflow:visible}
+#menu .lv{cursor:pointer;outline:none}
+#menu .lv:focus-visible{outline:none}
+#menu .lv:focus-visible .plq{stroke:#fff;stroke-width:4}
+#menu .lv .w{transition:transform .18s}
+@media(hover:hover){#menu .lv:hover .w{transform:translate(var(--ox),var(--oy))}}
+#menu text{font-family:Jua,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;fill:var(--ink);text-anchor:middle}
+.steps{display:flex;gap:6px;list-style:none;margin:0;padding:10px 10px 16px;width:100%;justify-content:center;background:var(--stone);color:var(--dough);text-align:center;font-size:19px;line-height:1.2}
+.steps li{width:114px;min-width:0;display:grid;justify-items:center;gap:4px}
+.steps svg{width:58px;height:58px}
+
+/* 놀이 */
+#play{background:var(--stone);grid-template:"bar" auto "wall" auto "msg" auto "work" minmax(0,1fr) "serve" auto/minmax(0,1fr)}
+.bar{grid-area:bar;background:var(--wall);display:flex;align-items:center;padding:4px 6px}
+.prog{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--dough);font-size:21px;white-space:nowrap}
+.prog svg{width:48px;height:48px;flex:none}
+.wall{grid-area:wall;position:relative;background:var(--wall);display:grid;grid-template-columns:138px minmax(0,1fr);gap:10px;padding:0 12px;align-items:end;height:clamp(140px,20vh,220px)}
+#guest{width:100%;height:100%;overflow:visible;min-height:0}
+.rail{position:absolute;left:0;right:0;top:0;height:8px;background:#e9d9c0;border-bottom:3px solid #8d1c0e}
+#ticket{position:relative;align-self:start;height:calc(100% - 14px);margin-top:4px;background:var(--dough);display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(44px,6.4vh,64px);padding:12px 6px 14px;
+ -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) bottom/18px 9px repeat-x;
+ mask:linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) bottom/18px 9px repeat-x;width:100%}
+#ticket .pie{width:1.95em;height:1.95em;flex:none}
+#ticket.wide{font-size:clamp(34px,5vh,50px);gap:7px}
+#ticket.wide.pic{flex-wrap:wrap;font-size:clamp(28px,3.9vh,40px);gap:4px 8px}
+#ticket.wide.pic{padding:6px 6px 12px;align-content:center}#ticket.wide.pic .spk{top:auto;bottom:14px}#ticket.wide.pic .pie{width:1.8em;height:1.8em}
+#ticket .op{font-family:var(--fat);font-size:.8em}
+#ticket .spk{position:absolute;right:6px;top:7px;width:26px;height:26px}
+.msg{grid-area:msg;background:var(--dough);border-top:5px solid var(--cheese);padding:7px 14px;min-height:64px;display:grid;place-items:center;text-align:center;font-size:20px;line-height:1.25}
+.work{grid-area:work;position:relative;display:flex;min-height:0;padding:8px 8px 0 8px;gap:4px;
+ background:linear-gradient(var(--stone2) 0 0) 0 0/100% 3px repeat-y,var(--stone);background:repeating-linear-gradient(0deg,#0000 0 69px,#2b0b0f 69px 72px),var(--stone)}
+#cuts{display:flex;flex-direction:column;justify-content:center;gap:10px;width:80px;flex:none;z-index:2}
+.cut{position:relative;width:80px;height:80px;border-radius:50%;background:var(--dough);display:grid;place-items:center}
+.cut svg{position:absolute;inset:5px;width:70px;height:70px}
+.cut b{position:relative;font:400 32px/40px var(--fat);width:40px;height:40px;border-radius:50%;background:var(--dough);color:var(--wall);text-align:center}
+.cut.on{background:var(--cheese);box-shadow:0 0 0 5px #fff}
+.cut.on b{background:var(--cheese);color:var(--ink)}
+.cut.tip::after{content:"";position:absolute;inset:-7px;border:4px dashed var(--cheese);border-radius:50%}
+.nudge .cut{animation:nudge .5s}
+#pizza{flex:1;min-width:0;height:100%;overflow:visible;touch-action:none}
+#pizza .s{cursor:grab;outline:none}
+#pizza .s:focus-visible{outline:none}
+#pizza .s:focus-visible .hit{stroke:#fff;stroke-width:4}
+.serve{grid-area:serve;position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:clamp(14px,6vw,48px);padding:4px 12px 12px}
+#plate{position:relative;width:clamp(120px,18vh,190px);aspect-ratio:1;border-radius:50%}
+#plate svg{width:100%;height:100%;overflow:visible}
+#cnt{position:absolute;right:-22px;bottom:0;min-width:58px;padding:3px 9px;background:var(--basil);color:#fff;font-size:20px;border-radius:8px;white-space:nowrap}
+.bell{width:120px;height:104px;border-radius:52px 52px 14px 14px;background:var(--basil);color:#fff;display:grid;place-items:center;align-content:center;font-size:20px;line-height:1.1;box-shadow:inset 0 -7px 0 #145428}
+.bell svg{width:52px;height:48px}
+.bell.ready{animation:beat 1.1s infinite}
+.bell.next{background:var(--cheese);color:var(--ink);box-shadow:inset 0 -7px 0 #d99a14}
+.ghost{position:fixed;pointer-events:none;z-index:20;overflow:visible;left:0;top:0}
+.hop{animation:hop .55s 2}
+.shake{animation:nod .5s}
+.pop{animation:pop .4s}
+@keyframes nudge{30%{transform:translateX(9px)}60%{transform:translateX(-4px)}}
+@keyframes beat{50%{transform:scale(1.06)}}
+@keyframes hop{40%{transform:translateY(-14px)}}
+@keyframes nod{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.06)}}
+
+/* 끝 */
+#end{background:var(--stone);color:var(--dough);grid-template:auto minmax(0,1fr) auto/1fr;justify-items:center;text-align:center;padding:14px;gap:6px}
+#end h2{font:400 clamp(32px,8.6vw,54px)/1.1 var(--fat);color:var(--cheese)}
+#end p{font-size:22px}
+#table{width:100%;height:100%;min-height:0}
+.acts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding-bottom:8px}
+.go{min-height:68px;min-width:150px;padding:0 24px;border-radius:14px;background:var(--basil);color:#fff;font-size:25px;box-shadow:inset 0 -6px 0 #145428}
+.go.sub{background:var(--dough);color:var(--ink);box-shadow:inset 0 -6px 0 #d8bf8e}
+
+@media(min-aspect-ratio:1/1){
+ #start{grid-template:1fr auto/minmax(0,5fr) minmax(0,7fr);column-gap:8px;padding-left:max(16px,4vw);padding-right:max(76px,5vw)}
+ #start .oven{left:auto;right:-6vw;width:68vw;height:104vh;transform:none}
+ .title{margin:0;align-self:end;font-size:clamp(56px,19vh,140px)}
+ #menu{grid-column:2;grid-row:1/3;max-height:94vh}
+ .steps{align-self:start;padding:14px 0 6px;background:none}
+ .steps li{width:clamp(96px,11vw,150px)}
+ #play{grid-template:"bar bar bar" auto "wall work serve" minmax(0,1fr) "msg work serve" auto/clamp(262px,32vw,430px) minmax(0,1fr) clamp(144px,18vw,250px)}
+ .wall{height:100%;grid-template-columns:84px minmax(0,1fr);gap:6px;padding:0 8px}
+ #guest{max-height:380px}
+ #ticket{height:auto;min-height:min(150px,86%);max-height:calc(100% - 14px);align-self:center;font-size:38px;gap:8px}
+ #ticket.wide{font-size:36px;gap:5px}
+ #ticket.wide.pic{font-size:26px;gap:4px}
+ .msg{min-height:88px}
+ .work{padding:8px}
+ .serve{flex-direction:column;padding:6px;background:var(--stone2);gap:clamp(8px,4vh,40px)}
+ #plate{width:min(100%,24vh + 60px);max-width:230px}
+ #cnt{right:-4px}
+ .bell{flex:none}
+ #end{grid-template:1fr auto 1fr/minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:20px;padding:16px 4vw}
+ #end h2{align-self:end;font-size:clamp(32px,5vw,70px)}
+ #table{grid-column:2;grid-row:1/4;max-height:92vh}
+ #end .acts{align-self:start;grid-column:1;grid-row:3;padding-top:12px}
+ #endp{grid-column:1;grid-row:2}
+}
+@media(min-aspect-ratio:1/1) and (min-height:620px){.wall{grid-template:auto minmax(0,1fr)/minmax(0,1fr);justify-items:center;padding:0 24px;gap:12px}#ticket{order:-1;align-self:start;height:clamp(190px,27vh,280px);max-height:none;font-size:84px;gap:22px}#ticket.wide{font-size:66px;gap:12px}#ticket.wide.pic{font-size:clamp(38px,6vh,52px)}#end p{font-size:26px}.msg{font-size:26px;min-height:150px;align-content:center}.cut{width:100px;height:100px}#cuts{width:104px}.cut svg{width:90px;height:90px}.bell{width:150px;height:128px;font-size:25px;border-radius:64px 64px 16px 16px}.bell svg{width:66px;height:62px}.steps{font-size:22px}.steps svg{width:84px;height:84px}}
+@media(max-aspect-ratio:1/1) and (max-height:640px){.bar{padding:0 2px}.wall{height:116px;grid-template-columns:104px minmax(0,1fr)}#ticket{font-size:38px}#ticket.wide{font-size:27px}#ticket.wide.pic{font-size:20px}.msg{font-size:17px;min-height:54px;padding:3px 10px}.work{padding-top:3px}#cuts{gap:4px;width:66px}.cut{width:64px;height:64px}.cut svg{width:54px;height:54px}.cut b{font-size:26px;line-height:32px;width:32px;height:32px}.serve{padding:2px 10px 6px}#plate{width:108px}.bell{height:92px}}
+@media(max-width:350px){.prog span{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-view="start">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<main id="start" class="view">
+ <div class="oven" aria-hidden="true"></div>
+ <button class="ic snd" aria-label="소리 끄기"></button>
+ <h1 class="title" aria-label="분수 피자"><span>분수</span><span>피자</span></h1>
+ <svg id="menu" viewBox="-116 -116 232 232" role="group" aria-label="난이도 고르기"></svg>
+ <ul class="steps" id="steps"></ul>
+</main>
+
+<main id="play" class="view">
+ <div class="bar">
+  <button class="ic" id="home" aria-label="처음 화면으로"></button>
+  <div class="prog" id="prog"></div>
+  <button class="ic" id="hint" aria-label="그림 힌트 보기"></button>
+  <button class="ic snd" aria-label="소리 끄기"></button>
+ </div>
+ <div class="wall"><div class="rail"></div><svg id="guest" viewBox="0 0 160 160" preserveAspectRatio="xMidYMax meet" role="img"></svg><button id="ticket"></button></div>
+ <div class="msg" id="msg" role="status"></div>
+ <div class="work"><div id="cuts" role="group" aria-label="몇 조각으로 자를까요"></div><svg id="pizza" viewBox="-114 -114 228 228" role="group" aria-label="피자"></svg></div>
+ <div class="serve"><button id="plate"></button><button class="bell" id="bell"></button></div>
+</main>
+
+<main id="end" class="view">
+ <h2 id="endh"></h2>
+ <svg id="table" viewBox="-196 -198 392 392" aria-hidden="true"></svg>
+ <p id="endp"></p>
+ <div class="acts"><button class="go" id="again">다시 하기</button><button class="go sub" id="out">처음으로</button></div>
+</main>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id), calm=matchMedia('(prefers-reduced-motion:reduce)');
+const TOTAL=8;
+
+/* ───────── 저장 ───────── */
+const store={
+ get(k,d){try{const v=JSON.parse(localStorage.getItem('pizza-fractions-'+k));return v==null?d:v}catch(e){return d}},
+ set(k,v){try{localStorage.setItem('pizza-fractions-'+k,JSON.stringify(v))}catch(e){}}
+};
+let best=store.get('best',{}); if(typeof best!=='object'||Array.isArray(best))best={};
+let served=+store.get('served',0)||0, mute=store.get('mute',false)===true;
+
+/* ───────── 우리말 숫자 ───────── */
+const SINO=['영','일','이','삼','사','오','육','칠','팔','구','십','십일','십이'];
+const CNT=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두'];
+const ye=n=>[2,4,5,9,12].includes(n)?'예요':'이에요';       // 이예요, 사예요, 오예요, 구예요, 십이예요
+const fw=(k,n)=>n+'분의 '+k, fs=(k,n)=>SINO[n]+' 분의 '+SINO[k];
+
+/* ───────── 주문 만들기 ─────────
+   need: 정답(n조각 중 k조각). cuts: 자르개 세 개, null이면 미리 잘라 둔 피자.
+   오답 자르개로는 같은 양을 절대 만들 수 없는 것만 넣어 답이 하나뿐이다. */
+const rnd=n=>Math.floor(Math.random()*n);
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=(...ds)=>ds.flatMap(d=>Array.from({length:d-1},(_,i)=>[i+1,d]));
+function cutters(k,n,all){return [n,...mix(all.filter(m=>m!==n&&(m*k)%n!==0)).slice(0,2)].sort((a,b)=>a-b)}
+function makeRound(lv){
+ let o=[];
+ const plain=([k,n],all)=>({type:'plain',need:{k,n},cuts:cutters(k,n,all)});
+ if(lv===1){
+  const A=[2,3,4,5,6];
+  o=[[1,2],...mix(pool(3,4)).slice(0,4).sort((a,b)=>a[1]-b[1]),...mix(pool(5,6)).slice(0,3).sort((a,b)=>a[1]-b[1])].map(f=>plain(f,A));
+ }else if(lv===2){
+  const A=[2,3,4,5,6,8];
+  o=[...mix(pool(3,4)).slice(0,2),...mix(pool(5,6)).slice(0,3),...mix(pool(8)).slice(0,3)].map(f=>plain(f,A));
+ }else{
+  const A=[2,3,4,5,6,8], E=[];
+  for(const n of [4,6,8,9,10,12])for(const b of [2,3,4,5,6])if(n%b===0&&b<n)for(let a=1;a<b;a++)if(gcd(a,b)===1)E.push([a,b,n]);
+  const S=[];for(const n of [4,5,6,8])for(let x=1;x<n;x++)for(let y=1;x+y<n;y++)S.push([x,y,n]);
+  const eq=mix(E).slice(0,4).sort((p,q)=>p[2]-q[2]).map(([a,b,n])=>({type:'same',a,b,need:{k:a*n/b,n},cuts:null}));
+  const ad=mix(S).slice(0,2).map(([x,y,n])=>({type:'add',x,y,need:{k:x+y,n},cuts:cutters(x+y,n,A)}));
+  const re=mix(pool(3,4,5,6,8)).slice(0,2).map(([x,n])=>({type:'rest',x,need:{k:n-x,n},cuts:cutters(n-x,n,A)}));
+  o=[eq[0],ad[0],re[0],eq[1],eq[2],ad[1],re[1],eq[3]];
+ }
+ const g=mix(GUESTS.map((_,i)=>i)), f=mix([0,1,2,3,4,5]);
+ return o.map((q,i)=>({...q,guest:g[i],fl:f[i%6]}));
+}
+function gcd(a,b){return b?gcd(b,a%b):a}
+const right=(o,k,n)=>k*o.need.n===o.need.k*n;
+function words(o){
+ const {k,n}=o.need;
+ if(o.type==='plain')return G.lv===1?
+  [`똑같이 ${n}조각으로 나눈 것 중 ${k}조각 주세요`,`${fs(k,n)}. 똑같이 ${CNT[n]} 조각으로 나눈 것 중에 ${CNT[k]} 조각 주세요.`]:
+  [`${fw(k,n)}만큼 주세요`,`${fs(k,n)}만큼 주세요.`];
+ if(o.type==='same')return [`${fw(o.a,o.b)}만큼 주세요. 피자는 ${n}조각으로 잘라 뒀어요`,`${fs(o.a,o.b)}만큼 주세요. 피자는 ${CNT[n]} 조각으로 잘라 뒀어요.`];
+ if(o.type==='add')return [`${fw(o.x,n)}만큼, 거기에 ${fw(o.y,n)}만큼 더 주세요`,`${fs(o.x,n)}만큼, 거기에 ${fs(o.y,n)}만큼 더 주세요.`];
+ return [`${fw(o.x,n)}만큼만 남기고 나머지를 다 주세요`,`${fs(o.x,n)}만큼만 남기고, 나머지를 다 주세요.`];
+}
+function doneWords(o){
+ const {k,n}=o.need;
+ if(o.type==='same')return [`맛있어요! ${n}조각 중 ${k}조각은 ${fw(o.a,o.b)}과 크기가 같아요`,`맛있어요! ${CNT[n]} 조각 중 ${CNT[k]} 조각은, ${fs(o.a,o.b)}${jo(o.a)} 크기가 같아요.`].map((s,i)=>i?s:s.replace(/과 크기/,jo(o.a)+' 크기'));
+ return [`맛있어요! ${n}조각 중 ${k}조각, ${fw(k,n)}${ye(k)}`,`맛있어요! ${CNT[n]} 조각 중 ${CNT[k]} 조각, ${fs(k,n)}${ye(k)}.`];
+}
+const jo=n=>[2,4,5,9].includes(n)?'와':'과';
+
+/* ───────── 피자 그림 ───────── */
+const P=(r,deg)=>{const a=deg*Math.PI/180;return [+(r*Math.sin(a)).toFixed(2),+(-r*Math.cos(a)).toFixed(2)]};
+const wedge=(r,n)=>{const [x,y]=P(r,360/n);return `M0 0V${-r}A${r} ${r} 0 ${n<2?1:0} 1 ${x} ${y}Z`};
+function blob(r,w,m,ph){let p=[];for(let i=0;i<m;i++){const a=i*360/m;p.push(P(r+w*Math.sin(i*2.4+ph)+w*.6*Math.sin(i*5.1),a))}
+ let d='';for(let i=0;i<m;i++){const a=p[i],b=p[(i+1)%m],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;d+=(i?'Q'+a+' ':'M'+((p[m-1][0]+a[0])/2)+' '+((p[m-1][1]+a[1])/2)+'Q'+a+' ')+x.toFixed(1)+' '+y.toFixed(1)}return d+'Z'}
+const T={
+ tomato:'<circle r="11" fill="#C22A17"/><circle r="8.6" fill="#EB5A3C"/><g fill="#FFD98A"><ellipse cy="-4.6" rx="1.7" ry="2.4"/><ellipse cy="-4.6" rx="1.7" ry="2.4" transform="rotate(120)"/><ellipse cy="-4.6" rx="1.7" ry="2.4" transform="rotate(240)"/></g>',
+ basil:'<path d="M0-11C9-6 8 6 0 11C-8 6-9-6 0-11Z" fill="#1F7A3C"/><path d="M0-8V9" stroke="#7CC46A" stroke-width="1.4"/>',
+ mozz:'<path d="M-9-2C-8-9 4-10 8-5S9 8 0 8-10 4-9-2Z" fill="#FFFBEF"/>',
+ mush:'<path d="M-11 0C-11-13 11-13 11 0C11 3 5 3 4 1V9H-4V1C-5 3-11 3-11 0Z" fill="#F3E2C7" stroke="#8C5A33" stroke-width="2" stroke-linejoin="round"/>',
+ olive:'<circle r="6" fill="none" stroke="#2C2430" stroke-width="5"/>',
+ onion:'<path d="M-9 5A10 10 0 0 1 9 5" fill="none" stroke="#B0458E" stroke-width="3.6" stroke-linecap="round"/><path d="M-4 6A5 5 0 0 1 4 6" fill="none" stroke="#E9A3D2" stroke-width="3" stroke-linecap="round"/>',
+ corn:'<g fill="#FFE34D" stroke="#C98A10" stroke-width="1.3"><rect x="-8" y="-6" width="8" height="7" rx="3"/><rect x="1" y="-3" width="8" height="7" rx="3"/><rect x="-5" y="2" width="8" height="7" rx="3"/></g>',
+ broc:'<path d="M-2 2H3L2 10H-1Z" fill="#9CCB62"/><g fill="#2F8A3E"><circle cx="-6" r="5"/><circle cx="6" r="5"/><circle cy="-5" r="6"/><circle cy="1" r="4"/></g>',
+ pepR:'<path d="M0-10C5-13 12-8 9-1C12 6 5 12 0 8C-5 12-12 6-9-1C-12-8-5-13 0-10Z" fill="none" stroke="#D3311B" stroke-width="3.8"/>',
+ pepG:'<path d="M0-9C5-12 11-7 8-1C11 5 5 11 0 7C-5 11-11 5-8-1C-11-7-5-12 0-9Z" fill="none" stroke="#3E9440" stroke-width="3.6"/>',
+ shrimp:'<path d="M8-7A9 9 0 1 0 5 8" fill="none" stroke="#F0785A" stroke-width="7" stroke-linecap="round"/><path d="M-1-10V-5M-9-3L-4-1M-6 7L-3 3" stroke="#FFD9C6" stroke-width="1.8"/><path d="M4 5L12 5L8 12Z" fill="#D9482C"/>'
+};
+const FL=[['토마토',['tomato','basil','mozz']],['버섯',['mush','mush','basil']],['올리브',['olive','onion','olive']],['옥수수',['corn','broc','corn']],['파프리카',['pepR','pepG','mozz']],['새우',['shrimp','broc','shrimp']]];
+const NCLIP=[1,2,3,4,5,6,8,9,10,12];
+function buildDefs(){
+ let h='';for(const n of NCLIP)h+=`<clipPath id="w${n}">${n===1?'<circle r="112"/>':`<path d="${wedge(114,n)}"/>`}</clipPath>`;
+ FL.forEach(([,ts],i)=>{
+  let t='';for(let j=0;j<19;j++){const r=11+63*Math.sqrt((j+.3)/19),a=j*137.5+i*31,[x,y]=P(r,a);t+=`<g transform="translate(${x} ${y})rotate(${(j*73+i*40)%360})scale(${j%4===1?.82:.98})">${T[ts[j%3]]}</g>`}
+  let burn='';for(let j=0;j<9;j++){const [x,y]=P(94,j*41+i*13+8);burn+=`<ellipse cx="${x}" cy="${y}" rx="6" ry="3.2" transform="rotate(${j*41+i*13+8} ${x} ${y})" fill="#9A5522" opacity=".6"/>`}
+  h+=`<g id="art${i}"><path d="${blob(99,1.6,20,i)}" fill="#D08A3E"/><path d="${blob(95,1.5,20,i)}" fill="#EDB565"/>${burn}<path d="${blob(85,1.7,22,i+1)}" fill="#C9311C"/><path d="${blob(80,2.8,26,i+2)}" fill="#FFC844"/><path d="${blob(56,8,13,i+3)}" fill="#FFDA79"/>${t}</g>`;
+ });
+ $('defs').innerHTML=h;
+}
+// 조각 하나. src번째 조각의 그림을 at번째 자리에 놓는다
+const slice=(fl,n,src,at,gap)=>{const d=360/n,[gx,gy]=n>1?P(gap,at*d+d/2):[0,0];
+ return `<g transform="translate(${gx} ${gy})"><g transform="translate(0 4)rotate(${at*d})"><path d="${n>1?wedge(98,n):'M0-98A98 98 0 1 1-.01-98Z'}" fill="#8A4A1C"/></g><g transform="rotate(${at*d})" clip-path="url(#w${n})"><use href="#art${fl}" transform="rotate(${-src*d})"/></g></g>`};
+
+/* 주문표의 동그라미 그림 */
+function pie(n,k,o={}){
+ let h='';const d=360/n,first=o.first==null?k:o.first;
+ for(let i=0;i<n;i++){const on=i<k,b=on&&i>=first,[x,y]=P(27,i*d+d/2);
+  h+=`<path d="${wedge(46,n)}" transform="rotate(${i*d})" fill="${on?(b?'#F0785A':'#FFC844'):'#fff'}" stroke="#3B1216" stroke-width="${n>8?2:3}" stroke-linejoin="round"/>`;
+  if(on)h+=b?`<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="#3B1216"/>`:`<circle cx="${x}" cy="${y}" r="${n>8?3.6:5.5}" fill="#C9311C"/>`;
+ }
+ return `<svg class="pie" viewBox="-50 -50 100 100" aria-hidden="true">${h}</svg>`;
+}
+const frac=(k,n)=>`<span class="fr"><b>${k}</b><b>${n}</b></span>`, op=s=>`<span class="op">${s}</span>`;
+
+/* ───────── 손님 ───────── */
+const GUESTS=[
+ {n:'소방관',s:'#F2C39B',c:'#F28C28',b:'',h:'<path d="M22 66C24 22 136 22 138 66Z" fill="#FFF1D2"/><path d="M12 66Q80 48 148 66V75Q80 60 12 75Z" fill="#E3CFA1"/><path d="M66 30H94V50L80 60L66 50Z" fill="#F28C28"/>'},
+ {n:'우체부',s:'#D99A6C',c:'#2B5FA8',b:'<path d="M36 74V92M124 74V92" stroke="#3B1216" stroke-width="10" stroke-linecap="round"/>',h:'<path d="M28 58C24 26 136 26 132 58Z" fill="#2B5FA8"/><path d="M28 56H132V66H28Z" fill="#173B70"/><path d="M40 66H120Q80 84 40 66Z" fill="#0F2747"/><path d="M68 36H92V50H68ZL80 45L92 36" fill="#FFF1D2" stroke="#173B70" stroke-width="2"/>'},
+ {n:'농부',s:'#F6D0AE',c:'#5A8F3C',b:'<path d="M37 70L30 104M123 70L130 104" stroke="#7A3E1D" stroke-width="13" stroke-linecap="round"/>',h:'<ellipse cx="80" cy="60" rx="74" ry="14" fill="#D9A441"/><path d="M42 58C44 16 116 16 118 58Q80 68 42 58Z" fill="#EFC667"/><path d="M42 50Q80 62 118 50V59Q80 70 42 59Z" fill="#C9311C"/>'},
+ {n:'잠수부',s:'#F2C39B',c:'#1E1E28',b:'',h:'<path d="M34 80C28 18 132 18 126 80L118 66Q80 40 42 66Z" fill="#1E1E28"/><rect x="42" y="42" width="76" height="26" rx="12" fill="#BFE6EE" stroke="#FFC844" stroke-width="6"/><path d="M134 96V28" stroke="#F28C28" stroke-width="9" stroke-linecap="round"/>'},
+ {n:'우주인',s:'#B87447',c:'#E8ECF2',b:'<circle cx="80" cy="80" r="64" fill="#E8ECF2"/><circle cx="80" cy="80" r="52" fill="#6FA7C7"/>',h:'<path d="M48 60C46 34 114 34 112 60Q80 46 48 60Z" fill="#2a1712"/><path d="M34 62A52 52 0 0 1 60 34" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="144" cy="80" r="9" fill="#C9311C"/>'},
+ {n:'화가',s:'#F6D0AE',c:'#7B4BA0',b:'<path d="M36 70Q26 110 44 116M124 70Q134 110 116 116" stroke="#3a2016" stroke-width="16" fill="none" stroke-linecap="round"/>',h:'<path d="M30 60C10 26 80 10 122 30C150 44 132 64 124 60Q80 46 30 60Z" fill="#7B4BA0"/><path d="M84 24V12" stroke="#7B4BA0" stroke-width="7" stroke-linecap="round"/>'},
+ {n:'마술사',s:'#D99A6C',c:'#1C2540',b:'',h:'<rect x="46" y="4" width="68" height="50" fill="#1C2540"/><path d="M46 40H114V54H46Z" fill="#FFC844"/><ellipse cx="80" cy="56" rx="54" ry="9" fill="#1C2540"/><path d="M62 104Q71 96 80 103Q89 96 98 104Q88 110 80 105Q72 110 62 104Z" fill="#1C2540"/>',my:8},
+ {n:'임금님',s:'#F2C39B',c:'#A3245A',b:'<path d="M40 88Q38 138 80 138Q122 138 120 88Z" fill="#fff"/>',h:'<path d="M42 56L36 18L60 36L80 10L100 36L124 18L118 56Q80 66 42 56Z" fill="#FFC844" stroke="#D99A14" stroke-width="3" stroke-linejoin="round"/><circle cx="80" cy="44" r="6" fill="#2B5FA8"/>'}
+];
+function guest(i,mood){
+ const g=GUESTS[i],m=g.my||0;
+ const eye=mood==='yum'?'<path d="M56 82Q62 74 68 82M92 82Q98 74 104 82" fill="none" stroke="#3B1216" stroke-width="4.5" stroke-linecap="round"/>':
+  mood==='hmm'?'<circle cx="65" cy="79" r="5"/><circle cx="101" cy="79" r="5"/><path d="M92 68L106 65" stroke="#3B1216" stroke-width="4" stroke-linecap="round"/>':'<circle cx="62" cy="81" r="5"/><circle cx="98" cy="81" r="5"/>';
+ const mouth=mood==='yum'?`<path d="M64 ${97+m}H96Q94 ${114+m} 80 ${114+m}Q66 ${114+m} 64 ${97+m}Z" fill="#8D1C0E"/>`:mood==='hmm'?`<circle cx="83" cy="${102+m}" r="4.5" fill="none" stroke="#3B1216" stroke-width="4"/>`:`<path d="M68 ${98+m}Q80 ${109+m} 92 ${98+m}" fill="none" stroke="#3B1216" stroke-width="4.5" stroke-linecap="round"/>`;
+ return `<path d="M14 164Q16 122 80 122Q144 122 146 164Z" fill="${g.c}"/>${g.b}<circle cx="80" cy="84" r="43" fill="${g.s}"/><g fill="#E9614A" opacity=".5"><ellipse cx="51" cy="95" rx="7" ry="5"/><ellipse cx="109" cy="95" rx="7" ry="5"/></g><g fill="#3B1216">${eye}</g>${mouth}${g.h}`;
+}
+
+/* ───────── 그림 단추 ───────── */
+const ICON={
+ home:'<svg viewBox="0 0 40 40"><path d="M5 20L20 6L35 20M10 17V34H30V17" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ hint:'<svg viewBox="0 0 40 40"><path d="M14 27C8 23 7 5 20 5S32 23 26 27Z" fill="#FFC844"/><path d="M15 32H25M17 37H23" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>',
+ on:'<svg viewBox="0 0 40 40"><path d="M5 15H12L21 7V33L12 25H5Z" fill="currentColor"/><path d="M26 14Q30 20 26 26M31 9Q38 20 31 31" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>',
+ off:'<svg viewBox="0 0 40 40"><path d="M5 15H12L21 7V33L12 25H5Z" fill="currentColor"/><path d="M26 15L36 25M36 15L26 25" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>',
+ bell:'<svg viewBox="0 0 52 48"><path d="M7 34C7 8 45 8 45 34Z" fill="#FFC844"/><path d="M13 30C14 19 20 16 25 15" fill="none" stroke="#FFF1D2" stroke-width="3.5" stroke-linecap="round"/><rect x="3" y="35" width="46" height="8" rx="4" fill="#FFF1D2"/><path d="M26 13V7M20 6H32" stroke="#FFF1D2" stroke-width="4.5" stroke-linecap="round"/></svg>',
+ next:'<svg viewBox="0 0 52 48"><path d="M8 24H40M27 10L42 24L27 38" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ wheel:'<circle r="15" fill="#E8ECF2" stroke="#8B93A1" stroke-width="3"/><circle r="4" fill="#3B1216"/><path d="M0 0L22-24" stroke="#1F7A3C" stroke-width="9" stroke-linecap="round"/>'
+};
+
+/* ───────── 소리 ───────── */
+let ac=null;
+function wake(){if(mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function tone(f,t=0,d=.18,type='sine',v=.18,to){if(mute||!ac)return;try{const s=ac.currentTime+t,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.02)}catch(e){}}
+const sfx={
+ tap:()=>tone(420,0,.09,'triangle',.14),
+ cut:()=>{tone(1500,0,.07,'triangle',.07,700);tone(190,.02,.07,'square',.03)},
+ put:i=>tone([392,440,494,523,587,659,698,784,880,988,1047,1175][i%12],0,.2,'triangle',.2),
+ back:()=>tone(440,0,.14,'triangle',.14,280),
+ bell:()=>{tone(1760,0,.8,'sine',.14);tone(4400,0,.35,'sine',.04)},
+ yum:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22+i*.1,.24,'triangle',.18)),
+ hmm:()=>{tone(392,.15,.2,'sine',.15);tone(440,.36,.26,'sine',.15)},
+ end:()=>[523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.14,.3,'triangle',.18))
+};
+function say(t){if(mute||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.88;const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function hush(){try{speechSynthesis.cancel()}catch(e){}}
+function drawSnd(){document.querySelectorAll('.snd').forEach(b=>{b.innerHTML=mute?ICON.off:ICON.on;b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기')})}
+document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{mute=!mute;store.set('mute',mute);drawSnd();if(mute)hush();else{wake();sfx.tap()}});
+addEventListener('pointerdown',wake,{capture:true});
+
+/* ───────── 놀이 ───────── */
+// cut: 지금 몇 조각인지(0이면 안 자름), plate: 접시에 담긴 조각 번호
+let G={lv:1,list:[],i:0,cut:0,plate:[],phase:'idle',tries:0,hinted:false,solo:[],tick:0};
+const now=()=>G.list[G.i];
+function view(v){document.body.dataset.view=v}
+function start(lv){G={lv,list:makeRound(lv),i:0,cut:0,plate:[],phase:'go',tries:0,hinted:false,solo:[],tick:G.tick+1};view('play');newOrder()}
+function newOrder(){
+ const o=now();G.cut=o.cuts?0:o.need.n;G.plate=[];G.phase='go';G.tries=0;G.hinted=false;G.tick++;
+ $('guest').innerHTML=guest(o.guest,'');$('guest').setAttribute('aria-label',GUESTS[o.guest].n+' 손님');
+ anim($('guest'),'pop');
+ drawTicket();drawCuts();drawPizza();drawPlate();drawBell();drawProg();
+ const w=words(o);$('msg').textContent=w[0];say(w[1]);
+ $('hint').style.visibility=G.lv===1?'hidden':'';
+}
+function anim(el,c){el.classList.remove('hop','shake','pop','nudge');void el.getBoundingClientRect();el.classList.add(c)}
+function drawTicket(done){
+ const o=now(),{k,n}=o.need,t=$('ticket'),show=G.lv===1||G.hinted;let h='',wide=false;
+ if(o.type==='plain')h=frac(k,n)+(show||done?pie(n,k):'');
+ else if(o.type==='same'){h=frac(o.a,o.b)+(done?op('=')+frac(k,n):'')+(show||done?pie(n,k):'');wide=done}
+ else if(o.type==='add'){h=frac(o.x,n)+op('+')+frac(o.y,n)+(done?op('=')+frac(k,n):'')+(show||done?pie(n,k,{first:o.x}):'');wide=true}
+ else{h=op('1')+op('−')+frac(o.x,n)+(done?op('=')+frac(k,n):'')+(show||done?pie(n,k):'');wide=true}
+ t.className=(wide?'wide ':'')+(wide&&(show||done)?'pic':'');
+ t.innerHTML=h+`<svg class="spk" viewBox="0 0 40 40" style="color:#a08a6a" aria-hidden="true">${ICON.on.replace(/<\/?svg[^>]*>/g,'')}</svg>`;
+ t.setAttribute('aria-label','주문 다시 듣기: '+words(o)[0]);
+}
+function drawCuts(){
+ const o=now(),c=$('cuts');c.hidden=!o.cuts;if(!o.cuts){c.innerHTML='';return}
+ c.innerHTML=o.cuts.map(n=>{let l='';for(let i=0;i<n;i++){const [x,y]=P(44,i*360/n);l+=`M0 0L${x} ${y}`}
+  return `<button class="cut${G.cut===n?' on':''}${G.tries&&G.cut!==o.need.n&&n===o.need.n?' tip':''}" data-n="${n}" aria-pressed="${G.cut===n}" aria-label="똑같이 ${n}조각으로 자르기"><svg viewBox="-50 -50 100 100"><circle r="46" fill="none" stroke="#C98A3E" stroke-width="6"/><path d="${l}" stroke="#3B1216" stroke-width="4"/></svg><b>${n}</b></button>`}).join('');
+}
+const PEEL='<g><rect x="-17" y="96" width="34" height="260" rx="8" fill="#C99A5B"/><circle r="112" fill="#E3BC80"/><path d="M-96-50Q0-66 96-50M-110-6Q0-22 110-6M-104 40Q0 24 104 40" fill="none" stroke="#CFA366" stroke-width="2.5"/></g>';
+function drawPizza(){
+ const o=now(),n=G.cut||1;let h=PEEL;
+ if(!G.cut)h+=slice(o.fl,1,0,0,0);
+ else for(let i=0;i<n;i++){
+  if(G.plate.includes(i)){h+=`<path d="${wedge(94,n)}" transform="rotate(${i*360/n})" fill="#B98647" opacity=".45" stroke="#7A4A1D" stroke-width="2" stroke-dasharray="5 5"/>`;continue}
+  h+=`<g class="s" data-i="${i}" ${G.phase==='go'?'tabindex="0"':''} role="button" aria-label="${i+1}번째 조각 담기">${slice(o.fl,n,i,i,3.5)}<path class="hit" d="${wedge(107,n)}" transform="rotate(${i*360/n})" fill="transparent"/></g>`;
+ }
+ $('pizza').innerHTML=h;
+}
+function drawPlate(hide,ghost){
+ const o=now(),n=G.cut||1;let h='<circle r="112" fill="#fff"/><circle r="100" fill="none" stroke="#CBD8DC" stroke-width="4"/>';
+ h+=G.plate.map((s,j)=>`<g${j===hide?' opacity="0"':''} id="p${j}">${slice(o.fl,n,s,j,2)}</g>`).join('');
+ // 다시 해 볼 때 알맞은 크기를 점선으로 보여 준다
+ if(G.tries){const a=360*o.need.k/o.need.n,[x,y]=P(104,a);h+=`<path d="M0 0V-104A104 104 0 ${a>180?1:0} 1 ${x} ${y}Z" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><path d="M0 0V-104A104 104 0 ${a>180?1:0} 1 ${x} ${y}Z" fill="none" stroke="#1F7A3C" stroke-width="5.5" stroke-dasharray="11 8"/>`}
+ const p=$('plate');
+ p.innerHTML=`<svg viewBox="-114 -114 228 228" aria-hidden="true">${h}</svg>`+(G.plate.length?`<span id="cnt">${G.plate.length}조각</span>`:'');
+ p.setAttribute('aria-label',G.plate.length?`접시에 ${G.plate.length}조각. 누르면 한 조각 되돌리기`:'빈 접시');
+}
+function drawBell(){const b=$('bell'),d=G.phase==='done';b.className='bell'+(d?' next ready':G.plate.length?' ready':'');b.innerHTML=(d?ICON.next:ICON.bell)+(d?(G.i===TOTAL-1?'다 했어요':'다음 손님'):'다 됐어요')}
+function drawProg(){
+ let h='';for(let i=0;i<TOTAL;i++)h+=`<path d="${wedge(44,8)}" transform="rotate(${i*45})" fill="${i<G.i+(G.phase==='done')?'#FFC844':'#8D1C0E'}" stroke="#FFF1D2" stroke-width="3"/>`;
+ $('prog').innerHTML=`<svg viewBox="-48 -48 96 96" aria-hidden="true">${h}</svg><span>${G.i+1}번째 손님</span>`;
+}
+function cutPizza(n){
+ if(G.phase!=='go')return;
+ const o=now();if(G.cut===n&&!G.plate.length)return;
+ G.cut=0;G.plate=[];drawPizza();drawPlate();drawBell();
+ const fin=()=>{G.cut=n;G.phase='go';drawPizza();drawCuts();$('msg').textContent='조각을 접시로 옮겨 주세요'};
+ document.querySelectorAll('.cut').forEach(b=>b.classList.toggle('on',+b.dataset.n===n));
+ if(calm.matches){sfx.cut();return fin()}
+ G.phase='cut';const my=G.tick,sv=$('pizza'),t0=performance.now(),each=Math.max(75,170-n*10);
+ sv.insertAdjacentHTML('beforeend','<path id="ln" fill="none" stroke="#7A2A12" stroke-width="4" stroke-linecap="round"/><g id="wh">'+ICON.wheel+'</g>');
+ let last=-1;
+ (function f(t){
+  if(my!==G.tick)return;
+  const q=Math.max(0,(t-t0)/each),i=Math.floor(q);
+  if(i>=n)return fin();
+  if(i!==last){last=i;sfx.cut()}
+  let d='';for(let j=0;j<=i;j++){const [x,y]=P(j<i?98:98*(q-i),j*360/n);d+=`M0 0L${x} ${y}`}
+  $('ln').setAttribute('d',d);const [x,y]=P(98*(q-i),i*360/n);$('wh').setAttribute('transform',`translate(${x} ${y})`);
+  requestAnimationFrame(f);
+ })(t0);
+}
+const box=el=>{const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,s:Math.min(r.width,r.height)/228}};
+function mkGhost(i){const g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('class','ghost');g.setAttribute('viewBox','-114 -114 228 228');g.setAttribute('width',228);g.setAttribute('height',228);g.innerHTML=slice(now().fl,G.cut,i,i,3.5);document.body.append(g);return g}
+const place=(b,r=0)=>`translate(${b.x-114}px,${b.y-114}px) scale(${b.s}) rotate(${r}deg)`;
+function put(i,from){
+ if(G.phase!=='go'||!G.cut||G.plate.includes(i))return;
+ const n=G.cut,a=from||box($('pizza')),kb=document.activeElement&&document.activeElement.classList.contains('s');
+ G.plate.push(i);const j=G.plate.length-1;sfx.put(j);
+ const g=calm.matches?null:mkGhost(i);
+ drawPizza();drawPlate(g?j:-1);drawBell();
+ if(kb){const nx=$('pizza').querySelector('.s');(nx||$('bell')).focus()}
+ $('msg').textContent=`${n}조각 중 ${G.plate.length}조각 담았어요`;
+ if(g){let turn=((j-i)*360/n)%360;if(turn<-180)turn+=360;const an=g.animate([{transform:place(a)},{transform:place(box($('plate')),turn)}],{duration:330,easing:'cubic-bezier(.3,.1,.3,1)',fill:'both'});
+  const end=()=>{g.remove();const p=$('p'+j);if(p)p.removeAttribute('opacity')};an.onfinish=end;an.oncancel=end}
+}
+function unput(){if(G.phase!=='go'||!G.plate.length)return;G.plate.pop();sfx.back();drawPizza();drawPlate();drawBell();$('msg').textContent=G.plate.length?`${G.cut}조각 중 ${G.plate.length}조각 담았어요`:'조각을 접시로 옮겨 주세요'}
+function ring(){
+ const o=now();
+ if(G.phase==='done'){if(performance.now()-G.t<600)return;sfx.tap();return next()}
+ if(G.phase!=='go')return;
+ if(!G.cut){sfx.tap();const m='먼저 피자를 똑같이 잘라요';$('msg').textContent=m;say(m);anim($('cuts'),'nudge');return}
+ if(!G.plate.length){sfx.tap();const m='접시에 조각을 담아 주세요';$('msg').textContent=m;say(m);anim($('plate'),'pop');return}
+ sfx.bell();
+ if(right(o,G.plate.length,G.cut)){
+  G.phase='done';G.t=performance.now();G.solo.push(!G.tries&&!G.hinted);G.tries=0;served++;store.set('served',served);
+  $('guest').innerHTML=guest(o.guest,'yum');anim($('guest'),'hop');sfx.yum();
+  drawPizza();drawPlate();drawTicket(true);drawBell();drawProg();
+  const w=doneWords(o);$('msg').textContent=w[0];say(w[1]);
+ }else{
+  G.tries++;if(G.lv>1)G.hinted=true;
+  $('guest').innerHTML=guest(o.guest,'hmm');anim($('guest'),'shake');sfx.hmm();
+  const {k,n}=o.need;let m,s;
+  if(G.cut!==n){m=`${n}조각으로 똑같이 잘라 볼까요?`;s=`${CNT[n]} 조각으로 똑같이 잘라 볼까요?`}
+  else if(G.plate.length<k)m=s='조금 더 먹고 싶어요. 점선만큼 담아 주세요';
+  else m=s='조금 많아요. 접시를 누르면 덜 수 있어요';
+  drawCuts();drawPlate();drawTicket();$('msg').textContent=m;say(s);
+ }
+}
+function next(){if(G.i===TOTAL-1)return finish();G.i++;newOrder()}
+function finish(){
+ G.phase='end';G.tick++;const c=G.solo.filter(Boolean).length,old=best[G.lv],rec=old==null||c>old;
+ if(rec){best[G.lv]=c;store.set('best',best)}
+ let h='<ellipse cx="0" cy="8" rx="126" ry="126" fill="#7A2A12"/><circle r="124" fill="#C99A5B"/><circle r="96" fill="#fff"/>';
+ h+='<g transform="scale(.9)">'+G.list.map((o,i)=>slice(o.fl,8,i,i,4)).join('')+G.solo.map((s,i)=>{const [x,y]=P(66,i*45+22.5);return s?`<path transform="translate(${x} ${y})scale(1.35)" d="M0-13L3.8-4.4L13-3.8L6-2.2L8.6 11L0 6L-8.6 11L-6 2.2L-13-3.8L-3.8-4.4Z" fill="#fff" stroke="#3B1216" stroke-width="2.4" stroke-linejoin="round"/>`:''}).join('')+'</g>';
+ G.list.forEach((o,i)=>{const [x,y]=P(152,i*45+22.5);h+=`<svg x="${x-44}" y="${y-46}" width="88" height="88" viewBox="0 0 160 160">${guest(o.guest,'yum')}</svg>`});
+ $('table').innerHTML=h;$('endh').textContent='모두 배불러요!';
+ $('endp').innerHTML=`별 ${c}개! 한 번에 맞힌 주문이에요<br>${rec&&old!=null?'새 최고 기록!':`최고 기록 별 ${best[G.lv]}개`} · 지금까지 온 손님 ${served}명`;
+ view('end');sfx.end();say(`모두 배불러요! 한 번에 맞힌 주문은 ${c}개예요.`);
+}
+
+/* ───────── 시작 화면 ───────── */
+const LV=['그림 주문','숫자 주문','척척 요리사'];
+function drawMenu(){
+ let h='<circle r="112" fill="#E3BC80"/><rect x="-17" y="100" width="34" height="260" fill="#C99A5B"/>';
+ const eg=[`<svg x="-14" y="-29" width="28" height="28" ${pie(4,1).slice(16)}`,'3/8','1/2=4/8'];
+ LV.forEach((t,i)=>{const [x,y]=P(57,i*120+60),[ox,oy]=P(5,i*120+60),b=best[i+1];
+  const f=(k,n,cx)=>`<text x="${cx}" y="-16.5" font-size="12.5" style="font-family:var(--fat);fill:#1F7A3C">${k}</text><path d="M${cx-6}-14H${cx+6}" stroke="#3B1216" stroke-width="1.8"/><text x="${cx}" y="-2.5" font-size="12.5" style="font-family:var(--fat);fill:#C9311C">${n}</text>`;
+  const ex=i===0?eg[0]:i===1?f(3,8,0):f(1,2,-15)+'<text y="-9" font-size="12">=</text>'+f(4,8,15);
+  h+=`<g class="lv" data-lv="${i+1}" tabindex="0" role="button" aria-label="${t}${b==null?'':', 최고 기록 별 '+b+'개'}" style="--ox:${ox}px;--oy:${oy}px"><g class="w">${slice([0,2,4][i],3,i,i,3.5)}<path d="${wedge(112,3)}" transform="rotate(${i*120})" fill="transparent"/><g transform="translate(${x} ${y})"><rect class="plq" x="-33" y="-31" width="66" height="${b==null?50:62}" rx="9" fill="#FFF1D2" stroke="#3B1216" stroke-width="2"/>${ex}<text y="13" font-size="12.6">${t}</text>${b==null?'':`<text y="26" font-size="10.5">★ ${b}/8</text>`}</g></g></g>`});
+ $('menu').innerHTML=h;
+}
+function goHome(){G.tick++;G.phase='idle';hush();drawMenu();view('start')}
+$('steps').innerHTML=[['<svg viewBox="-34 -34 68 68"><g transform="translate(-4 6)scale(1.2)">'+ICON.wheel+'</g></svg>','똑같이 자르고'],['<svg viewBox="-114 -114 228 228"><circle r="112" fill="#fff"/><circle r="98" fill="none" stroke="#CBD8DC" stroke-width="6"/>@</svg>','접시에 담고'],['<svg viewBox="0 0 52 48">'+ICON.bell.replace(/<\/?svg[^>]*>/g,'')+'</svg>','종을 눌러요']].map(([a,b])=>`<li>${a}${b}</li>`).join('').replace('@',()=>slice(0,4,0,0,2));
+
+/* ───────── 입력 ───────── */
+const lvPick=e=>{const g=e.target.closest('.lv');if(!g)return;if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();wake()}sfx.tap();start(+g.dataset.lv)};
+$('menu').addEventListener('click',lvPick);$('menu').addEventListener('keydown',lvPick);
+$('cuts').onclick=e=>{const b=e.target.closest('.cut');if(b)cutPizza(+b.dataset.n)};
+$('plate').onclick=unput;$('bell').onclick=ring;
+$('home').innerHTML=ICON.home;$('hint').innerHTML=ICON.hint;
+$('home').onclick=()=>{sfx.tap();goHome()};$('out').onclick=()=>{sfx.tap();goHome()};
+$('again').onclick=()=>{sfx.tap();start(G.lv)};
+$('ticket').onclick=()=>{if(G.phase==='done'){say(doneWords(now())[1]);return}const w=words(now());$('msg').textContent=w[0];say(w[1])};
+$('hint').onclick=()=>{if(G.phase!=='go'||G.hinted)return;G.hinted=true;sfx.tap();drawTicket();anim($('ticket'),'pop')};
+let drag=null;
+$('pizza').addEventListener('pointerdown',e=>{
+ const s=e.target.closest('.s');
+ if(!s){if(G.phase==='go'&&!G.cut)anim($('cuts'),'nudge');return}
+ if(G.phase!=='go'||drag||e.button>0)return;
+ drag={id:e.pointerId,i:+s.dataset.i,x:e.clientX,y:e.clientY,el:s,g:null,b:box($('pizza'))};
+});
+addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.g&&Math.hypot(dx,dy)>10){drag.g=mkGhost(drag.i);drag.el.style.opacity=.25}
+ if(drag.g)drag.g.style.transform=place({x:drag.b.x+dx,y:drag.b.y+dy,s:drag.b.s});
+});
+function drop(e){
+ if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
+ if(d.g)d.g.remove();d.el.style.opacity='';
+ if(e.type==='pointercancel')return;
+ if(!d.g)return put(d.i);
+ const dx=e.clientX-d.x,dy=e.clientY-d.y,r=$('plate').getBoundingClientRect(),m=36;
+ if(e.clientX>r.left-m&&e.clientX<r.right+m&&e.clientY>r.top-m&&e.clientY<r.bottom+m)put(d.i,{x:d.b.x+dx,y:d.b.y+dy,s:d.b.s});
+ else if(Math.hypot(dx,dy)<24)put(d.i);   // 살짝 미끄러진 손가락은 누른 것으로 본다
+ else sfx.back();
+}
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+$('pizza').addEventListener('keydown',e=>{const s=e.target.closest('.s');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();put(+s.dataset.i)}});
+addEventListener('pagehide',hush);document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+
+buildDefs();drawSnd();drawMenu();
+</script>
+</body>
+</html>
