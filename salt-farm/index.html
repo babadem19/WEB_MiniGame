@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소금밭 서른 날</title>
+<meta name="description" content="하늘을 읽고 소금을 거둬 빚을 갚는 경영 게임">
+<meta name="theme-color" content="#4b3a30">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%234b3a30'/%3E%3Cpath fill='%23f8f6ef' d='M3 26 16 7l13 19z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Song+Myung&display=swap" rel="stylesheet">
+<style>
+/* 갯벌 위 소금밭. 위는 하늘, 가운데는 소금판, 아래는 소금처럼 흰 장부 */
+:root{--mud:#4b3a30;--mud2:#6b5446;--salt:#f8f6ef;--ink:#23313a;--red:#c5371f;--t:'Song Myung','Nanum Myeongjo','AppleMyungjo',Batang,serif;--k:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--mud);color:var(--ink);font:400 16px/1.5 var(--k);word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1,h2,p,ul,ol{margin:0;padding:0}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}
+.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+#start{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.view{position:relative;flex:1 1 300px;min-height:280px;background:linear-gradient(#f3b27a,#f9dcb0 55%,#cfe3df 56%,#8fb7bb);overflow:hidden}
+.view>svg{position:absolute;inset:0;width:100%;height:100%}
+.view h1{position:absolute;left:22px;top:22px;font:400 clamp(50px,15vw,92px)/.98 var(--t);color:#3a2418}
+.intro{background:var(--salt);padding:20px 22px 24px}
+.intro>*{max-width:560px;margin-left:auto;margin-right:auto}
+.intro ol{list-style:none;display:grid;gap:10px;margin-bottom:18px}
+.intro li{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;line-height:1.4}
+.intro li svg{width:52px;height:40px}
+.foot{display:flex;align-items:center;gap:6px}
+.btn{min-height:54px;padding:8px 24px;background:var(--red);color:#fff;font:400 22px/1.2 var(--t);border-radius:2px}
+.btn.o{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn:active{transform:translateY(2px)}
+#rec{margin-top:12px}
+
+#play{height:100vh;height:100dvh;min-height:600px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:620px;margin:0 auto}
+.sky{position:relative;color:#1d2c35;background:linear-gradient(var(--s1),var(--s2));padding:4px 6px 12px 16px;transition:--s1 .5s}
+.bar{display:flex;align-items:center}
+.bar b{font:400 25px/1.2 var(--t);flex:1}
+.fore{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:8px;padding-right:10px;align-items:end}
+.fore div{display:flex;align-items:center;gap:8px;line-height:1.25;font-size:15px}
+.fore div:first-child svg{width:58px;height:50px}
+.fore svg{width:32px;height:28px;flex:none}.fore div+div{gap:4px;font-size:14px;white-space:nowrap}
+.fore strong{display:block;font:400 21px/1.2 var(--t)}
+.field{position:relative;padding:12px;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:10px;background:repeating-linear-gradient(96deg,rgba(0,0,0,.09) 0 3px,transparent 3px 17px),var(--mud);overflow:hidden}
+.pan{position:relative;min-height:76px;border-radius:3px;background:#2c2623;box-shadow:0 0 0 4px var(--mud2),0 5px 0 4px rgba(0,0,0,.28);overflow:hidden;color:#fff;text-align:left}
+.pan>svg{position:absolute;inset:0;width:100%;height:100%}
+.pan .lb{position:absolute;left:0;right:0;bottom:0;padding:3px 7px 4px;background:rgba(25,20,17,.78);display:flex;justify-content:space-between;gap:4px;font-size:14px;line-height:1.35;white-space:nowrap}
+.pan .lb b{font-weight:400;color:#ffd9a0}
+.pan.ready .lb{background:var(--red)}.pan.ready .lb b{color:#fff}
+.pan .dots{position:absolute;top:5px;left:5px;display:flex;gap:3px;padding:4px 5px;border-radius:9px;background:rgba(25,20,17,.72)}
+.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid #fff;background:rgba(0,0,0,.3)}.dots i.on{background:#fff}
+.pan.pop>svg{animation:pop .35s}@keyframes pop{40%{transform:scale(1.07)}}
+.pan:active{transform:translateY(2px)}
+#rain{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+#say{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);text-align:center;background:var(--salt);font:400 23px/1.35 var(--t);padding:14px;pointer-events:none;animation:in .25s;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+@keyframes in{from{opacity:0;transform:translateY(-30%)}}
+.book{background:var(--salt);padding:10px 12px 12px}
+.sum{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.sum span b{font:400 23px/1 var(--t)}
+#due{margin-left:auto;text-align:right}#due.hot{color:var(--red)}
+.mk{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin-bottom:8px}
+.mk svg{width:100%;height:44px}
+.sm{min-height:46px;padding:0 13px;box-shadow:inset 0 0 0 2px var(--ink);border-radius:2px;line-height:1.2;white-space:nowrap}
+.sm:disabled{opacity:.4;cursor:default}
+.sm[aria-pressed=true]{background:#1f6d78;color:#fff;box-shadow:none}
+.act{display:grid;grid-template-columns:auto auto 1fr;gap:8px}
+.act .btn{padding:4px 8px;font-size:20px}
+.hands{color:var(--red);letter-spacing:1px}
+@media(min-aspect-ratio:1/1){
+ #start{flex-direction:row}.view{flex:1.2}.intro{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:330px}.intro>*{width:100%;margin-left:0;margin-right:0}.view h1{font-size:clamp(46px,8vw,104px)}
+ #play{max-width:1100px;grid-template:auto 1fr/minmax(0,1.25fr) minmax(320px,1fr);min-height:0}
+ .field{grid-row:1/3;grid-column:1}.sky{grid-column:2;grid-row:1}.book{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:flex-end}
+ .pan{min-height:0}.book{height:100%;min-height:0}.mk{flex:0 1 420px;grid-template:minmax(40px,1fr) auto/1fr 1fr;min-height:0}.mk svg{grid-column:1/3;height:100%;min-height:0}.mk .sm{padding:0 6px}
+}
+@media(max-height:430px) and (min-aspect-ratio:1/1){.intro{padding:8px 16px}.intro ol{gap:4px;margin-bottom:8px;font-size:15px}.intro li svg{height:30px}#rec{margin-top:4px}.sky{padding-bottom:6px}.fore div:first-child svg{width:44px;height:38px}.mk{margin-bottom:5px}.sum{margin-bottom:4px}}
+dialog{border:0;padding:22px;background:var(--salt);color:var(--ink);width:min(92vw,430px);max-height:92vh;overflow:auto;border-top:10px solid var(--red)}
+dialog::backdrop{background:rgba(30,20,14,.7)}
+dialog h2{font:400 32px/1.2 var(--t);margin-bottom:10px}
+dialog p{margin-bottom:12px}
+.shop{display:grid;gap:8px;margin-bottom:14px}
+.shop button{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;text-align:left;min-height:58px;padding:8px 12px;box-shadow:inset 0 0 0 2px var(--ink);border-radius:2px;line-height:1.35}
+.shop button b{font:400 19px var(--t);display:block}.shop button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="start">
+  <div class="view"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="292" cy="196" r="38" fill="#fff3d6"/><path d="M0 224h400v14H0z" fill="#6d8f94"/><path d="M40 224l50-26 44 26zM240 224l70-40 62 40z" fill="#577b82"/>
+    <path d="M0 238h400v162H0z" fill="#6b5446"/>
+    <g fill="#a9ccd0"><path d="M36 246h98l-22 34H0v-10zM150 246h98l6 34H126zM264 246h100l36 30v4H270z"/></g><g fill="#dfe9e6"><path d="M0 290h108l-34 54H0zM122 290h132l10 54H92zM272 290h128v54H284z"/></g><path fill="#8fb7bb" d="M0 356h66l-30 44H0zM84 356h182l8 44H52zM288 356h112v44H296z"/>
+    <path d="M150 334l30-40 32 40zM196 336l20-26 22 26z" fill="#fff"/><path d="M212 334l-32-40 6 40zM238 336l-22-26 4 26z" fill="#d6dcd8"/>
+    <g fill="#3a2418"><circle cx="322" cy="262" r="8"/><path d="M301 263l21-13 21 13zM313 271h18l6 38h-30z"/><path d="M314 308h6v24h-6zM324 308h6v24h-6z"/><path d="M311 280l-48 44 3 3 48-41zM250 318l22 14-3 5-22-14z"/></g></svg>
+    <h1>소금밭<br>서른 날</h1></div>
+  <div class="intro">
+    <ol>
+      <li><svg viewBox="0 0 52 40" aria-hidden="true"><path d="M2 6h48v28H2z" fill="#4e98a4"/><path d="M2 20q8-6 16 0t16 0 16 0v14H2z" fill="#a9ccd0"/></svg><span>바닷물을 대고 날이 맑으면 네 단계 만에 소금이 돼요.</span></li>
+      <li><svg viewBox="0 0 52 40" aria-hidden="true"><path d="M8 20a9 9 0 0 1 10-12 12 12 0 0 1 22 4 8 8 0 0 1 2 14H12z" fill="#5c6c74"/><path d="M15 30l-3 7M27 30l-3 7M39 30l-3 7" stroke="#2b7c96" stroke-width="3"/></svg><span>비가 오면 두 단계 뒤로 가요. 비 올 확률을 보고 덮개를 덮으세요.</span></li>
+      <li><svg viewBox="0 0 52 40" aria-hidden="true"><path d="M8 8h36v24H8z" fill="#c5371f"/><path d="M16 16h20M16 24h13" stroke="#fff" stroke-width="3"/></svg><span>값이 좋을 때 팔아 열흘마다 빚을 갚으세요.</span></li>
+    </ol>
+    <div class="foot"><button class="btn" id="go">소금밭 열기</button><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div>
+    <p id="rec"></p>
+  </div>
+</section>
+<main id="play" hidden>
+  <header class="sky"><div class="bar"><b id="day"></b><button class="ic" id="help" aria-label="규칙 보기"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg></button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic" id="quit" aria-label="처음 화면으로"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button></div><div class="fore" id="fore"></div></header>
+  <div class="field" id="field"></div>
+  <section class="book">
+    <div class="sum"><span>돈 <b id="gold"></b>냥</span><span>소금 <b id="salt"></b></span><span id="due"></span></div>
+    <div class="mk"><svg id="chart" viewBox="0 0 200 44" preserveAspectRatio="none" role="img"></svg><button class="sm" id="s1"></button><button class="sm" id="sa"></button></div>
+    <div class="act"><button class="sm" id="cov" aria-pressed="false">덮개</button><button class="sm" id="shop">장만하기</button><button class="btn" id="end"></button></div>
+  </section>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='salt-farm-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem('salt-farm-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem('salt-farm-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);const s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;g.gain.value=v;s.connect(q).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+const snd={water:()=>hiss(.45,.5,700),cover:()=>hiss(.2,.4,1600),rake:()=>{hiss(.25,.5,3800);hiss(.25,.4,3000,.18)},coin:n=>{for(let i=0;i<Math.min(n,5);i++)tone(1300+i*140,i*.06,.14,'triangle',.1)},no:()=>tone(190,0,.18,'triangle',.12,140),sun:()=>[392,494,587].forEach((f,i)=>tone(f,i*.1,.35,'sine',.09)),rain:()=>hiss(1.1,.55,1100),storm:()=>{hiss(1.2,.8,600);tone(70,.1,.8,'sawtooth',.1,35)},win:()=>[392,494,587,784,988].forEach((f,i)=>tone(f,i*.13,.5,'triangle',.12)),lose:()=>[330,277,220].forEach((f,i)=>tone(f,i*.22,.5,'triangle',.12))};
+addEventListener('pointerdown',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}});
+function paintMute(){document.querySelectorAll('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+document.querySelectorAll('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+
+/*엔진 시작*/
+const DUE={10:80,20:240,30:520},NAME=['빈 판','바닷물','간물','진한 간물','소금','소금꽃'],YIELD=[0,0,0,0,3,6];
+const rnd=Math.random;
+/* 날씨 확률: 열흘째까지는 맑고, 열하루부터 장마, 그 뒤 태풍 섞인 늦여름 */
+function chance(d){const b=d<=10?.25:d<=20?.42:.38,r=rnd();return Math.round(Math.max(.05,Math.min(.95,r<.45?b*r*1.2:b+(r-.45)*1.05))*20)*5}
+function fresh(){const p=[];for(let d=0;d<=34;d++)p[d]=chance(d);p[1]=10;p[2]=20;
+  return{day:1,gold:20,salt:0,pans:[1,0,0,0,0,0].map(l=>({l,c:false})),hands:2,max:2,cap:18,covers:2,price:8,hist:[7,9,8],prob:p,sold:0,made:0,seer:false,over:0}}
+const left=g=>g.covers-g.pans.filter(p=>p.c).length;
+function act(g,i,cover){const p=g.pans[i];
+  if(cover||p.l>0&&p.l<4||p.c){
+    if(p.c){p.c=false;return'uncover'}
+    if(!p.l)return'empty';if(left(g)<1)return'covers';p.c=true;return'cover'}
+  if(g.hands<1)return'hands';
+  if(!p.l){p.l=1;g.hands--;return'water'}
+  if(g.salt>=g.cap)return'full';
+  const n=Math.min(YIELD[p.l],g.cap-g.salt);g.salt+=n;g.made+=n;p.l=0;g.hands--;return'rake'}
+function weather(g){const p=g.prob[g.day]/100;if(rnd()<p)return rnd()<(g.day>20?.4:.25)?'storm':'rain';return rnd()<.35&&p<.5?'hot':'sun'}
+function night(g,w){
+  for(const p of g.pans){if(p.l&&!p.c){if(w==='sun')p.l=Math.min(5,p.l+1);if(w==='hot')p.l=Math.min(5,p.l+2);if(w==='rain')p.l=Math.max(1,p.l-2);if(w==='storm')p.l=1}p.c=false}
+  let d=(9-g.price)*.18+(rnd()*4-2)+(w==='rain'?1.4:w==='storm'?2.6:-.5);g.price=Math.max(4,Math.min(17,Math.round(g.price+d)));g.hist.push(g.price);
+  const due=DUE[g.day];g.day++;g.hands=g.max;
+  if(due){if(g.gold+g.salt*g.hist[g.hist.length-2]<due)g.over=-1;return due}return 0}
+function sell(g,n){n=Math.min(n,g.salt);g.salt-=n;g.gold+=n*g.price;g.sold+=n*g.price;return n}
+const GOODS=[
+ {k:'hand',n:'일손 한 명',d:'하루에 할 수 있는 일이 하나 늘어요',c:g=>30+(g.max-2)*30,ok:g=>g.max<7,b:g=>{g.max++;g.hands++}},
+ {k:'pan',n:'소금판 석 장',d:'한 줄을 더 넓혀요',c:g=>g.pans.length*10-10,ok:g=>g.pans.length<12,b:g=>{for(let i=0;i<3;i++)g.pans.push({l:0,c:false})}},
+ {k:'cover',n:'덮개 두 장',d:'덮는 데에는 일손이 들지 않아요',c:g=>25+(g.covers-2)*10,ok:g=>g.covers<9,b:g=>{g.covers+=2}},
+ {k:'cap',n:'창고 넓히기',d:'소금을 14가마 더 쌓아요',c:g=>40,ok:g=>g.cap<46,b:g=>{g.cap+=14}},
+ {k:'seer',n:'하늘 읽는 할머니',d:'이틀 뒤까지 비 올 확률을 숫자로 알려 줘요',c:g=>35,ok:g=>!g.seer,b:g=>{g.seer=true}}];
+/*엔진 끝*/
+
+let G=null,cov=false,busy=false;
+const SUN='<circle cx="29" cy="25" r="12" fill="#f7c23c"/><path d="M29 4v6M29 40v6M8 25h6M44 25h6M14 10l4 4M40 36l4 4M44 10l-4 4M14 40l4-4" stroke="#e08a1e" stroke-width="3" stroke-linecap="round"/>',
+ CL=c=>`<path d="M14 38a10 10 0 0 1 1-19 13 13 0 0 1 25-2 10 10 0 0 1 4 21z" fill="${c}"/>`,DR='<path d="M20 41l-3 7M30 41l-3 7M40 41l-3 7" stroke="#1c6680" stroke-width="3" stroke-linecap="round"/>';
+const wi=p=>`<svg viewBox="0 0 58 50" aria-hidden="true">${p<25?SUN:p<50?SUN+`<g transform="translate(12 14) scale(.8)">${CL('#fff')}</g>`:p<70?CL('#6f8189'):CL('#4d5d66')+DR}</svg>`;
+const word=p=>p<25?'맑을 듯':p<50?'구름 조금':p<70?'흐릴 듯':'비 올 듯';
+/* 소금판 그림: 농도에 따라 물빛과 결정이 달라진다 */
+const SEED=[...Array(60)].map((_,i)=>[(i*37.7+11)%100,(i*61.3+7)%70+4,(i*13%5)+2]);
+function panSvg(p){if(!p.l)return'<svg viewBox="0 0 100 80" preserveAspectRatio="none"><path d="M0 0h100v80H0z" fill="#3a332f"/><path d="M0 27h100M0 53h100M25 0v80M50 0v80M75 0v80" stroke="#231e1b" stroke-width="1.6"/></svg>';
+  if(p.c)return'<svg viewBox="0 0 100 80" preserveAspectRatio="none"><path d="M0 0h100v80H0z" fill="#c79a4e"/><path d="M0 8h100M0 20h100M0 32h100M0 44h100M0 56h100M0 68h100" stroke="#8d6526" stroke-width="3"/><path d="M22 0v80M78 0v80" stroke="#5b3d12" stroke-width="3"/></svg>';
+  const c=['','#2f7f8f','#4f9ca6','#8abbbb','#b9d3cf','#dfe4dc'][p.l],n=[0,0,0,9,34,60][p.l];
+  return`<svg viewBox="0 0 100 80" preserveAspectRatio="none"><path d="M0 0h100v80H0z" fill="${c}"/><path d="M0 18q12-5 25 0t25 0 25 0 25 0M0 44q12-5 25 0t25 0 25 0 25 0" fill="none" stroke="#fff" stroke-opacity="${p.l<4?.35:0}" stroke-width="2"/>${SEED.slice(0,n).map(([x,y,r])=>{const s=r*(p.l===5?1.5:1);return`<path d="M${x} ${y-s}l${s} ${s}-${s} ${s}-${s}-${s}z" fill="#fff"/><path d="M${x} ${y+s}l${s}-${s}h-${s}z" fill="#a9b9bb"/>`}).join('')}${p.l===5?'<path d="M14 58 30 28l17 30zM50 60l18-40 20 40z" fill="#fff"/><path d="M47 58 30 28l4 30zM88 60 68 20l5 40z" fill="#c3cfcf"/>':''}</svg>`}
+function draw(){const g=G,p=g.prob[g.day];
+  $('#day').textContent=`${g.day}일째`;
+  document.body.style.setProperty('--s1',p<25?'#8ed2e4':p<50?'#a5cfd8':p<70?'#a9b9bd':'#8a9ba2');document.body.style.setProperty('--s2',p<25?'#f7e3bd':p<50?'#e6e5d8':'#cfd6d6');
+  const f=(d,n)=>`<div>${wi(g.prob[d])}<span>${n}<br>${g.seer?`비 ${g.prob[d]}%`:word(g.prob[d])}</span></div>`;
+  $('#fore').innerHTML=`<div>${wi(p)}<span>오늘 밤<strong>비 ${p}%</strong></span></div>${f(g.day+1,'내일')}${f(g.day+2,'모레')}`;
+  $('#field').querySelectorAll('.pan').forEach(e=>e.remove());
+  g.pans.forEach((q,i)=>{const b=document.createElement('button');b.className='pan'+(q.l>3&&!q.c&&!cov?' ready':'');
+    const todo=q.c?'걷어 내기':cov?(q.l?'덮기':'—'):!q.l?'물 대기':q.l<4?'덮기':`거두기 +${YIELD[q.l]}`;
+    b.innerHTML=panSvg(q)+(q.l&&!q.c?`<span class="dots">${[1,2,3,4,5].map(k=>`<i class="${k<=q.l?'on':''}"></i>`).join('')}</span>`:'')+`<span class="lb"><span>${q.c?'덮어 둠':NAME[q.l]}</span><b>${todo}</b></span>`;
+    b.setAttribute('aria-label',`${i+1}번 판, ${NAME[q.l]}${q.c?', 덮어 둠':''}. 누르면 ${todo}`);b.onclick=()=>tap(i);$('#field').append(b)});
+  $('#gold').textContent=g.gold;$('#salt').textContent=`${g.salt}/${g.cap}`;
+  const nd=Object.keys(DUE).map(Number).find(d=>d>=g.day)||30;if(g.day<31)$('#due').textContent=nd-g.day?`${nd-g.day}일 뒤 빚 ${DUE[nd]}냥`:`오늘 밤 빚 ${DUE[nd]}냥`;$('#due').className=nd-g.day<3&&g.gold<DUE[nd]?'hot':'';
+  const h=g.hist.slice(-12),X=i=>4+i*192/(h.length-1),Y=v=>40-(v-4)*36/13;
+  $('#chart').innerHTML=`<path d="M0 ${Y(9)}h200" stroke="#23313a" stroke-opacity=".3" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><path d="${h.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('')}" fill="none" stroke="#1f6d78" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
+  $('#chart').setAttribute('aria-label','소금값 흐름, 지금 한 가마에 '+g.price+'냥');
+  $('#s1').textContent=`5가마 팔기`;$('#sa').textContent=`한 가마 ${g.price}냥, 다 팔기`;$('#s1').disabled=$('#sa').disabled=!g.salt;
+  $('#cov').setAttribute('aria-pressed',cov);$('#cov').textContent=`${cov?'덮는 중':'덮개'} ${left(G)}장`;
+  $('#end').innerHTML=`밤 보내기, 일손 ${g.hands}`;
+}
+let sayT;function say(t,ms=1200){clearTimeout(sayT);$('#say')?.remove();const d=document.createElement('div');d.id='say';d.setAttribute('role','status');d.textContent=t;$('#field').append(d);sayT=setTimeout(()=>d.remove(),ms)}
+function tap(i){if(busy)return;const r=act(G,i,cov);
+  if(r==='hands'){snd.no();say('오늘 일손을 다 썼어요. 밤을 보내세요.');return}if(r==='covers'){snd.no();say('남은 덮개가 없어요. 장만하기에서 살 수 있어요.');return}if(r==='full'){snd.no();say('창고가 가득해요. 소금을 먼저 파세요.');return}if(r==='empty'){say('빈 판은 덮을 것이 없어요.');return}
+  ({water:snd.water,cover:snd.cover,uncover:snd.cover,rake:snd.rake})[r]();vib(r==='rake'?'ok':12);draw();$('#field').querySelectorAll('.pan')[i].classList.add('pop');save('game',G)}
+function doSell(n){if(busy)return;const k=sell(G,n);if(k){snd.coin(k);vib(15);draw();save('game',G)}}
+$('#s1').onclick=()=>doSell(5);$('#sa').onclick=()=>doSell(99);
+$('#cov').onclick=()=>{cov=!cov;draw()};
+/* 비와 햇살 */
+function show(w,done){busy=true;const c=document.createElement('canvas');c.id='rain';const f=$('#field');f.append(c);const W=c.width=f.clientWidth,H=c.height=f.clientHeight,x=c.getContext('2d'),wet=w==='rain'||w==='storm',D=RM?500:1250,t0=performance.now(),N=[...Array(w==='storm'?150:80)].map(()=>[rnd()*W*1.2,rnd()*H,rnd()*.6+.7]);
+  say({sun:'맑았어요. 한 단계 진해졌어요.',hot:'땡볕! 두 단계 진해졌어요.',rain:'비가 왔어요. 두 단계 묽어졌어요.',storm:'큰비! 안 덮은 판이 바닷물로 돌아갔어요.'}[w],D+500);snd[w==='hot'?'sun':w]();if(wet)vib(w==='storm'?'no':20);
+  (function fr(t){const k=Math.min(1,(t-t0)/D);x.clearRect(0,0,W,H);const a=Math.sin(Math.PI*k);
+    if(wet){x.fillStyle=`rgba(20,34,46,${.5*a})`;x.fillRect(0,0,W,H);if(!RM){x.strokeStyle='#cfe6ee';x.lineWidth=2;x.beginPath();for(const n of N){const y=(n[1]+(t-t0)*n[2]*1.1)%H,l=18*n[2],s=w==='storm'?9:3;x.moveTo(n[0]-y*s/l*.4,y);x.lineTo(n[0]-y*s/l*.4-s,y+l)}x.stroke()}}
+    else{x.fillStyle=`rgba(255,${w==='hot'?170:215},90,${(w==='hot'?.55:.35)*a})`;x.fillRect(0,0,W,H)}
+    if(k<1)requestAnimationFrame(fr);else{c.remove();busy=false;done()}})(performance.now())}
+$('#end').onclick=()=>{if(busy)return;const g=G,w=weather(g),d0=g.day;cov=false;const due=night(g,w);save('game',G);show(w,()=>{draw();if(due)debt(due,d0)})};
+function dlg(h){const d=$('#dlg');d.innerHTML=h;if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+function shut(){delete $('#dlg').dataset.lock;$('#dlg').close()}
+function debt(due,d){const g=G,D=$('#dlg');D.dataset.lock=1;
+  /* 돈이 모자라면 그날 값으로 창고 소금을 팔아 채운다 */
+  const pr=g.hist[g.hist.length-2];let sold=0;if(g.over>=0)while(g.gold<due){g.gold+=pr;g.salt--;sold++}
+  if(g.over<0){save('game',null);snd.lose();vib('lose');rec(d,0);dlg(`<h2>빚을 못 갚았어요</h2><p>${d}일째 밤, 빚쟁이가 ${due}냥을 받으러 왔지만 돈 ${g.gold}냥과 소금 ${g.salt}가마로는 모자랐어요.</p><p>소금은 비 온 다음 날 값이 올라요. 장마에는 덮개와 창고가 힘이 됩니다.</p><div class="row"><button class="btn" id="re">다시 하기</button><button class="btn o" id="hm">처음 화면</button></div>`)}
+  else{g.gold-=due;if(d===30){g.over=1;const sc=g.gold+g.salt*g.price,b=load('best',0),nw=sc>b;rec(30,sc);save('game',null);snd.win();vib('win');dlg(`<h2>소금밭을 지켰어요</h2><p>빚을 모두 갚고 <b>${sc}냥</b>을 남겼어요. ${nw?'최고 기록이에요!':`최고 기록은 ${b}냥이에요.`}</p><p>거둔 소금 ${g.made}가마. 200냥이 넘으면 장인, 500냥이 넘으면 소금 부자예요. 지금은 ${sc>=500?'소금 부자':sc>=200?'소금 장인':'소금 일꾼'}!</p><div class="row"><button class="btn" id="re">다시 하기</button><button class="btn o" id="hm">처음 화면</button></div>`)}
+    else{save('game',G);snd.coin(5);vib('yay');dlg(`<h2>빚 ${due}냥을 갚았어요</h2><p>${sold?`돈이 모자라 소금 ${sold}가마를 급히 팔았어요. `:''}남은 돈은 ${g.gold}냥이에요.</p><p>${d===10?'이제 장마예요. 비가 잦지만 그만큼 소금값도 올라요. 다음 빚은 240냥입니다.':'늦여름 태풍이 와요. 큰비가 잦아집니다. 마지막 빚은 520냥입니다.'}</p><button class="btn" id="ok">다음 날로</button>`);$('#ok').onclick=()=>{shut();draw()}}}
+  draw();if($('#re')){$('#re').onclick=()=>{shut();begin()};$('#hm').onclick=()=>{shut();home()}}}
+function rec(d,s){save('far',Math.max(load('far',0),d));if(s>load('best',0))save('best',s)}
+$('#shop').onclick=()=>{if(busy)return;const r=()=>{const g=G;dlg(`<h2>장만하기</h2><p>가진 돈 ${g.gold}냥</p><div class="shop">${GOODS.map((o,i)=>`<button data-i="${i}" ${!o.ok(g)||g.gold<o.c(g)?'disabled':''}><span><b>${o.n}</b>${o.d}</span><span>${o.ok(g)?o.c(g)+'냥':'다 샀어요'}</span></button>`).join('')}</div><button class="btn o" id="ok">소금밭으로</button>`);$('#ok').onclick=()=>shut();$('#dlg').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=GOODS[b.dataset.i];if(!o.ok(g)||g.gold<o.c(g))return;g.gold-=o.c(g);o.b(g);snd.coin(3);vib('ok');save('game',G);draw();r()})};r()};
+$('#help').onclick=()=>{if(busy)return;dlg(`<h2>소금 만드는 법</h2><p>맑으면 한 단계, 땡볕이면 두 단계 진해져요. 비는 두 단계 묽게, 큰비는 바닷물로 되돌려요.</p><p>점 네 개면 소금 3가마, 다섯 개 소금꽃이면 6가마를 거둬요. 하루 더 기다릴지 정하세요.</p><p>덮개는 일손이 들지 않아요. 덮은 판은 비를 맞지 않지만 그날은 마르지도 않아요. 소금이 된 판을 덮으려면 덮개 단추를 먼저 누르세요.</p><p>비가 온 다음 날은 소금값이 올라요. 빚은 10일, 20일, 30일째 밤에 갚아요.</p><button class="btn" id="ok">알겠어요</button>`);$('#ok').onclick=()=>shut()};
+$('#quit').onclick=()=>{if(!busy)home()};
+function begin(){G=fresh();save('game',G);enter()}
+function enter(){cov=false;$('#start').hidden=true;$('#play').hidden=false;draw()}
+function home(){$('#play').hidden=true;$('#start').hidden=false;const b=load('best',0),f=load('far',0),s=load('game',null);$('#go').textContent=s?`${s.day}일째 이어 하기`:'소금밭 열기';$('#rec').textContent=b?`최고 기록 ${b}냥`:f?`가장 오래 버틴 날 ${f}일`:'5분에서 10분쯤 걸려요.'}
+$('#go').onclick=()=>{const s=load('game',null);if(s&&s.pans&&s.day<=30){G=s;enter()}else begin()};
+home();
+</script>
+</body>
+</html>
