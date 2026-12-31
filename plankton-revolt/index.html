@@ -87,6 +87,13 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 .modal{position:fixed;inset:0;background:rgba(5,8,28,.82);display:none;place-items:center;z-index:20;padding:16px}
 .modal.open{display:grid}
 .box{background:#fff;color:var(--dark);border-radius:20px;padding:24px;max-width:380px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+/* 혼자 해보기: 진행자 화면 옆(좁은 화면에서는 전체)에 참가자 화면을 함께 띄운다 */
+#solo{position:fixed;inset:0 0 0 auto;width:400px;z-index:15;background:var(--deep);border-left:1px solid var(--line);display:flex;flex-direction:column}
+#solo iframe{flex:1;border:0;width:100%}
+.shead{display:flex;align-items:center;gap:8px;padding:8px 12px}.shead b{margin-right:auto}
+body.solo{padding-right:400px}
+body.solo .hgrid,body.solo .hgrid.on{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "seats" "log" "join"}
+@media(max-width:860px){#solo{width:100%;border:0}body.solo{padding-right:0;overflow:hidden}}
 /* 참가자 */
 #joinBox{display:flex;flex-direction:column;gap:14px}
 input[type=text]{min-height:56px;border-radius:12px;border:0;padding:0 16px;font:700 18px 'IBM Plex Sans KR',sans-serif;width:100%}
@@ -142,6 +149,7 @@ input[type=text]{min-height:56px;border-radius:12px;border:0;padding:0 16px;font
       <div class="ctrls">
         <button class="btn big" id="bStart">게임 시작</button>
         <button class="btn ghost big" id="bBot">봇 추가</button>
+        <button class="btn ghost big" id="bSolo">혼자 해보기</button>
         <button class="btn ghost" id="bForce">멈춘 사람 대신 진행</button>
       </div>
       <label class="toggle"><input type="checkbox" id="autoOff"> 접속이 끊긴 사람은 자동으로 진행</label>
@@ -160,6 +168,10 @@ input[type=text]{min-height:56px;border-radius:12px;border:0;padding:0 16px;font
   </div>
   <div class="foot"><button class="btn ghost sm" id="bReset">처음부터 새 게임</button><button class="link" id="bNew">방 새로 만들기</button></div>
 </section>
+
+<aside id="solo" hidden aria-label="내 플레이 화면">
+  <div class="shead"><b>내 플레이 화면</b><button class="btn sm" id="sNext">다음 판</button><button class="btn ghost sm" id="sHide">접기</button></div>
+</aside>
 
 <div id="mHost" class="modal" role="dialog" aria-modal="true" aria-labelledby="mHostT">
   <div class="box">
@@ -439,8 +451,24 @@ function host(){
     S.players['BOT' + rid(8)] = {name, bot:true, hand:Array(J + 1).fill(0), pts:0, msg:''};
     sync();
   }
+  /* 기기 한 대로 하기: 봇을 3명까지 채우고, 내 참가자 화면이 들어오면 바로 시작 */
+  let soloPid = '', soloGo = false;
+  function solo(){
+    if (!live()) {
+      const need = Math.min(3 - Object.values(S.players).filter(p => p.bot).length, MAXP - 1 - Object.keys(S.players).length);
+      for (let i = 0; i < need; i++) addBot();
+      soloGo = Object.values(S.players).every(p => p.bot || p === P(soloPid));
+    }
+    if (!$('#solo iframe')) {
+      const f = document.createElement('iframe');
+      f.title = '내 플레이 화면'; f.src = joinURL() + '&solo=1'; $('#solo').append(f);
+    } else if (soloGo && P(soloPid)) { soloGo = false; begin(); }
+    showSolo(true);
+  }
+  function showSolo(on){ $('#solo').hidden = !on; document.body.classList.toggle('solo', on); }
   function kick(pid){
     if (live() || !P(pid)) return;
+    if (pid === soloPid) { soloPid = ''; const f = $('#solo iframe'); if (f) f.remove(); showSolo(false); }
     for (const c of conns.values()) if (c.pid === pid) { send(c, {t:'kicked'}); c.pid = null; }
     delete S.players[pid];
     S.seats = S.seats.filter(p => p !== pid); S.out = S.out.filter(p => p !== pid);
@@ -522,7 +550,9 @@ function host(){
         S.players[pid] = {name, hand:Array(J + 1).fill(0), pts:0, msg:''};
         toast(name + '님이 들어왔어요');
       } else P(pid).name = name;
-      c.pid = pid; return sync();
+      c.pid = pid;
+      if (d.solo) { soloPid = pid; if (soloGo) { soloGo = false; if (!live()) return begin(); } }
+      return sync();
     }
     if (d.t === 'remote') { if (d.key === S.key) { c.remote = true; send(c, rstate()); } else send(c, {t:'denied'}); return; }
     if (d.t === 'cmd' && c.remote) return cmd(d.c);
@@ -567,6 +597,8 @@ function host(){
     if (key !== shown) { shown = key; $('#hTrick').innerHTML = key ? `<div class="${S.trick ? 'pop' : ''}">${fanHTML(t, S.trick ? '' : 'old')}</div>` : ''; }
     $('#bStart').hidden = lv; $('#bBot').hidden = lv; $('#bForce').hidden = !lv;
     $('#bStart').disabled = n < MINP;
+    $('#bSolo').textContent = $('#solo iframe') || lv ? '내 플레이 화면' : '혼자 해보기';
+    $('#sNext').hidden = lv || n < MINP; $('#sNext').textContent = S.phase === 'end' ? '다음 판' : '게임 시작';
     $('#bStart').textContent = S.phase === 'end' ? '다음 판 시작' : '게임 시작';
     $('#autoOff').checked = S.autoOff;
     const list = seatView(null), shownIds = new Set(list.map(s => s.pid));
@@ -581,6 +613,7 @@ function host(){
     $('#log').innerHTML = S.log.map(m => `<li>${esc(m)}</li>`).join('') || '<li>아직 기록이 없어요</li>';
   }
   $('#bStart').onclick = begin; $('#bBot').onclick = addBot;
+  $('#bSolo').onclick = solo; $('#sNext').onclick = begin; $('#sHide').onclick = () => showSolo(false);
   twice($('#bForce'), force); twice($('#bReset'), reset);
   $('#autoOff').onchange = e => { S.autoOff = e.target.checked; sync(); };
   $('#seats').onclick = e => { const x = e.target.closest('[data-k]'); if (x) kick(x.dataset.k); };
@@ -595,12 +628,13 @@ function host(){
 
 /* ---------------- 참가자 ---------------- */
 function player(){
-  const kP = 'pk-p-' + ROOM, me = store.get(kP) || {pid:rid(12), name:''};
+  const SOLO = Q.has('solo'), kP = (SOLO ? 'pk-solo-' : 'pk-p-') + ROOM, me = store.get(kP) || {pid:rid(12), name:SOLO ? '체험자' : ''};
+  if (SOLO) store.set(kP, me);
   let st = null, sel = null, tsel = [], net = null, wasMine = false, busy = 0;
   $('#pRoom').textContent = ROOM;
   function enter(){
     $('#joinBox').hidden = true; $('#game').hidden = false;
-    net = link(() => ({t:'join', pid:me.pid, name:me.name}), onMsg, s => { $('#pNet').textContent = s; });
+    net = link(() => ({t:'join', pid:me.pid, name:me.name, solo:SOLO}), onMsg, s => { $('#pNet').textContent = s; });
   }
   $('#joinBox').onsubmit = e => {
     e.preventDefault(); const n = $('#pName').value.trim(); if (!n) return;
