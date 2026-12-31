@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>감나무 사자성어</title>
+<meta name="description" content="가지로 이어진 빈자리에 글자 감을 달아 사자성어를 완성하는 말 퍼즐">
+<meta name="theme-color" content="#2b8fd0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='18' rx='14' ry='12' fill='%23f2711c'/%3E%3Cpath d='M16 3l3 6 7-1-5 5-5-2-5 2-5-5 7 1z' fill='%23317a3c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sunflower:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 쨍한 가을 하늘에 주황 감. 색은 하늘, 감, 가지 셋이면 된다 */
+:root{--sky:#2b8fd0;--deep:#14507d;--gam:#ff8f2e;--br:#3b2115;--t:'Sunflower','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--sky);color:#fff;font:500 17px/1.5 var(--t)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn{min-height:56px;padding:4px 28px;background:var(--gam);color:var(--br);font-weight:700;font-size:21px;border-radius:28px}.btn.o{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}.btn:active{transform:scale(.97)}
+#start{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:minmax(330px,1fr) auto}
+.hero{position:relative;overflow:hidden}.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.info{background:var(--deep);padding:18px 18px 16px}.info>*{max-width:560px;margin-left:auto;margin-right:auto}
+.go{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;margin-top:14px}.go .st{min-height:56px;border-radius:28px;background:#1d6399}.go .st svg{width:26px;height:26px}.go .st:disabled{opacity:.35;cursor:default}.go .btn{padding:4px 8px}
+.foot{display:flex;align-items:center;margin-top:8px}.foot button.lk{min-height:48px;padding:0 6px;text-decoration:underline;text-underline-offset:4px}.foot span{flex:1}
+#play{height:100vh;height:100dvh;min-height:370px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:1100px;margin:0 auto}
+.bar{display:flex;align-items:center;padding:4px 4px 0 14px}.bar p{flex:1;font-weight:700;font-size:20px;line-height:1.2}.bar small{display:block;font-weight:500;font-size:14px}
+#wr{position:relative;min-height:0}#bd{position:absolute;left:50%;top:50%}#bd>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.c{position:absolute;display:grid;place-items:center;font-weight:700;color:var(--br)}.c svg{position:absolute;inset:0;width:100%;height:100%}.c span{position:relative;padding-top:.38em}
+.c .bo{fill:var(--gam)}.c .ho{fill:#1d6fa8;stroke:#bfe2f7;stroke-width:2.500;stroke-dasharray:5 5}.c.put .bo{fill:#ffd25a}.c.ok .bo{fill:#d8330f}.c.ok{color:#fff}.c.on .ho{fill:#fff;stroke:#fff;stroke-dasharray:none}.c.on.put .bo{stroke:#fff;stroke-width:4}
+.c.pop{animation:pop .4s}@keyframes pop{40%{transform:translateY(-9px) scale(1.12)}}.c.no{animation:no .35s}@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pn{background:var(--deep);padding:10px 12px 12px;display:grid;gap:10px}.clue{min-height:50px;font-size:17px;line-height:1.35;display:grid;align-content:center}.clue b{color:#ffd25a}
+.ty{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;min-height:92px;margin:0 -7px;align-content:center}.ty button{height:46px;padding-top:7px;line-height:1;border-radius:44% 44% 48% 48%;background:var(--gam);color:var(--br);font-weight:700;font-size:23px;box-shadow:inset 0 5px 0 -1px #317a3c}.ty button.u{visibility:hidden}.ty button:active{transform:scale(.93)}
+.tl{display:flex;gap:8px}.tl button{flex:1;min-height:46px;border-radius:23px;box-shadow:inset 0 0 0 2px #5b9fcd}.tl button:disabled{opacity:.4;cursor:default}
+@media(min-aspect-ratio:1/1){#start{grid-template:1fr/1.2fr 1fr}.info{display:flex;flex-direction:column;justify-content:center}.info>*{width:100%;margin-left:0;margin-right:0}#play{max-width:none;grid-template:auto 1fr/minmax(0,1fr) minmax(312px,34%)}#wr{grid-row:1/3}.bar{background:var(--deep)}.pn{align-content:start;grid-row:2}.ty{grid-template-columns:repeat(5,1fr)}.clue{min-height:78px;align-content:start}}
+@media(min-width:1000px){.ty button{height:62px;font-size:28px}.pn{padding:14px}.ty{margin:0}.clue{font-size:19px}}
+@media(max-height:430px){.info{padding:8px 14px}.go{margin-top:8px}.ty{grid-template-columns:repeat(6,1fr);min-height:0}.ty button{height:44px}.pn{gap:6px;padding:4px 10px 8px}.clue{min-height:64px;font-size:15px}.bar p{font-size:17px}.tl button{min-height:44px}}
+dialog{border:0;border-radius:22px;padding:24px;background:#fff6e6;color:var(--br);width:min(92vw,430px);max-height:90vh;overflow:auto}dialog::backdrop{background:rgba(10,45,75,.75)}
+dialog h2{font-weight:700;font-size:28px;line-height:1.25;margin-bottom:10px}dialog p{margin-bottom:10px}dialog dl{margin:4px 0 10px}dialog dt{font-weight:700;font-size:20px;color:#b52a0a}dialog dd{margin:0 0 9px;font-size:16px;line-height:1.35}.gs{display:flex;gap:8px;margin-bottom:10px}.gs svg{width:46px;height:44px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<section id="start">
+  <div class="hero"><h1 aria-label="감나무 사자성어" style="height:100%"><svg id="cover" viewBox="0 0 390 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></h1></div>
+  <div class="info"><p>뜻을 읽고 글자 감을 빈자리에 달아 사자성어를 완성하세요.</p><div class="go"><button class="st" id="pv" aria-label="앞 나무"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn" id="bg"></button><button class="st" id="nxv" aria-label="다음 나무"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="foot"><button class="lk" id="bk"></button><span></span><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div></div>
+</section>
+<main id="play" hidden>
+  <header class="bar"><p id="st"></p><button class="ic qm" id="help"></button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></header>
+  <div id="wr"><div id="bd"></div></div>
+  <div class="pn"><div class="clue" id="clue" aria-live="polite"></div><div class="ty" id="ty"></div><div class="tl"><button id="hint"></button><button id="clr">글자 거두기</button></div></div>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='persimmon-idiom-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='persimmon-idiom',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+const DIC=`가렴주구|세금을 지나치게 거두고 재물을 빼앗음
+각골난망|은혜를 뼈에 새겨 잊지 않음
+각양각색|저마다 다른 여러 모양과 빛깔
+감언이설|듣기 좋은 말로 꾀는 이야기
+감지덕지|분에 넘치게 고맙게 여김
+갑론을박|서로 자기 말을 내세우며 다툼
+개과천선|잘못을 고쳐 착해짐
+거두절미|앞뒤를 자르고 요점만 말함
+격세지감|세월이 많이 달라진 느낌
+견물생심|물건을 보면 갖고 싶은 마음이 생김
+결초보은|죽어서도 은혜를 갚음
+고군분투|도움 없이 힘에 겹게 싸움
+고진감래|고생 끝에 즐거움이 옴
+과대망상|제 처지를 지나치게 크게 믿음
+과유불급|지나친 것은 모자란 것과 같음
+괄목상대|놀랄 만큼 실력이 늘어남
+교언영색|꾸민 말과 낯빛으로 비위를 맞춤
+구사일생|여러 번 죽을 고비를 넘기고 살아남
+구우일모|아주 많은 것 가운데 하나
+군계일학|여럿 가운데 뛰어난 한 사람
+권모술수|목적을 위해 쓰는 온갖 꾀
+권선징악|착함을 권하고 악함을 벌함
+금상첨화|좋은 일에 좋은 일이 더해짐
+금시초문|이제야 처음 들음
+금의환향|성공해서 고향에 돌아옴
+기고만장|일이 잘되어 우쭐대는 기세
+기사회생|거의 죽을 뻔하다 되살아남
+기상천외|생각이 아주 엉뚱하고 기발함
+난공불락|치기 어려워 무너지지 않음
+난형난제|누가 나은지 가리기 어려움
+남녀노소|모든 사람
+노심초사|몹시 마음을 쓰며 애를 태움
+다다익선|많을수록 더 좋음
+다재다능|재주와 능력이 많음
+단도직입|바로 본론으로 들어감
+대기만성|큰 인물은 늦게 이루어짐
+대동소이|큰 차이 없이 거의 같음
+동고동락|괴로움과 즐거움을 함께함
+동문서답|묻는 말과 동떨어진 대답
+동병상련|같은 처지끼리 서로 가엾게 여김
+동분서주|여기저기 바쁘게 돌아다님
+동상이몽|같이 있으면서 서로 딴생각을 함
+두문불출|집에만 있고 밖에 나가지 않음
+마이동풍|남의 말을 귀담아듣지 않음
+막상막하|더 낫고 못함을 가리기 어려움
+만사형통|모든 일이 뜻대로 잘됨
+만장일치|모두의 의견이 같음
+명불허전|이름난 데는 그만한 까닭이 있음
+명실상부|이름과 실제가 꼭 맞음
+무용지물|쓸모없는 물건이나 사람
+무위도식|하는 일 없이 놀고먹음
+문전성시|찾아오는 사람이 많아 북적임
+박장대소|손뼉을 치며 크게 웃음
+박학다식|배운 것이 넓고 아는 것이 많음
+반신반의|얼마쯤 믿으면서도 의심함
+백골난망|죽어서도 잊지 못할 큰 은혜
+백년해로|부부가 평생 함께 늙음
+백발백중|쏘는 대로 모두 맞음
+백전백승|싸울 때마다 이김
+부전자전|아버지의 버릇이 아들에게 이어짐
+부지기수|셀 수 없이 많음
+불철주야|밤낮을 가리지 않음
+비일비재|한두 번이 아니고 흔함
+사면초가|사방이 적으로 둘러싸임
+사상누각|기초가 약해 오래가지 못함
+사생결단|죽고 삶을 돌보지 않고 끝장을 냄
+사필귀정|모든 일은 바르게 돌아감
+산전수전|세상의 온갖 고생을 겪음
+산해진미|산과 바다의 온갖 귀한 음식
+살신성인|자기를 희생해 옳은 일을 함
+삼고초려|인재를 얻으려고 정성을 다함
+상부상조|서로서로 도움
+새옹지마|좋고 나쁜 일은 미리 알기 어려움
+생면부지|한 번도 본 적 없는 사이
+생사고락|삶과 죽음, 괴로움과 즐거움
+선견지명|앞일을 내다보는 지혜
+설상가상|어려운 일이 겹쳐 일어남
+설왕설래|옳고 그름을 따지며 말이 오감
+소탐대실|작은 것을 탐내다 큰 것을 잃음
+속수무책|손을 묶인 듯 어쩌지 못함
+수수방관|팔짱을 끼고 보고만 있음
+승승장구|이긴 기세로 계속 나아감
+시기상조|아직 때가 이름
+시시비비|옳은 것과 그른 것
+시종일관|처음부터 끝까지 한결같음
+신출귀몰|자유자재로 나타났다 사라짐
+심기일전|마음가짐을 완전히 바꿈
+심사숙고|깊이 잘 생각함
+십시일반|여럿이 조금씩 힘을 합해 도움
+십중팔구|열에 여덟이나 아홉, 거의 대부분
+아전인수|자기에게만 이롭게 함
+안하무인|남을 업신여김
+애걸복걸|애처롭게 빌고 또 빎
+약육강식|약한 쪽이 강한 쪽에 먹힘
+양자택일|둘 가운데 하나를 고름
+어부지리|둘이 다투는 사이 엉뚱한 이가 얻는 이익
+언행일치|말과 행동이 같음
+역지사지|처지를 바꾸어 생각함
+오리무중|일의 갈피를 잡을 수 없음
+오매불망|자나 깨나 잊지 못함
+오비이락|우연히 때가 겹쳐 의심을 받음
+온고지신|옛것을 익혀 새것을 앎
+외유내강|겉은 부드럽고 속은 굳셈
+용두사미|시작은 좋으나 끝이 흐지부지함
+우공이산|꾸준히 하면 큰일도 이룸
+우왕좌왕|이리저리 갈팡질팡함
+우유부단|망설이며 결단하지 못함
+우후죽순|한때에 많이 생겨남
+유구무언|변명할 말이 없음
+유비무환|미리 준비하면 걱정이 없음
+유유상종|비슷한 무리끼리 서로 어울림
+유일무이|오직 하나뿐임
+이구동성|여러 사람의 말이 한결같음
+이실직고|사실 그대로 말함
+이심전심|마음에서 마음으로 뜻이 통함
+이열치열|열은 열로써 다스림
+인과응보|한 만큼 그대로 돌려받음
+인산인해|사람이 수없이 많이 모임
+인지상정|사람이면 누구나 가지는 마음
+일거양득|한 가지 일로 두 이익을 얻음
+일석이조|돌 하나로 새 두 마리를 잡음
+일심동체|한마음 한 몸처럼 뭉침
+일장춘몽|한바탕의 봄꿈처럼 덧없음
+일취월장|나날이 발전함
+일파만파|한 사건이 잇달아 많은 사건으로 번짐
+임기응변|그때그때 형편에 맞게 처리함
+임전무퇴|싸움에 나가 물러서지 않음
+입신양명|출세하여 이름을 널리 알림
+자격지심|스스로 모자라다고 여기는 마음
+자수성가|제 힘으로 살림을 일으킴
+자승자박|제 말과 행동에 제가 얽매임
+자업자득|제가 한 일의 결과를 제가 받음
+자포자기|스스로 포기하고 돌보지 않음
+자화자찬|제 일을 스스로 자랑함
+작심삼일|결심이 사흘을 가지 못함
+장유유서|어른과 아이 사이에 차례가 있음
+적반하장|잘못한 쪽이 도리어 나무람
+적재적소|알맞은 사람을 알맞은 자리에 씀
+전광석화|몹시 빠른 움직임
+전무후무|전에도 없었고 앞으로도 없음
+전전긍긍|몹시 두려워 조심함
+전화위복|나쁜 일이 바뀌어 복이 됨
+정정당당|태도가 바르고 떳떳함
+조삼모사|얕은꾀로 남을 속임
+종횡무진|거침없이 마음대로 오감
+좌불안석|불안해서 가만히 있지 못함
+좌정관천|우물 안에서 하늘을 봄, 좁은 견문
+주객전도|중요한 것과 덜 중요한 것이 뒤바뀜
+주경야독|낮에 일하고 밤에 공부함
+주마간산|자세히 보지 않고 대충 지나침
+죽마고우|어릴 때부터 같이 논 벗
+중구난방|여럿이 마구 떠들어 막기 어려움
+지성감천|정성이 지극하면 하늘도 감동함
+지피지기|적을 알고 나를 앎
+진퇴양난|이러지도 저러지도 못함
+천고마비|하늘이 높고 말이 살찌는 가을
+천방지축|함부로 덤벙대는 모습
+천생연분|하늘이 맺어 준 인연
+천신만고|온갖 어려움을 겪으며 애씀
+천재일우|좀처럼 만나기 어려운 기회
+천재지변|자연이 일으키는 재앙
+천진난만|꾸밈없이 참되고 순수함
+천차만별|여러 가지가 모두 차이가 있음
+철두철미|처음부터 끝까지 빈틈없음
+청천벽력|뜻밖에 일어난 큰일
+청출어람|제자가 스승보다 나음
+초지일관|처음 뜻을 끝까지 밀고 나감
+촌철살인|짧은 말로 급소를 찌름
+측은지심|불쌍히 여기는 마음
+칠전팔기|여러 번 실패해도 다시 일어남
+쾌도난마|어지러운 일을 시원하게 처리함
+타산지석|남의 잘못도 내게 배움이 됨
+탁상공론|현실성 없는 헛된 이론
+토사구팽|쓸모가 없어지면 버려짐
+파란만장|일의 변화가 몹시 심함
+파죽지세|거침없이 쳐들어가는 기세
+팔방미인|여러 방면에 능한 사람
+표리부동|겉과 속이 다름
+풍전등화|몹시 위태로운 처지
+학수고대|몹시 애타게 기다림
+함흥차사|심부름 간 사람이 소식이 없음
+허심탄회|마음을 터놓아 거리낌이 없음
+허장성세|실속 없이 큰소리만 침
+형설지공|고생하며 꾸준히 공부함
+호시탐탐|기회를 노리며 지켜봄
+호언장담|자신 있게 큰소리침
+화룡점정|가장 중요한 마무리
+환골탈태|몰라보게 좋아짐
+횡설수설|앞뒤 없이 되는대로 지껄임
+후회막급|뉘우쳐도 이미 늦음
+흥망성쇠|흥하고 망하고 번성하고 쇠함
+흥진비래|즐거운 일이 다하면 슬픈 일이 옴
+희로애락|기쁨과 노여움, 슬픔과 즐거움`.split('\n').map(l=>l.split('|')),GW=7;
+/* 나무 100그루: 말 번호.첫 칸.방향 | 빈자리. 다른 말로는 채워지지 않는 것만 골라 두었다 */
+const LV=`109.15.0 14.8.1 111.3.1|24 17 3 29
+109.30.0 135.23.1 24.19.1|23 44 26 32
+73.16.0 63.10.1 129.28.0|10 30 18 19
+151.22.0 89.2.1 176.18.1|22 39 24 16
+75.29.0 32.8.1 156.17.1|17 22 31 30
+61.29.0 148.18.1 47.22.1 59.42.0|43 25 44 31 42
+7.15.0 42.16.1 165.36.0 176.4.1|25 4 18 39 30
+5.22.0 52.25.1 137.43.0 172.2.1|2 24 43 44 32
+33.15.0 32.8.1 53.3.1 52.3.0|4 5 15 3 24 17
+184.15.0 78.10.1 48.30.0 47.30.1|44 10 16 30 15 24
+161.22.0 68.9.1 171.8.0 45.25.1 29.38.0|11 38 9 30 24 39 41
+176.23.0 89.9.1 88.9.0 117.26.1 90.38.0|25 40 30 38 33 9 47
+6.16.0 75.19.1 14.17.1 189.35.0 139.21.1|40 17 31 35 24 19 18
+112.22.0 18.23.1 143.42.0 36.1.1 13.0.0|37 23 3 1 30 15 45 25
+53.22.0 19.2.1 93.4.1 52.22.1 13.35.0|11 24 9 29 2 38 35 25
+0.30.0 149.32.1 117.52.0 76.16.1 89.12.1 77.14.0|12 30 39 23 14 37 17 54 52
+3.15.0 152.1.1 4.0.0 77.18.1 191.36.0 161.30.1|18 1 25 39 0 16 30 3 38 15
+69.30.0 117.33.1 167.16.1 90.45.0 35.11.1 13.10.0|13 23 46 18 33 37 40 11 32 54
+18.16.0 20.12.1 173.2.1 188.31.0 76.34.1 129.45.0|55 17 26 47 33 46 34 23 41 16
+179.30.0 20.10.1 21.10.0 18.14.0 36.33.1 52.44.0|17 45 44 46 54 32 13 30 11 33
+58.29.0 57.17.1 55.17.0 29.5.1 56.29.1 161.3.0 192.49.0|20 31 6 24 38 32 26 36 12 4 19 51
+86.22.0 26.23.1 189.36.0 134.3.1 9.1.1 87.10.0 155.6.1|27 11 12 37 44 20 39 36 8 6 3 22
+90.29.0 114.16.1 120.14.0 80.32.1 84.50.0 18.0.1 17.0.0|0 15 16 39 3 14 29 50 32 1 37 21
+6.22.0 32.4.1 158.24.1 87.42.0 33.2.0 46.38.0 96.20.1|40 20 45 25 31 2 24 39 27 22 34 5
+76.22.0 15.11.1 188.1.1 71.23.1 144.0.0 110.35.0 102.28.1|49 42 3 8 30 2 23 25 35 32 18 44 22
+48.15.0 113.9.1 179.28.0 36.31.1 114.52.0 53.21.1 73.4.1 65.3.0|16 28 4 18 55 29 54 31 6 17 35 21 42 38 25
+8.16.0 12.5.1 128.9.1 150.3.0 121.29.0 37.31.1 39.45.0 100.49.0|38 31 29 12 23 49 19 50 26 6 46 9 45 18 17
+113.15.0 48.9.1 106.28.0 150.4.1 175.3.0 105.28.1 34.31.1 127.52.0|49 38 28 55 6 31 11 3 17 9 25 52 5 35 45
+143.15.0 134.2.1 17.11.1 157.31.0 40.27.1 159.31.1 62.35.0 109.28.1|34 36 9 45 15 49 11 2 32 25 48 42 33 35 38
+145.22.0 171.4.1 91.24.1 105.8.1 104.8.0 176.42.0 50.38.0 93.20.1|43 40 9 31 29 15 45 8 18 41 24 34 10 23 11
+120.29.0 121.29.1 114.31.1 139.45.0 171.9.1 68.16.0 98.34.1 176.5.1 89.3.0|50 29 18 34 6 38 30 3 19 36 16 48 12 41 32
+78.16.0 36.2.1 48.12.1 106.31.0 104.31.1 171.51.0 183.35.0 13.1.0 45.21.1|1 12 3 28 52 33 17 34 35 26 18 42 31 16 4
+13.15.0 14.15.1 71.4.1 82.2.0 47.28.0 141.31.1 92.50.0 186.38.0 142.34.1|55 25 50 30 16 45 39 5 3 4 22 15 53 18 29
+3.16.0 152.2.1 188.12.1 8.0.0 77.31.0 76.31.1 27.51.0 13.35.0 116.28.1|38 49 2 23 28 1 32 17 53 16 36 45 51 31 33
+153.16.0 86.12.1 114.31.0 87.34.1 112.31.1 69.50.0 95.2.1 89.35.0 165.0.0|32 51 0 38 48 9 23 52 12 33 18 1 31 16 37
+139.15.0 114.1.1 113.1.0 189.17.1 14.35.0 6.28.1 44.31.0 91.27.1 75.49.0|34 8 18 38 48 32 1 33 16 51 42 2 49 37 22
+135.15.0 185.1.1 184.1.0 111.17.1 49.31.0 60.26.1 36.35.0 13.28.1 71.49.0|49 18 33 37 24 38 40 16 52 34 26 1 3 17 36
+52.15.0 53.15.1 36.4.1 179.1.0 32.28.0 75.31.1 47.52.0 9.38.0 128.20.1|54 39 52 40 2 34 28 30 16 15 3 18 45 1 20
+155.30.0 113.10.1 114.10.0 134.6.1 78.14.0 156.30.1 62.33.1 36.0.1 128.42.0|10 24 47 6 13 40 14 17 15 37 43 32 27 7 20
+129.15.0 80.9.1 76.4.1 146.28.0 142.29.1 183.3.0 157.31.1 74.38.0 192.20.1|52 29 41 15 11 38 30 16 5 18 31 25 9 43 39
+144.16.0 79.4.1 84.9.1 146.28.0 105.14.1 157.31.1 73.38.0 118.34.1 11.50.0|52 48 25 21 39 29 16 23 31 51 40 50 28 11 18
+44.16.0 189.2.1 139.0.0 91.12.1 141.0.1 90.31.0 138.32.1 80.34.1 145.43.0|39 23 19 45 7 34 53 1 9 55 18 0 41 43 32
+135.16.0 40.5.1 43.3.0 110.17.1 144.38.0 12.34.1 191.52.0 76.28.0 188.7.1|31 4 38 16 5 48 24 52 41 14 19 21 55 53 28
+130.15.0 128.17.1 9.35.0 75.28.1 47.49.0 133.1.1 94.0.0 152.31.0 6.20.1|20 18 37 17 52 1 41 38 2 42 15 32 22 27 31
+153.16.0 86.12.1 49.2.1 91.0.0 114.31.0 115.31.1 96.42.0 87.34.1 108.21.1|32 45 35 31 3 16 12 52 28 44 1 48 9 23 33
+149.15.0 171.11.1 155.2.1 120.31.0 6.0.0 114.33.1 121.31.1 71.13.1 177.42.0|13 38 11 20 18 15 17 27 16 1 31 3 47 44 25
+153.16.0 49.2.1 26.19.1 98.0.0 100.0.1 9.38.0 75.31.1 47.52.0 4.42.0|14 55 0 26 7 54 1 45 2 17 31 39 3 18 40
+40.15.0 0.4.1 76.2.0 41.15.1 43.28.0 178.31.1 141.38.0 92.27.1 22.49.0|17 28 48 18 16 49 3 45 52 11 4 31 29 41 2
+104.15.0 172.2.1 171.11.1 120.31.0 71.13.1 115.33.1 122.31.1 174.35.0 41.49.0|45 18 17 13 9 23 49 27 50 2 34 54 38 25 32
+137.15.0 136.15.1 36.4.1 91.28.0 78.2.0 116.31.1 14.38.0 189.20.1 10.50.0|53 36 30 34 4 22 28 38 45 31 18 27 25 16 20
+28.16.0 47.11.1 151.2.1 67.31.0 126.27.1 68.31.1 117.35.0 7.49.0 176.14.1|9 33 38 50 23 32 51 48 16 14 41 45 25 19 31
+94.15.0 154.1.1 62.11.1 137.31.0 136.31.1 191.0.0 78.34.1 44.42.0 189.28.1|8 25 0 17 2 44 28 16 3 52 43 32 31 48 34
+67.23.0 114.12.1 149.2.1 138.24.1 171.35.0 186.45.0 155.7.0 117.29.1 164.0.1|33 25 9 2 21 48 14 38 29 19 8 37 16 24 31
+76.15.0 183.8.1 71.4.1 28.28.0 29.28.1 82.2.0 61.30.1 147.44.0 50.33.1|29 5 16 44 2 33 37 3 25 46 15 4 28 30 47
+89.30.0 17.33.1 88.30.1 98.10.1 95.14.0 99.10.0 96.42.0 165.0.1 190.6.1|40 20 6 21 13 17 16 14 54 11 31 0 51 15 44
+44.16.0 189.2.1 107.1.0 91.12.1 117.31.0 118.31.1 71.45.0 186.49.0 178.28.1|49 48 12 51 9 1 4 18 38 47 23 26 45 34 32
+29.15.0 151.1.1 89.0.0 28.17.1 37.35.0 61.31.0 36.28.1 148.20.1 114.49.0|27 52 38 36 2 34 33 3 42 51 15 17 22 18 41
+63.16.0 26.9.1 76.5.1 77.3.0 9.28.0 75.21.1 86.31.1 27.38.0 139.52.0|18 5 39 42 23 38 28 29 12 54 41 52 45 26 21
+61.15.0 148.4.1 145.8.1 0.2.0 120.28.0 143.31.1 87.51.0 70.38.0 122.28.1|15 29 39 16 54 28 11 4 31 3 42 5 38 22 41
+66.16.0 85.4.1 26.9.1 54.3.0 9.28.0 86.31.1 67.49.0 25.38.0 182.34.1|34 28 19 52 31 49 6 48 11 29 16 4 30 40 50
+80.16.0 179.9.1 146.5.1 52.28.0 5.7.1 105.3.0 78.31.1 135.29.1 36.45.0|12 3 5 31 50 21 52 36 18 26 23 29 43 17 48
+42.16.0 99.4.1 7.9.1 176.28.0 169.14.1 116.31.1 13.38.0 71.27.1 10.50.0|45 48 39 19 31 25 53 18 35 30 16 50 27 21 34
+73.15.0 63.9.1 128.4.1 76.28.0 77.28.1 71.31.1 143.52.0 60.38.0 20.20.1|20 16 41 11 15 23 42 55 39 29 30 54 40 17 45
+110.15.0 84.11.1 135.1.1 146.30.0 161.33.1 145.30.1 52.0.0 138.49.0 47.28.1|1 37 3 50 49 42 15 16 8 40 52 22 11 31 0
+11.22.0 157.3.1 19.23.1 179.44.0 159.3.0 52.33.1 106.6.1 26.7.0 87.1.1|8 40 44 13 4 22 33 54 37 25 9 23 3 45 30
+114.16.0 169.11.1 3.2.1 152.0.0 125.31.0 126.31.1 49.45.0 59.35.0 177.21.1|16 2 48 38 0 46 42 19 47 3 25 31 52 33 18
+155.15.0 158.15.1 101.35.0 62.4.1 109.3.0 187.6.1 127.31.1 75.49.0 94.45.0|15 31 48 18 51 5 20 52 25 37 50 47 16 4 29
+103.15.0 49.8.1 9.28.0 87.31.1 179.50.0 176.4.1 89.2.0 64.38.0 2.27.1|22 27 48 17 40 16 5 8 25 52 29 38 11 4 28
+8.15.0 128.8.1 114.28.0 115.28.1 152.4.1 87.31.1 153.2.0 64.38.0 2.27.1|38 5 49 39 25 27 18 42 41 15 40 4 29 35 34
+137.30.0 78.33.1 136.30.1 81.49.0 58.28.1 62.10.1 124.17.0 155.7.0 101.1.1|8 35 33 24 10 44 20 42 49 15 18 28 50 52 32
+95.15.0 165.1.1 98.11.1 89.31.0 88.31.1 94.42.0 0.13.1 154.28.1 176.33.1|33 13 44 18 15 54 45 49 8 38 31 1 22 20 28
+97.15.0 171.4.1 4.9.1 128.28.0 87.31.1 8.29.1 63.38.0 129.20.1 12.52.0|36 53 17 30 38 18 40 34 9 16 45 27 28 11 20
+173.29.0 31.9.1 86.16.0 147.5.1 17.31.1 61.3.0 73.52.0 97.34.1 94.42.0|18 9 43 3 44 26 52 45 12 19 4 30 34 53 16
+10.15.0 168.11.1 114.31.0 139.33.1 65.1.1 128.13.1 113.31.1 78.35.0 26.0.0|13 3 34 52 11 35 45 54 38 15 16 32 1 40 47
+25.16.0 158.4.1 86.9.1 114.28.0 41.14.1 87.31.1 74.50.0 164.3.0 66.38.0|35 29 41 11 38 52 39 3 9 4 17 16 40 21 6
+132.15.0 60.4.1 177.2.0 133.15.1 94.28.0 119.31.1 131.49.0 7.38.0 176.27.1|52 41 3 2 34 22 17 29 4 15 49 30 38 27 51
+70.15.0 166.17.1 80.35.0 134.1.1 129.28.1 119.31.0 131.13.1 94.33.1 0.49.0|17 40 1 27 42 8 18 47 34 37 32 38 52 49 54
+153.16.0 118.11.1 183.2.1 146.31.0 145.31.1 91.45.0 45.0.0 171.49.0 46.0.1|46 14 33 34 11 49 0 18 51 17 23 16 52 3 48
+77.23.0 76.25.1 129.36.0 105.3.1 191.5.1 159.0.0 94.29.1 155.0.1 111.49.0|7 10 39 43 3 49 38 14 2 26 23 51 50 37 24
+171.23.0 145.5.1 105.3.0 104.3.1 183.7.0 29.0.1 153.25.1 60.38.0 179.34.1|10 19 41 8 3 48 21 46 38 34 39 0 4 24 14
+191.16.0 180.9.1 97.28.0 152.31.1 4.45.0 183.34.1 153.29.1 62.4.1 100.3.0|34 36 28 11 6 3 25 18 23 52 4 19 31 48 17
+49.16.0 183.4.1 139.9.1 29.3.0 91.28.0 145.14.1 117.31.1 118.45.0 110.33.1|28 19 52 48 17 46 18 23 40 38 31 25 45 4 3
+60.15.0 188.4.1 95.8.1 144.3.0 98.28.0 154.6.1 151.31.1 176.51.0 167.33.1|40 20 51 52 13 30 28 54 22 29 45 15 3 4 47
+133.16.0 131.2.1 94.11.1 59.0.0 60.0.1 111.31.0 115.34.1 108.31.1 81.35.0|32 55 35 7 19 25 1 31 23 37 16 18 45 38 34
+10.15.0 31.2.1 168.11.1 30.0.0 121.31.0 122.31.1 41.49.0 174.35.0 39.33.1|45 52 17 36 23 49 31 2 25 38 47 15 32 18 40
+0.15.0 76.1.1 188.0.0 108.11.1 3.31.0 77.20.1 4.31.1 73.49.0 17.28.1|32 18 1 34 49 42 28 22 27 16 3 51 52 11 0
+52.15.0 53.15.1 36.4.1 32.28.0 15.1.0 75.31.1 47.52.0 9.38.0 114.20.1|55 25 34 1 20 4 27 40 22 2 45 30 15 52 38
+114.16.0 51.11.1 83.31.0 82.31.1 109.27.1 71.49.0 13.28.1 41.2.1 43.0.0|23 28 25 41 50 49 42 2 31 34 18 9 0 27 1
+133.16.0 94.11.1 130.2.1 111.31.0 49.33.1 59.0.0 108.31.1 139.42.0 67.21.1|45 23 47 16 33 42 28 44 1 2 19 40 3 18 34
+76.16.0 71.17.1 143.38.0 173.34.1 39.5.1 177.2.0 13.28.0 35.29.1 152.49.0|28 30 43 12 26 39 36 34 17 3 19 50 55 24 38
+136.30.0 137.30.1 182.26.1 88.10.1 89.10.0 51.14.0 36.49.0 114.1.1 15.28.1|16 52 28 44 10 30 1 13 32 33 12 11 22 42 14
+74.15.0 9.1.1 75.0.0 12.17.1 191.35.0 180.28.1 3.31.0 115.33.1 188.13.1|37 54 40 18 33 8 3 27 35 36 2 24 34 20 32
+103.15.0 49.8.1 9.28.0 176.4.1 87.31.1 179.50.0 89.2.0 65.38.0 106.20.1|5 50 15 11 27 17 52 39 41 16 2 29 18 45 30
+0.15.0 151.11.1 156.31.0 160.31.1 152.45.0 125.49.0 62.35.0 76.1.1 183.0.0|25 48 34 11 49 46 31 47 2 36 38 16 8 15 0
+37.22.0 40.24.1 135.35.0 177.1.1 74.4.1 122.28.1 147.45.0 114.33.1 45.10.0|47 24 54 11 35 15 48 25 28 4 1 46 36 38 42
+85.16.0 66.4.1 158.9.1 74.3.0 179.28.0 19.7.1 35.31.1 182.50.0 27.38.0|21 38 45 3 39 31 23 25 11 40 41 5 53 17 50
+159.30.0 104.33.1 162.30.1 35.42.0 52.28.1 62.10.1 123.17.0 81.6.1 155.7.0|32 20 10 27 44 45 42 54 40 18 19 35 24 28 37
+131.16.0 94.11.1 111.31.0 109.31.1 98.43.0 133.2.1 112.34.1 130.0.0 132.0.1|48 52 11 23 3 41 7 0 43 34 9 17 45 18 25
+149.16.0 117.12.1 0.2.1 76.0.0 56.31.0 58.31.1 57.45.0 77.0.1 59.35.0|34 46 18 2 45 3 26 0 52 31 48 16 37 19 23
+96.22.0 46.4.1 122.10.0 108.1.1 119.24.1 131.42.0 94.38.0 130.28.1 84.27.1|31 48 1 22 4 38 45 13 41 25 42 43 35 39 27`.split('\n');
+function rnd(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let g=null,cur=-1,sel=0,tk=0;
+const BODY='<path class="bo" d="M30 12C48 8 58 20 57 34S46 57 30 57 4 48 3 34 12 8 30 12z"/>',CAL='<path d="M30 14C24 18 17 18 12 14c4-1 8-4 10-7 3 1 5 1 8-4 3 5 5 5 8 4 2 3 6 6 10 7-5 4-12 4-18 0z" fill="#317a3c"/>';
+function open(lv,sv){const[a,b]=LV[lv].split('|'),at={},W=a.split(' ').map(s=>{const[n,k,d]=s.split('.').map(Number),c=[0,1,2,3].map(i=>k+(d?i*GW:i));c.forEach((q,i)=>at[q]=DIC[n][0][i]);return{n,c,d}}),hole=b.split(' ').map(Number),R=rnd(lv+5),tray=hole.map(k=>[R(),at[k]]).sort((a,b)=>a[0]-b[0]).map(e=>e[1]);
+  g={lv,at,W,hole,tray,put:{},done:[],miss:0,hn:3};if(sv)Object.assign(g,sv);cur=hole.find(k=>g.put[k]===undefined&&!lock(k));if(cur===undefined)cur=hole[0];tk++;$('#start').hidden=true;$('#play').hidden=false;build();keep()}
+const keep=()=>save('game',{lv:g.lv,put:g.put,done:g.done,miss:g.miss,hn:g.hn}),lock=k=>g.done.some(i=>g.W[i].c.includes(k)),val=k=>g.hole.includes(k)?(g.put[k]===undefined?'':g.tray[g.put[k]]):g.at[k];
+function build(){const K=Object.keys(g.at).map(Number),L=innerWidth>=innerHeight,X=k=>L?(k/GW|0):k%GW,Y=k=>L?k%GW:(k/GW|0),x0=Math.min(...K.map(X)),x1=Math.max(...K.map(X)),y0=Math.min(...K.map(Y)),y1=Math.max(...K.map(Y)),w=x1-x0+1,h=y1-y0+1,s=Math.floor(Math.min(($('#wr').clientWidth-12)/w,($('#wr').clientHeight-10)/h,82)),B=$('#bd');B.style.cssText=`width:${w*s}px;height:${h*s}px;margin:${-h*s/2}px 0 0 ${-w*s/2}px`;
+  const P=k=>[(X(k)-x0+.5)*s,(Y(k)-y0+.5)*s];
+  B.innerHTML=`<svg>${g.W.map(o=>{const[a,b]=P(o.c[0]),[c,d]=P(o.c[3]);return`<path d="M${a} ${b}Q${(a+c)/2+(a===c?s*.1:0)} ${(b+d)/2+(b===d?s*.1:0)} ${c} ${d}" stroke="#3b2115" stroke-width="${s*.17}" stroke-linecap="round" fill="none"/>`}).join('')}</svg>`;
+  for(const k of K){const e=document.createElement(g.hole.includes(k)?'button':'div'),[x,y]=P(k);e.className='c';e.dataset.k=k;const z=s-Math.max(2,s*.06);e.style.cssText=`left:${x-z/2}px;top:${y-z/2}px;width:${z}px;height:${z}px;font-size:${s*.46}px`;if(g.hole.includes(k))e.onclick=()=>tap(k);B.append(e)}draw()}
+addEventListener('resize',()=>{if(!$('#play').hidden)build()});
+function draw(){$$('#bd .c').forEach(e=>{const k=+e.dataset.k,v=val(k),h=g.hole.includes(k),ok=lock(k);e.className='c'+(ok?' ok':h&&v?' put':'')+(k===cur&&!ok?' on':'');const m=(v?BODY+CAL:'<circle class="ho" cx="30" cy="33" r="23"/>');if(e.dataset.v!==m.length+v){e.dataset.v=m.length+v;e.innerHTML=`<svg viewBox="0 0 60 60" aria-hidden="true">${m}</svg><span>${v}</span>`}if(h)e.setAttribute('aria-label',v||'빈자리')});
+  const us=Object.values(g.put);$('#ty').innerHTML=g.tray.map((c,i)=>`<button data-i="${i}" class="${us.includes(i)?'u':''}">${c}</button>`).join('');$$('#ty button').forEach(b=>b.onclick=()=>give(+b.dataset.i));
+  const ws=g.W.filter((w,i)=>w.c.includes(cur)&&!g.done.includes(i));$('#clue').innerHTML=ws.map(w=>`<div><b>${w.c.map(k=>val(k)||'○').join('')}</b> ${DIC[w.n][1]}</div>`).join('');$('#st').innerHTML=`${g.lv+1}번째 나무<small>완성 ${g.done.length}/${g.W.length}</small>`;$('#hint').textContent=`한 글자 보기 ${g.hn}`;$('#hint').disabled=!g.hn;$('#clr').disabled=!g.hole.some(k=>!lock(k)&&g.put[k]!==undefined)}
+function tap(k){if(lock(k)){return}if(k===cur&&g.put[k]!==undefined){delete g.put[k];tone(330,0,.08,'triangle',.08);keep()}else tone(520,0,.05,'sine',.06);cur=k;draw()}
+function give(i){if(g.put[cur]!==undefined||lock(cur)){const f=next();if(g.put[cur]!==undefined&&!lock(cur)){}else if(f<0)return;else cur=f}g.put[cur]=i;tone(587,0,.09,'triangle',.11);vib(9);check(cur)}
+function next(){const w=g.W.filter((w,i)=>w.c.includes(cur)&&!g.done.includes(i)),e=k=>g.hole.includes(k)&&g.put[k]===undefined;for(const o of w){const k=o.c.find(e);if(k!==undefined)return k}const k=g.hole.find(e);return k===undefined?-1:k}
+function check(k){let good=[],bad=[];g.W.forEach((w,i)=>{if(!w.c.includes(k)||g.done.includes(i)||w.c.some(c=>!val(c)))return;(w.c.every(c=>val(c)===g.at[c])?good:bad).push(i)});good.forEach(i=>g.done.push(i));if(bad.length)g.miss++;const n=next();if(n>=0&&!bad.length)cur=n;draw();const an=(i,c)=>g.W[i].c.forEach((q,j)=>{const e=$(`#bd .c[data-k="${q}"]`);e.style.animationDelay=j*(c==='pop'?.06:0)+'s';e.classList.add(c)});
+  good.forEach(i=>{an(i,'pop');const s=load('book',[]);if(!s.includes(g.W[i].n)){s.push(g.W[i].n);save('book',s)}});if(good.length){[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.25,'sine',.12));vib('ok')}else if(bad.length){bad.forEach(i=>an(i,'no'));tone(196,.05,.2,'triangle',.12);vib('no')}
+  if(g.done.length===g.W.length)return win();keep()}
+$('#hint').onclick=()=>{if(!g.hn)return;let k=cur;if(lock(k)||val(k)===g.at[k]){k=g.hole.find(k=>val(k)!==g.at[k]);if(k===undefined)return}cur=k;const c=g.at[k];delete g.put[k];const us=()=>Object.values(g.put);let i=g.tray.findIndex((t,j)=>t===c&&!us().includes(j));if(i<0){const o=Object.keys(g.put).map(Number).find(q=>g.tray[g.put[q]]===c&&g.at[q]!==c);i=g.put[o];delete g.put[o]}g.put[k]=i;g.hn--;tone(880,0,.2,'sine',.1);check(k)};
+$('#clr').onclick=()=>{g.hole.forEach(k=>{if(!lock(k))delete g.put[k]});cur=g.hole.find(k=>!lock(k));tone(294,0,.12,'triangle',.09);draw();keep()};
+const gams=n=>`<div class="gs" role="img" aria-label="감 ${n}개">${[0,1,2].map(i=>`<svg viewBox="0 0 60 60" style="--gam:${i<n?'#f2711c':'#e3d6c0'}">${BODY.replace('class="bo"','fill="var(--gam)"')}${CAL}</svg>`).join('')}</div>`;
+function win(){save('game',null);const bad=g.miss+(3-g.hn),n=bad===0?3:bad<=2?2:1,S=load('star',{}),lv=g.lv,id=tk,W=g.W;S[lv]=Math.max(S[lv]||0,n);save('star',S);save('top',Math.max(load('top',0),Math.min(LV.length-1,lv+1)));vib('win');[523,659,784,1047,1319].forEach((f,i)=>tone(f,.35+i*.11,.5,'sine',.12));setTimeout(()=>{if(id!==tk)return;const more=lv<LV.length-1;dlg(`<h2>${lv+1}번째 나무 완성</h2>${gams(n)}<dl>${W.map(w=>`<dt>${DIC[w.n][0]}</dt><dd>${DIC[w.n][1]}</dd>`).join('')}</dl><div class="row">${more?'<button class="btn" id="nx">다음 나무</button>':'<p>백 그루를 모두 채웠어요!</p>'}<button class="btn o" id="ho">처음 화면</button></div>`,{...(more?{nx:()=>open(lv+1)}:{}),ho:home},1)},RM?100:950)}
+$('#help').onclick=()=>dlg(`<h2>감 다는 법</h2><p>빈자리를 고르면 아래에 그 말의 뜻이 나와요. 글자 감을 누르면 빈자리에 달려요.</p><p>노란 감을 두 번 누르면 도로 거둘 수 있어요. 네 글자가 맞으면 빨갛게 익어요.</p><p>틀리거나 글자를 보지 않고 다 채우면 감 세 개를 받아요.</p><button class="btn" id="ok">알겠어요</button>`,{ok:0});
+$('#quit').onclick=()=>{keep();home()};
+$('#bk').onclick=()=>{const s=load('book',[]).sort((a,b)=>DIC[a][0]<DIC[b][0]?-1:1);dlg(`<h2>모은 말 ${s.length}개</h2>${s.length?`<dl>${s.map(n=>`<dt>${DIC[n][0]}</dt><dd>${DIC[n][1]}</dd>`).join('')}</dl>`:'<p>나무를 채우면 익힌 말이 여기에 모여요.</p>'}<button class="btn" id="ok">닫기</button>`,{ok:0})};
+function pickLv(){const t=load('top',0),s=load('game',null),S=load('star',{});$('#bg').textContent=s&&s.lv===sel?`${sel+1}번째 나무 이어서`:`${sel+1}번째 나무`+(S[sel]?` (감 ${S[sel]}개)`:'');$('#pv').disabled=sel<1;$('#nxv').disabled=sel>=t}
+$('#pv').onclick=()=>{sel--;pickLv()};$('#nxv').onclick=()=>{sel++;pickLv()};$('#bg').onclick=()=>{const s=load('game',null);open(sel,s&&s.lv===sel?s:null)};
+function home(){tk++;$('#play').hidden=true;$('#start').hidden=false;const s=load('game',null);sel=s?s.lv:load('top',0);pickLv();$('#bk').textContent=`모은 말 ${load('book',[]).length}/${DIC.length}`}
+{const p=(x,y,s,c,t,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r} ${s*30} 0) scale(${s})"><path d="M30-14V8" stroke="#3b2115" stroke-width="4"/>${BODY.replace('class="bo"',`fill="${c}"`)}${CAL}<text x="30" y="45" text-anchor="middle" font-size="32" font-weight="700" fill="${c==='#d8330f'?'#fff':'#3b2115'}" font-family="Sunflower,sans-serif">${t}</text></g>`;
+$('#cover').innerHTML=`<g fill="none" stroke="#3b2115" stroke-linecap="round"><path d="M-320 118Q-120 96 20 72 200 40 420 58 560 66 760 20" stroke-width="15"/><path d="M130 52Q180 10 260-30M290 48Q340 120 420 214 470 262 640 270" stroke-width="10"/><path d="M-320 250Q-120 226 40 238 160 246 268 206 306 184 330 104" stroke-width="10"/></g><g fill="#317a3c"><path d="M196 18q30-34 66-20-20 36-66 20zM54 62q-8-42 26-58 16 38-26 58zM352 150q40-8 50 28-40 12-50-28zM-60 90q-14-44 24-64 20 42-24 64zM500 50q10-44 52-40-6 46-52 40z"/></g>${p(12,82,1.9,'#ff8f2e','감',-3)}${p(136,66,2,'#d8330f','나',2)}${p(258,70,1.9,'#ff8f2e','무',-2)}${p(16,256,1.32,'#ffd25a','사')}${p(104,262,1.32,'#ffd25a','자')}${p(192,252,1.32,'#ffd25a','성')}${p(280,232,1.32,'#ffd25a','어')}`}
+home();
+</script>
+</body>
+</html>
