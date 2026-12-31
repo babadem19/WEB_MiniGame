@@ -187,6 +187,31 @@ h1{margin:0;font:400 clamp(68px,21vw,120px)/.95 var(--sign);color:var(--red);let
 </section>
 <section id="end" hidden></section>
 <div id="finger" hidden></div>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.vibS{left:0;right:auto!important}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='market-math-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
@@ -320,6 +345,7 @@ const S={
  yes(){[659,784,988,1319].forEach((f,i)=>tone(f,i*.09,.28,'triangle',.17));tone(2637,.4,.6,'sine',.09)},
  end(){[523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.15,.32,'triangle',.17));[523,784,1047].forEach(f=>tone(f,.95,.9,'triangle',.1))}
 };
+vib.on(S,{coin:12,yes:'ok',end:'yay'});
 let koVoice=null;
 function voices(){try{const v=speechSynthesis.getVoices().filter(x=>/^ko/i.test(x.lang));koVoice=v.find(x=>x.localService)||v[0]||null}catch(e){}}
 try{voices();speechSynthesis.addEventListener('voiceschanged',voices)}catch(e){}
@@ -331,7 +357,7 @@ function speak(t){
 }
 document.addEventListener('pointerdown',()=>{touched=true},true);
 document.addEventListener('keydown',()=>{touched=true},true);
-function drawSound(){document.querySelectorAll('.snd').forEach(b=>{b.innerHTML=sound?I.on:I.off;b.setAttribute('aria-label',sound?'소리 끄기':'소리 켜기');b.onclick=()=>{sound=!sound;store.set('sound',sound);if(!sound)hush();drawSound();S.pick()}})}
+function drawSound(){vib.paint();document.querySelectorAll('.snd').forEach(b=>{b.innerHTML=sound?I.on:I.off;b.setAttribute('aria-label',sound?'소리 끄기':'소리 켜기');b.onclick=()=>{sound=!sound;store.set('sound',sound);if(!sound)hush();drawSound();S.pick()}})}
 
 /* ---------- 화면 ---------- */
 const LV={1:{n:'꼬마 장보기',d:'100원 동전만 써요',a:'6살부터'},2:{n:'척척 장보기',d:'여러 가지 돈을 써요',a:'8살부터'},3:{n:'가게 보기',d:'거스름돈을 줘요',a:'9살부터'}};
@@ -343,7 +369,7 @@ const at=(svg,x,y,s)=>svg.replace('<svg ',`<svg x="${x}" y="${y}" width="${s}" h
 function home(){
  hush();st=null;const b=best();
  const pics={1:at(coin(100),0,8,44)+at(coin(100),34,22,44)+at(item('apple'),64,4,54),2:at(coin(1000),0,0,56)+at(coin(500),6,28,42)+at(coin(50),44,32,38)+at(item('donut'),66,2,54),3:at(I.basket,0,4,66)+at(coin(1000),60,0,56)+at(coin(100),78,30,40)};
- $('#home').innerHTML=`<div class="awn main"><i></i></div><div class="in"><div class="top"><button class="sq snd"></button><h1>덧셈 시장</h1><p>물건값을 더하고 동전을 딱 맞게 내요</p></div>
+ $('#home').innerHTML=`<div class="awn main"><i></i></div><div class="in"><div class="top"><button class="sq snd"></button><button class="sq vibS" type="button" data-vib></button><h1>덧셈 시장</h1><p>물건값을 더하고 동전을 딱 맞게 내요</p></div>
  <ol class="steps"><li>${wrap(at(item('tangerine'),18,-2,46)+at(I.basket,14,18,54),'0 0 82 72')}골라 담고</li><li>${wrap(at(coin(100),0,18,34)+`<path d="M41 27v16M33 35h16" stroke="#2a1a10" stroke-width="4"/>`+at(coin(100),48,18,34),'0 0 82 72')}더해 보고</li><li>${wrap(`<ellipse cx="41" cy="50" rx="38" ry="16" fill="#c7d1d5" stroke="#2a1a10" stroke-width="2.500"/>`+at(coin(100),8,20,34)+at(coin(100),40,20,34),'0 0 82 72')}동전 내기</li></ol>
  <div class="lvls">${[1,2,3].map(l=>`<button class="lv tarp" data-l="${l}" style="--aw:${['','#f2642a','#2a6fb5','#d43c76'][l]}"><span class="awn"><i></i></span>${wrap(pics[l],'0 0 120 72')}<span><b>${LV[l].n}</b><small>${LV[l].d}, ${LV[l].a}</small><span class="best" role="img" aria-label="최고 기록 꽃 도장 ${b[l]||0}개">${Array.from({length:6},(_,i)=>i<(b[l]||0)?I.flower:I.blank).join('')}</span></span></button>`).join('')}</div></div>`;
  document.querySelectorAll('.lv').forEach(e=>e.onclick=()=>start(+e.dataset.l));drawSound();show('home');
@@ -418,7 +444,7 @@ function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(
 function pick(b){
  const k=b.dataset.k,p=st.p;if(st.picked.includes(k))return;
  if(!p.want.some(w=>w.k==k)){S.no();anim(b,'shake');say(`${ITEMS[k][0]}, 다음에 사요. 그림을 다시 봐요`,'n');idle();return}
- st.picked.push(k);b.classList.add('gone');S.pick();drawPics();drawEq();
+ st.picked.push(k);b.classList.add('gone');S.pick();vib(14);drawPics();drawEq();
  if(st.picked.length==p.want.length){const cur=p;st.lock=setTimeout(()=>{if(st&&st.p==cur)toPay()},650)}else idle();
 }
 function toPay(){
@@ -428,7 +454,7 @@ function toPay(){
 }
 function choose(b){
  if(b.classList.contains('no')||st.phase!='choose'||st.wait)return;const p=st.p;
- if(+b.dataset.v==p.total){S.pick();st.wait=1;$('#eq').querySelector('.q').outerHTML=`<span class="q done">${p.total}</span>`;say(`맞아요, ${p.total}원!`,'h');setTimeout(()=>{if(st){st.wait=0;if(st.p==p&&st.phase=='choose')toPay()}},1300)}
+ if(+b.dataset.v==p.total){S.pick();vib('ok');st.wait=1;$('#eq').querySelector('.q').outerHTML=`<span class="q done">${p.total}</span>`;say(`맞아요, ${p.total}원!`,'h');setTimeout(()=>{if(st){st.wait=0;if(st.p==p&&st.phase=='choose')toPay()}},1300)}
  else{st.firstMiss=true;S.no();b.classList.add('no');anim(b,'shake');say('다시 더해 볼까요?','t')}
 }
 function put(d){

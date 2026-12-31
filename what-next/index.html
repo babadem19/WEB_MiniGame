@@ -194,7 +194,7 @@ h1 b{color:var(--sun)}
  <div class="hd"><div class="th"><div class="sc"><i class="cu l"></i><i class="cu r"></i><i class="va"></i><h1>그다음은<br><b>뭘까?</b></h1><div class="kids" id="kids"></div></div></div></div>
  <div class="menu"><p class="rule">그림을 차례대로 골라 이야기를 만들어요</p>
   <button class="lv" data-l="1"></button><button class="lv" data-l="2"></button><button class="lv" data-l="3"></button>
-  <div class="foot"><button class="ic" data-a="help" aria-label="놀이 방법"></button><button class="wide" data-a="shelf"></button><button class="ic snd" data-a="snd"></button></div></div>
+  <div class="foot"><button class="ic" data-a="help" aria-label="놀이 방법"></button><button class="wide" data-a="shelf"></button><button class="ic snd" data-a="snd"></button><button class="ic" type="button" data-vib></button></div></div>
 </main>
 <section id="play" class="scr" hidden>
  <div class="bar"><button class="ic" data-a="home" aria-label="처음 화면으로"></button><div class="pips" id="pips"></div><button class="ic snd" data-a="snd"></button></div>
@@ -206,6 +206,31 @@ h1 b{color:var(--sun)}
 <section id="shelf" class="scr" hidden><div class="bar"><button class="ic" data-a="home" aria-label="처음 화면으로"></button><h2>이야기 책장</h2><button class="ic snd" data-a="snd"></button></div><ul class="books" id="books"></ul></section>
 <section id="end" class="scr" hidden><h2>이야기를 다 만들었어요!</h2><div class="three" id="three"></div><p>이제 눈을 쉬게 해 줘요</p><div class="row"><button class="big" data-a="home" id="eh"></button><button class="big" data-a="again" id="ea"></button></div></section>
 <section id="help" class="scr" hidden role="dialog" aria-label="놀이 방법"><div class="sheet"><h2>이렇게 놀아요</h2><div class="demo" id="demo"></div><p>극장 그림을 보고, 그다음에 올 그림을 눌러요. 끌어다 놓아도 돼요.</p><p>다 놓으면 이야기가 움직여요!</p><p class="adult">어른께: 고르기 전에 “왜 그렇게 생각해?” 하고 물어보고, 끝나면 이야기를 아이 말로 들려 달라고 해 보세요. 한 판은 이야기 세 편, 2~3분이에요.</p><button class="wide" data-a="close"></button></div></section>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='what-next-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -432,7 +457,7 @@ async function story(r){const id=round.q[round.i],st=S[id],n=st.s.length;show('p
    await tell(c.dataset.s!==id?'그건 다른 이야기예요. 또 찾아볼까요?':'그건 조금 뒤에 나와요. 또 찾아볼까요?',r);if(cur.at===at&&cur.miss===ms&&ms>=2&&!cur.busy)hint();return}
   const a=c.getBoundingClientRect(),f=c.cloneNode(true),b=$('#sc').getBoundingClientRect();$$('.pt').forEach(x=>x.remove());f.className='card fly';f.removeAttribute('data-s');Object.assign(f.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',transform:'none'});document.body.append(f);c.classList.remove('hint');c.style.transform='';c.classList.add('gone');c.disabled=true;fx('tap');
   try{if(f.animate&&!RM.matches)await Promise.race([f.animate([{transform:'none'},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})`}],{duration:480,easing:'cubic-bezier(.3,.8,.4,1)',fill:'forwards'}).finished,new Promise(k=>setTimeout(k,700))])}finally{f.remove()}chk(r);
-  const i=at++;stage(id,i);$('#sc').insertAdjacentHTML('beforeend',IC.ok);strip(id,at);fx(st.f[i]);
+  const i=at++;stage(id,i);$('#sc').insertAdjacentHTML('beforeend',IC.ok);strip(id,at);fx(st.f[i]);vib('ok');
   if(at<n){deal();await tell(st.s[i],r);if(cur.at===at&&!cur.busy&&!cur.miss)await ask()}
   else{$('#area').innerHTML='';await tell(st.s[i],r);if(!done.includes(id)){done.push(id);put('done',done)}round.i++;pips();await play(id,r)}}
  if(cur.at===at&&!cur.busy&&!cur.miss)await ask()}
@@ -444,7 +469,7 @@ async function play(id,r){const st=S[id];show('play');pips();cur=null;$('#area')
  $('#area').insertAdjacentHTML('beforeend',`<div class="done"><button class="big" data-a="replay">${IC.again}다시 보기</button><button class="big go" data-a="next">${ret==='shelf'?IC.book+'책장으로':IC.next+(last?'다 했어요':'다음 이야기')}</button></div>`);
  replayId=id;await tell('짝짝짝! 이야기를 완성했어요.',r)}
 let replayId;
-function next(){if(ret==='shelf')return shelf();if(round.i<round.q.length)return go(story);run++;hush();show('end');$('#three').innerHTML=round.q.map(x=>`<div>${art(x,S[x].s.length-1)}</div>`).join('');fx('fan');say('이야기를 다 만들었어요! 이제 눈을 쉬게 해 줘요.',false)}
+function next(){if(ret==='shelf')return shelf();if(round.i<round.q.length)return go(story);run++;hush();show('end');$('#three').innerHTML=round.q.map(x=>`<div>${art(x,S[x].s.length-1)}</div>`).join('');fx('fan');vib('yay');say('이야기를 다 만들었어요! 이제 눈을 쉬게 해 줘요.',false)}
 function shelf(){home();$('#home').hidden=true;$('#shelf').hidden=false;$('#shelf').scrollTop=0;$('#books').innerHTML=ids.map(x=>`<li><button class="bk" data-b="${x}">${done.includes(x)?`<span class="cv">${art(x,S[x].s.length-1)}</span>`:`<span class="cv q">${QM()}</span>`}${S[x].t}</button></li>`).join('')}
 function paint(){$$('.snd').forEach(b=>{b.innerHTML=snd?IC.on:IC.off;b.setAttribute('aria-label',snd?'소리 끄기':'소리 켜기')})}
 const ACT={home,shelf(){shelf();say('이야기 책장이에요. 보고 싶은 이야기를 눌러요.',false)},snd(){snd=!snd;put('sound',snd);if(!snd){hush();try{ac&&ac.suspend()}catch(e){}}else{wake();fx('soft')}paint()},

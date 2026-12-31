@@ -183,7 +183,7 @@ input[type=text]{min-height:56px;border-radius:12px;border:0;padding:0 16px;font
 </div>
 
 <section id="playView" class="wrap view narrow">
-  <header class="top"><h1 style="font-size:24px">플랑크톤의 반란</h1><span class="mut">방 <b id="pRoom"></b></span></header>
+  <header class="top"><h1 style="font-size:24px">플랑크톤의 반란</h1><span class="mut">방 <b id="pRoom"></b></span><button class="vibQ" type="button" data-vib></button></header>
   <form id="joinBox" class="panel">
     <h2>닉네임을 정하고 입장하세요</h2>
     <input type="text" id="pName" maxlength="12" placeholder="닉네임 (12자까지)" autocomplete="nickname" required>
@@ -217,6 +217,31 @@ input[type=text]{min-height:56px;border-radius:12px;border:0;padding:0 16px;font
 
 <div id="toast" class="toast" role="status"></div>
 
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}[data-vib].vibQ{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='plankton-revolt-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -630,7 +655,7 @@ function host(){
 function player(){
   const SOLO = Q.has('solo'), kP = (SOLO ? 'pk-solo-' : 'pk-p-') + ROOM, me = store.get(kP) || {pid:rid(12), name:SOLO ? '체험자' : ''};
   if (SOLO) store.set(kP, me);
-  let st = null, sel = null, tsel = [], net = null, wasMine = false, busy = 0;
+  let st = null, sel = null, tsel = [], net = null, wasMine = '', busy = 0;
   $('#pRoom').textContent = ROOM;
   function enter(){
     $('#joinBox').hidden = true; $('#game').hidden = false;
@@ -649,9 +674,11 @@ function player(){
     }
     if (d.t !== 'state' || !Array.isArray(d.hand)) return;
     if (!st || st.seq !== d.seq || st.phase !== d.phase) { sel = null; tsel = []; }
+    const was = st && st.phase, turn = d.my ? 'play' : d.phase === 'tax' && d.pend && !d.spect ? 'tax' : '';
     st = d; busy = 0;
-    if (st.my && !wasMine && navigator.vibrate) { try { navigator.vibrate(60); } catch(e){} }
-    wasMine = st.my; render();
+    if (turn && turn !== wasMine) vib(60);
+    else if (was && was !== st.phase && (st.phase === 'deal' || st.phase === 'end')) { const s = st.seats.find(s => s.me); vib(st.phase === 'end' && s && s.out === 1 ? 'win' : 40); }
+    wasMine = turn; render();
   }
   const mode = () => !st || st.spect || busy ? '' : st.phase === 'tax' && st.pend ? 'tax' : st.my ? 'play' : '';
   function render(){

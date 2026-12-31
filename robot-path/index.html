@@ -179,7 +179,7 @@ h1,h2,p{margin:0;font-weight:400}
  <div class="in">
   <div class="hero">
    <h1>로봇 길찾기</h1>
-   <button class="ic snd" aria-label="소리 켜기 끄기"></button>
+   <button class="ic snd" aria-label="소리 켜기 끄기"></button><button class="ic vibS" type="button" data-vib></button>
    <div class="feed">
     <svg viewBox="0 0 128 128" aria-hidden="true"><g stroke="#241650" stroke-width="5" stroke-linejoin="round"><path d="M62 24V10" /><circle cx="62" cy="9" r="6" fill="#FF9DBB"/><rect x="8" y="24" width="108" height="76" rx="22" fill="#FFE14D"/><rect x="18" y="102" width="88" height="22" rx="11" fill="#7A6BB0"/></g><rect x="20" y="36" width="84" height="32" rx="14" fill="#241650"/><circle cx="46" cy="52" r="9" fill="#fff"/><circle cx="80" cy="52" r="9" fill="#fff"/><circle cx="49" cy="53" r="4.5" fill="#241650"/><circle cx="83" cy="53" r="4.5" fill="#241650"/><path d="M34 82h82" stroke="#241650" stroke-width="7" stroke-linecap="round"/><g fill="#fff"><circle cx="36" cy="113" r="4"/><circle cx="62" cy="113" r="4"/><circle cx="88" cy="113" r="4"/></g></svg>
     <ol class="tape">
@@ -295,6 +295,31 @@ function randomStage(room,rnd){
    return{map,sol:fewest(parse(map),m.length+b.length)}}
  }}
 </script>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.vibS{translate:0 calc(-100% - 8px)}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='robot-path-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 const $=s=>document.querySelector(s),use=(i,a='')=>`<svg aria-hidden="true"${a}><use href="#${i}"/></svg>`;
 const ROOMS={1:['놀이방','쉬워요'],2:['부엌','건전지를 모아요'],3:['정원','꾸러미를 써요']};
@@ -319,6 +344,7 @@ const SFX={F(){tone(392,0,.09);tone(523,.09,.12)},L(){tone(660,0,.2,'triangle',.
  P(){[523,659,784].forEach((f,i)=>tone(f,i*.06,.09,'triangle',.16))},out(){tone(300,0,.08,'triangle',.14,200)},
  bump(){tone(150,0,.25,'sine',.4,60);tone(220,.02,.12,'triangle',.15,110)},short(){tone(392,0,.18,'triangle',.14);tone(330,.2,.25,'triangle',.14)},
  bat(){tone(784,0,.1);tone(1175,.09,.2)},win(){[392,523,659,784,659,1047].forEach((f,i)=>tone(f,i*.12,i===5?.5:.16,'square',.07))}};
+vib.on(SFX,{bump:22,bat:'ok',win:'yay'});
 function talk(t){
  if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();if(!save.snd||!ac)return;
  const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.95;const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
@@ -396,7 +422,7 @@ function add(c){if(going||ended)return;
  if(c==='P'&&cur.r==='b')cur={r:'m',i:M.indexOf('')}; // 꾸러미 안에는 꾸러미를 넣지 않는다
  const a=row(cur.r);if(cur.i<0||a[cur.i])cur.i=a.indexOf('');
  if(cur.i<0){SFX.out();say('칸이 가득 찼어요. 눌러서 빼요');return}
- const at={...cur};a[at.i]=c;SFX[c]();
+ const at={...cur};a[at.i]=c;SFX[c]();vib(12);
  let n=a.indexOf('',at.i);if(n<0)n=a.indexOf('');cur.i=n;drawTape(at);guide()}
 function guide(){ // 처음 배우는 단계에서만 누를 곳을 알려 준다
  document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));if(ended||going||!(no===1||room===1&&no<=3&&no!==9))return;

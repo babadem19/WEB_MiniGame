@@ -188,6 +188,31 @@ dialog .go{margin:auto}
 </section>
 <section id="book" class="view" hidden><header><button class="rb" id="bhome" aria-label="처음으로"></button><h2>동물 책</h2><span id="cnt"></span></header><div id="cards"></div></section>
 <dialog id="card"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='animal-sort-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 'use strict';
 /* ---------- 그림 도구. OUT이 켜지면 흰 종이 테두리를 그린다 ---------- */
@@ -387,6 +412,7 @@ let kb=false;addEventListener('keydown',()=>kb=true,true);addEventListener('poin
 function wake(){touched=true;if(mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume()}catch(e){}}
 function tone(f,t=0,d=.16,type='triangle',v=.16,to){if(mute||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.03)}
 const S={step:()=>[0,.13,.26].forEach((t,i)=>tone(i%2?150:180,t,.07,'square',.05)),ok:()=>{tone(523);tone(659,.09);tone(784,.18,.26)},no:()=>{tone(330,0,.18,'sine',.16,290);tone(290,.18,.24,'sine',.14,262)},pick:()=>tone(440,0,.09,'triangle',.12,620),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.24))};
+vib.on(S,{ok:'ok',win:'yay'});
 let voice=null;const syn=window.speechSynthesis;
 const getV=()=>{try{voice=syn.getVoices().find(v=>/^ko/i.test(v.lang))||null}catch(e){}};if(syn){getV();try{syn.addEventListener('voiceschanged',getV)}catch(e){}}
 /* 말소리는 한국어 목소리가 있는 기기에서만. 없으면 그림과 글, 효과음으로 충분하다 */
@@ -398,11 +424,11 @@ const $=s=>document.getElementById(s),calm=()=>matchMedia('(prefers-reduced-moti
 const anim=(el,f,o)=>el.animate?el.animate(f,calm()?{duration:1}:o):null;
 const paws=n=>[1,2,3].map(i=>UI.paw(i<=n)).join('');
 function show(v){for(const k of['start','play','end','book'])$(k).hidden=k!=v}
-function setMute(){document.querySelectorAll('.mute').forEach(b=>{b.innerHTML=mute?UI.off:UI.on;b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기')})}
+function setMute(){vib.paint();document.querySelectorAll('.mute').forEach(b=>{b.innerHTML=mute?UI.off:UI.on;b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기')})}
 document.addEventListener('click',e=>{if(e.target.closest('.mute')){mute=!mute;save('mute',mute);setMute();if(mute)hush();else{wake();S.pick()}}});
 function goHome(){hush();clearTimeout(idle);G=null;show('start');
  $('lvs').innerHTML=[1,2,3].map(l=>`<button class="lv" data-l="${l}" aria-label="${LV[l].n}, ${LV[l].d}, 발자국 ${best[l]?stars(l,best[l]):0}개"><span class="pair">${LV[l].a.map(k=>`<span class="a">${art(k)}</span>`).join('')}</span><span><b>${LV[l].n}</b><small>${best[l]?`최고 ${best[l]}마리 / ${total(l)}`:LV[l].d}</small></span><span class="paws">${paws(best[l]?stars(l,best[l]):0)}</span></button>`).join('')
- +`<div class="foot"><button class="go" id="tobook">${UI.book}동물 책 ${seen.length}/${keys.length}</button><button class="rb mute" style="width:68px;height:68px"></button></div>`;setMute();
+ +`<div class="foot"><button class="go" id="tobook">${UI.book}동물 책 ${seen.length}/${keys.length}</button><button class="rb mute" style="width:68px;height:68px"></button><button class="rb" type="button" data-vib style="width:68px;height:68px"></button></div>`;setMute();
  document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>startGame(+b.dataset.l));$('tobook').onclick=openBook}
 
 let G=null,idle=0;
@@ -462,7 +488,7 @@ $('ask').onclick=()=>{if(G)speak(G.r.q+' '+G.r.z.map(z=>z[0].replace('<br>',' ')
 let drag=null;
 const at=(x,y)=>G.zones.findIndex(z=>{const b=z.getBoundingClientRect();return x>=b.left&&x<b.right&&y>=b.top&&y<b.bottom});
 const inRoad=(x,y)=>{const b=$('road').getBoundingClientRect();return x>=b.left&&x<b.right&&y>=b.top&&y<b.bottom};
-actor.addEventListener('pointerdown',e=>{if(!G||G.lock||drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,m:false};try{actor.setPointerCapture(e.pointerId)}catch(_){}actor.classList.add('drag');S.pick()});
+actor.addEventListener('pointerdown',e=>{if(!G||G.lock||drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,m:false};try{actor.setPointerCapture(e.pointerId)}catch(_){}actor.classList.add('drag');S.pick();vib(10)});
 actor.addEventListener('pointermove',e=>{if(!drag||e.pointerId!=drag.id||!G)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.m&&Math.hypot(dx,dy)<8)return;drag.m=true;clearTimeout(idle);actor.style.transform=`translate(${dx}px,${dy}px) scale(1.06)`;const o=inRoad(e.clientX,e.clientY)?-1:at(e.clientX,e.clientY);G.zones.forEach((z,i)=>z.classList.toggle('over',i==o))});
 function drop(e,cancel){if(!drag||e.pointerId!=drag.id)return;const m=drag.m;drag=null;actor.classList.remove('drag');if(!G)return;G.zones.forEach(z=>z.classList.remove('over'));
  if(!m){const n=A[G.q[G.i]].n;$('say').textContent=n;speak(n);hintLater();return}

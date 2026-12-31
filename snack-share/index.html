@@ -197,6 +197,7 @@ dialog button{width:100%;min-height:64px;border-radius:20px;background:var(--but
  <div class="top">
   <button class="rb" id="adult" aria-label="어른 안내"></button>
   <button class="rb snd" aria-label="소리"></button>
+  <button class="rb vibS" type="button" data-vib></button>
   <h1>냠냠 간식 나누기</h1>
   <p class="rule">간식을 하나씩 나눠 주세요</p>
   <div class="gang" id="gang" aria-hidden="true"></div>
@@ -230,6 +231,31 @@ dialog button{width:100%;min-height:64px;border-radius:20px;background:var(--but
 </dialog>
 <div id="fx" aria-hidden="true"></div>
 
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.vibS{translate:calc(-100% - 10px) 0}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='snack-share-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -305,6 +331,7 @@ function note(f,at=0,len=.22,type='triangle',vol=.16){if(!save.sound||!ac)return
 const SC=[262,294,330,349,392,440,494,523,587,659];
 const sfx={pick:()=>note(420,0,.1,'sine',.12),put:n=>{note(SC[(n-1)%10],0,.35);note(SC[(n-1)%10]*2,.02,.2,'sine',.06)},soft:()=>{note(330,0,.18,'sine',.1);note(330,.2,.22,'sine',.1)},
  yes:()=>[523,659,784].forEach((f,i)=>note(f,i*.1,.3)),munch:()=>{for(let i=0;i<5;i++)note(150+rnd(50),i*.3,.09,'square',.05)},fan:()=>[392,523,659,784,659,784,1047].forEach((f,i)=>note(f,i*.15,.4))};
+vib.on(sfx,{yes:'ok',fan:'yay'});
 const hush=()=>{try{syn&&syn.cancel()}catch(e){}};
 /* 말이 끝나면 풀리는 약속. 목소리가 없으면 그림을 볼 만큼만 기다린다 */
 function talk(t){
@@ -382,7 +409,7 @@ async function giveTo(a,from){
  talk(FR[a].n+' 하나!');
  await fly(from,d,S.sc.sn);if(t!==run)return;
  const now=seat(a).querySelector('.dishy');if(!now.querySelector('.sn'))now.insertAdjacentHTML('beforeend',`<span class="sn">${snack(S.sc.sn)}</span>`);
- sfx.put(S.got.size);mood(`.seat[data-a="${a}"] .an`,'joy',900);
+ sfx.put(S.got.size);vib(14);mood(`.seat[data-a="${a}"] .an`,'joy',900);
  if(last)S.done();
 }
 const want=on=>$$('.seat').forEach(e=>{const w=on&&!S.got.has(e.dataset.a);e.classList.toggle('want',w);e.querySelector('.an').classList.toggle('open',w)});
@@ -415,7 +442,7 @@ async function put(from){
  const re=setTimeout(()=>from.classList.remove('out'),420);
  await fly(from,$$('.slot')[n-1],S.sc.sn);if(t!==run){clearTimeout(re);return}
  const sl=$$('.slot')[n-1];sl.classList.add('full');sl.innerHTML=`<span class="sn">${snack(S.sc.sn)}</span>`;
- sfx.put(n);popNum(n,sl);
+ sfx.put(n);vib(14);popNum(n,sl);
  if(last)S.done();
 }
 async function howMany(){

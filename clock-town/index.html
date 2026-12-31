@@ -144,7 +144,7 @@ dialog li svg{width:84px;height:84px}
   <svg id="hill" viewBox="0 0 400 200" preserveAspectRatio="none"><path id="h1p" d="M0 60Q90 0 200 40T400 30V200H0z"/><path id="h2p" d="M0 110Q120 60 240 105T400 90V200H0z"/></svg>
 </div>
 <main>
-  <div class="top"><button class="ic" id="home" aria-label="처음으로"></button><button class="ic" id="help" aria-label="놀이 방법"></button><button class="ic" id="snd"></button></div>
+  <div class="top"><button class="ic" id="home" aria-label="처음으로"></button><button class="ic" id="help" aria-label="놀이 방법"></button><span style="position:relative;display:grid"><button class="ic" id="snd"></button><button class="ic vibS" type="button" data-vib></button></span></div>
   <div class="sign" id="sign"><h1>시계 마을</h1><p>바늘을 돌려 시계를 맞춰요</p></div>
   <div class="card" id="card" hidden><div class="who" id="who"></div><div role="status" aria-live="polite"><p id="ask"></p><strong id="when"></strong></div><button class="ic" id="say" aria-label="다시 듣기"></button></div>
   <div id="tower"></div>
@@ -154,6 +154,31 @@ dialog li svg{width:84px;height:84px}
   <section id="end" hidden></section>
 </main>
 <dialog id="how"><h2>이렇게 놀아요</h2><ol id="steps"></ol><button class="bell" id="ok">알았어요</button></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.vibS{position:absolute;right:0;top:calc(100% + 10px)}main:has(#sign[hidden]) .vibS{display:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='clock-town-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 const $=s=>document.querySelector(s), INK='#3B1B45';
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -341,7 +366,7 @@ function aria(){
   [['#hs','짧은바늘, 시',hh(t)||12,1,12,(hh(t)||12)+'시'],['#hl','긴바늘, 분',t%60,0,59,t%60+'분']].forEach(([s,l,v,a,b,x],i)=>{const e=$(s);e.setAttribute('tabindex',p&&(!i||lv)?0:-1);e.setAttribute('aria-label',l);e.setAttribute('aria-valuenow',v);e.setAttribute('aria-valuemin',a);e.setAttribute('aria-valuemax',b);e.setAttribute('aria-valuetext',x)});
   $('#hs').classList.toggle('act',p&&active==='hs');$('#hl').classList.toggle('act',p&&active==='hl');
 }
-function setT(n){n=((n%720)+720)%720;if(n===t)return;t=n;snd.tick();$('#marks').innerHTML='';aria();redraw()}
+function setT(n){n=((n%720)+720)%720;if(n===t)return;t=n;snd.tick();if(t%30===0)vib(10);$('#marks').innerHTML='';aria();redraw()}
 
 /* ── 바늘 돌리기 ── */
 let drag=null;
@@ -435,7 +460,7 @@ function ring(){
     /* 종은 시의 수만큼 친다 */
     const n=hh(g)||12;if(!calm.matches)document.body.classList.add('ring');
     for(let i=1;i<=n;i++)later(()=>{snd.bong();$('#cnt').innerHTML=`<text x="312" y="86" fill="#fff" stroke="${INK}" stroke-width="10" paint-order="stroke" stroke-linejoin="round">${i}</text>`},(i-1)*420);
-    later(()=>{document.body.classList.remove('ring');snd.yay();speak('딩동댕! '+spoken(g,lv)+(g%60?'이에요. ':'예요. ')+q.f.d)},n*420+150);
+    later(()=>{document.body.classList.remove('ring');snd.yay();vib('ok');speak('딩동댕! '+spoken(g,lv)+(g%60?'이에요. ':'예요. ')+q.f.d)},n*420+150);
     return;
   }
   tries++;snd.hmm();const hOk=hh(t)===hh(g),mOk=t%60===g%60;
@@ -460,7 +485,7 @@ function finish(){
   show('end');half=720;t=690;redraw();
   $('#end').innerHTML=`<h2>마을의 하루를 완성했어요!</h2><div class="st" role="img" aria-label="별 ${s}개">${[0,1,2].map(k=>STAR(k<s)).join('')}</div><ol class="diary">${day.map(q=>`<li><svg viewBox="0 0 100 100" aria-hidden="true">${ANI[q.f.a]()}</svg>${q.f.n}<b>${txt(q.T%720,lv)}</b></li>`).join('')}</ol><div class="acts"><button class="bell" id="again">${I.again}다시 하기</button>${lv<2?`<button class="bell next" id="up">다음 단계${I.next}</button>`:''}<button class="bell next" id="back">${I.home}처음으로</button></div>`;
   $('#again').onclick=()=>begin(lv);if($('#up'))$('#up').onclick=()=>begin(lv+1);$('#back').onclick=start;
-  snd.yay();speak('와! 마을의 하루를 완성했어요. 정말 잘했어요!');
+  snd.yay();vib('yay');speak('와! 마을의 하루를 완성했어요. 정말 잘했어요!');
 }
 
 /* ── 버튼 ── */

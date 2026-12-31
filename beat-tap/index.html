@@ -131,7 +131,7 @@ button:focus-visible{outline:3px solid var(--lm);outline-offset:3px}
 <main id="home">
   <div class="top">
     <h1><span data-t="박자 인쇄소">박자 인쇄소</span></h1>
-    <button class="sq" data-mute aria-label="소리 끄기"></button>
+    <button class="sq" data-mute aria-label="소리 끄기"></button><button class="sq" type="button" data-vib></button>
     <button class="sq" id="bSet" aria-label="기계 설정"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 7h11M20 7h3M3 19h3M12 19h11"/><circle cx="17" cy="7" r="3"/><circle cx="9" cy="19" r="3"/></svg></button>
   </div>
   <div id="rack"></div>
@@ -193,6 +193,31 @@ button:focus-visible{outline:3px solid var(--lm);outline-offset:3px}
   <div class="row"><button class="key go" id="cOk">이대로 쓰기</button><button class="key" id="cRe">다시 재기</button></div></div>
 </div></section>
 
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='beat-tap-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -563,13 +588,14 @@ function press(l,ts){
   if(hit.end){G.held[l]=hit;hit.on=true}
   G.fx.push({l,at:now(),j});
   mark(j,hit,e);
+  if(j===3)vib(10); /* 판정을 끝낸 뒤에 울려서 시각에 영향이 없다 */
 }
 function lift(l,ts){
   if(!G||!G.on)return;const n=G.held[l];if(!n)return;
   if(G.hold)return;
   tail(n,posAt(ts));
 }
-function tail(n,p){G.held[n.l]=null;n.on=false;n.q=Math.min(p,n.end);if(p>=n.end-.16){n.q=n.end;mark(3,n,0)}else mark(0,n,9)}
+function tail(n,p){G.held[n.l]=null;n.on=false;n.q=Math.min(p,n.end);if(p>=n.end-.16){n.q=n.end;mark(3,n,0);vib(12)}else mark(0,n,9)}
 function loop(){
   if(!G||!G.on)return;
   raf=requestAnimationFrame(loop);
@@ -720,7 +746,7 @@ addEventListener('blur',()=>{if(view=='play'&&G&&!G.hold)pause()});
 /* ───── 결과 ───── */
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 function finish(win){
-  const g=G,p=g.pos;stop();
+  const g=G,p=g.pos;stop();vib(win?'win':'lose');
   const q=g.sum/g.total*100,t=tiles(g,win?null:p),k=g.s.id+g.d,old=best[k],rec=win&&(!old||q>old.q+1e-9);
   if(win){best[k]={q:rec?q:old.q,t:rec?t:old.t,c:Math.max(g.max,old?old.c:0)};save('best',best)}
   show('end');poster($('#end canvas'),g.s,t);

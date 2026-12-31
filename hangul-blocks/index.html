@@ -148,6 +148,31 @@ h1,h2,p{margin:0}
   <div id="pages"></div>
 </section>
 </main>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.vib-ok .sub{grid-template-columns:minmax(0,1fr) 64px 64px}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='hangul-blocks-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 'use strict';
 /* 그림: 120×120 칸에 직접 그린다 */
@@ -304,6 +329,7 @@ function tone(f,at=0,len=.18,type='triangle',vol=.22,to){
 const PENTA=[392,440,523,587,659,784];
 const sfx={put(i){tone(180,0,.07,'square',.1,90);tone(PENTA[i%6],.02,.25)},no(){tone(260,0,.22,'sine',.22,170)},tap(){tone(520,0,.08,'sine',.14)},
  word(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.3))},end(){[523,587,659,784,1047,1319].forEach((f,i)=>tone(f,i*.12,.4))}};
+vib.on(sfx,{put:14,word:'ok',end:'yay'});
 /* 낱말 읽어 주기: 기기에 한국어 목소리가 있을 때만. 없으면 그림과 효과음으로 논다 */
 let started=false;
 function say(w){
@@ -357,8 +383,8 @@ function sndIcon(){document.querySelectorAll('.snd').forEach(b=>{b.innerHTML=sav
 function drawStart(){
   const h=$('.hero'),land=innerWidth>innerHeight,W=land?innerWidth*.46:innerWidth,big=innerWidth>=700&&innerHeight>=600;
   $('#menu').innerHTML=LEVELS.map((v,i)=>{const S=(v.ex.length>1?46:54)*(big?1.45:1);return `<button type="button" class="lv" data-lv="${i}"><span class="sm">${[...v.ex].map(c=>sylHTML(c,S)).join('')}</span><span><b>${v.name}</b><small>${v.tip}</small></span><span class="stars" role="img" aria-label="별 ${save.stars[i]}개">${stars(save.stars[i])}</span></button>`}).join('')+
-   `<div class="sub"><button type="button" class="big" id="toBook">${IC.book}<span>낱말 그림책 ${save.found.length}/${ALL.length}</span></button><button type="button" class="ic snd"></button></div>`;
-  sndIcon();$('#title').innerHTML='';
+   `<div class="sub"><button type="button" class="big" id="toBook">${IC.book}<span>낱말 그림책 ${save.found.length}/${ALL.length}</span></button><button type="button" class="ic snd"></button><button class="ic" type="button" data-vib></button></div>`;
+  sndIcon();vib.paint();$('#title').innerHTML='';
   const S=Math.max(56,Math.min((W-56)/2,(h.clientHeight-($('.hero p').offsetHeight+62))/2,190));
   $('#title').innerHTML=[...'한글블록'].map(c=>sylHTML(c,S)).join('');
 }

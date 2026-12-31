@@ -127,7 +127,7 @@ svg{display:block}
     <canvas id="cv" role="img" aria-label="하늘에 그려진 항로"></canvas>
     <div id="crowd" aria-hidden="true"></div>
     <div id="title"><h1>한붓<br>에어쇼</h1><p>모든 길을 딱 한 번씩만 날아서 하늘에 그림을 완성해요. 지나온 길로는 다시 못 가요.</p></div>
-    <button class="ic snd" id="mute0"></button>
+    <button class="ic snd" id="mute0"></button><button class="ic vibS" type="button" data-vib id="vib0"></button>
     <div class="top" id="top">
       <button class="ic" id="back" aria-label="나가기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h2 id="name"></h2>
@@ -160,6 +160,31 @@ svg{display:block}
   <div class="bar"><button class="ic" id="mBack" aria-label="처음 화면으로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>전체 묘기</h2><p id="mSum"></p><button class="ic snd"></button></div>
   <div id="chs"></div>
 </div>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.vibS{position:absolute;right:calc(max(8px,env(safe-area-inset-right)) + 58px);top:max(12px,env(safe-area-inset-top))}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='one-stroke-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 'use strict';
 /* 그림 = 점 p[[x,y]], 선 e[{a,b,w}] (w: 한 방향), 구름 굴 c[[i,j]] (두 점을 같은 자리로 친다) */
@@ -266,6 +291,7 @@ function noise(d,f0,f1,v,at=0){if(!ac||save.mute)return;const n=ac.sampleRate*d|
 const SC=[0,2,4,7,9],nt=k=>262*2**((SC[k%5]+12*(k/5|0))/12);
 const snd={go(k){noise(.22,500,1500,.22);tone(nt(k%13),.28,0,'triangle',.26)},start(){tone(196,.35,0,'triangle',.25,392)},no(){tone(165,.22,0,'square',.1,120)},undo(){tone(440,.14,0,'triangle',.2,260)},
   win(){[0,2,4,7].forEach((k,i)=>tone(nt(k+3),.5,.12+i*.09,'triangle',.24));noise(1.7,900,1300,.3,.25)},over(){tone(330,1.1,0,'sawtooth',.12,70)}};
+vib.on(snd,{go:12,start:14,no:'no',win:'win',over:'lose'});
 const SP='<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/>',spk=()=>$$('.snd').forEach(b=>{b.innerHTML=SP+(save.mute?'<path d="M16 9.500l5 5M21 9.500l-5 5"/></svg>':'<path d="M15.500 9a4.500 4.500 0 010 6M18.500 6.500a8 8 0 010 11"/></svg>');b.setAttribute('aria-label',save.mute?'소리 켜기':'소리 끄기')});
 $$('.snd').forEach(b=>b.onclick=()=>{save.mute=!save.mute;keep();spk();if(!save.mute){wake();tone(523,.2)}});
 addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);
@@ -345,7 +371,7 @@ function pane(p){for(const k of['home','cock','res'])$('#'+k).hidden=k!==p}
 function sky(c){const s=CH[c].s;document.documentElement.style.setProperty('--sky',s[0]);document.documentElement.style.setProperty('--low',s[1]);$('meta[name=theme-color]').content=s[0]}
 let skyC=0;
 function to(s){clearT();scr=s;drag=false;$('#map').hidden=s!=='map';$('#show').hidden=s==='map';$('#show').classList.toggle('play',s==='play');$('#crowd').classList.remove('cheer');
-  $('#title').hidden=$('#mute0').hidden=s!=='home';$('#top').hidden=s!=='play'}
+  $('#title').hidden=$('#mute0').hidden=$('#vib0').hidden=s!=='home';$('#top').hidden=s!=='play'}
 function home(){to('home');skyC=0;sky(0);const n=first(),d=Object.keys(save.st).length,all=Object.values(save.st).reduce((a,b)=>a+b[0],0);
   $('#bGo').innerHTML=!d?'첫 묘기 날기':n?`이어서 날기<small>${n[0]*6+n[1]+1}번 ${FIG[n[0]][n[1]].n}</small>`:'묘기 다시 고르기<small>36개를 모두 완성했어요</small>';
   $('#bMap').innerHTML=`전체 묘기<small>36개 중 ${d}개 완성</small>`;

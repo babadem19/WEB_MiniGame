@@ -189,7 +189,7 @@ background:radial-gradient(ellipse 50% 100% at 50% 0,var(--cloud) 98%,transparen
 <div id="app">
   <main id="home">
     <div class="cloud dark">
-      <div class="top"><button class="ic snd" type="button"></button></div>
+      <div class="top"><button class="ic snd" type="button"></button><button class="ic" type="button" data-vib></button></div>
       <h1>타자 비</h1>
       <p>낱말을 치면 빗방울이 터져요</p>
     </div>
@@ -229,6 +229,31 @@ background:radial-gradient(ellipse 50% 100% at 50% 0,var(--cloud) 98%,transparen
   </div></div>
   <div class="sr" aria-live="polite" id="say"></div>
 </div>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='typing-rain-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -343,6 +368,7 @@ const sfx={
   stage(){[0,7,12].forEach((s,i)=>tone(440*2**(s/12),440*2**(s/12),.24,.15,'triangle',i*.1))},
   win(){[0,4,7,12,7,12,16].forEach((s,i)=>tone(523*2**(s/12),523*2**(s/12),.32,.17,'triangle',i*.13))},
   lose(){[7,3,0,-5].forEach((s,i)=>tone(330*2**(s/12),320*2**(s/12),.4,.18,'triangle',i*.2))}};
+vib.on(sfx,{pop:14,ice:10,wet:45,item:'ok',win:'win',lose:'lose'});
 const SPK='<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/>';
 function paintSound(){$$('.snd').forEach(b=>{b.innerHTML=SPK+(sound?'<path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>':'<path d="M17 9.500l5 5M22 9.500l-5 5"/>')+'</svg>';b.setAttribute('aria-label',sound?'소리 끄기':'소리 켜기')})}
 $$('.snd').forEach(b=>b.onclick=()=>{sound=!sound;save('sound',sound);audio();if(master)master.gain.value=sound?.8:0;paintSound();if(sound)sfx.pop(3)});

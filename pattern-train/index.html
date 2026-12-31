@@ -169,7 +169,7 @@ h1,h2,p{margin:0;font-weight:400}
 </defs></svg>
 
 <main id="home" class="view">
- <div class="ctl"><button class="ic" id="q" aria-label="놀이 방법"><svg viewBox="0 0 36 36"><path d="M11 13c0-10 15-9 15 0 0 6-8 5-8 12" fill="none" stroke="#261741" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="32" r="3" fill="#261741"/></svg></button><button class="ic snd"></button></div>
+ <div class="ctl"><button class="ic" id="q" aria-label="놀이 방법"><svg viewBox="0 0 36 36"><path d="M11 13c0-10 15-9 15 0 0 6-8 5-8 12" fill="none" stroke="#261741" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="32" r="3" fill="#261741"/></svg></button><button class="ic snd"></button><button class="ic" type="button" data-vib></button></div>
  <svg id="loop" viewBox="0 0 360 290" role="img" aria-label="규칙 기차"></svg>
  <div class="lvs" id="lvs"></div>
  <div class="done" id="done" hidden></div>
@@ -189,6 +189,31 @@ h1,h2,p{margin:0;font-weight:400}
 
 <div id="help" role="dialog" aria-modal="true" aria-label="놀이 방법" hidden><div><h2>놀이 방법</h2><ol id="how"></ol><button class="wide main" id="hx">알았어요</button></div></div>
 
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='pattern-train-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 'use strict';
 /*GEN-시작: 문제 만들기와 답이 하나뿐인지 검사하기 (화면과 상관없는 부분)*/
@@ -341,6 +366,7 @@ let nz;function puffS(at,vol=.12){if(!ac||!save.sound)return;if(!nz){nz=ac.creat
  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nz;f.type='bandpass';f.frequency.value=900;g.gain.value=vol*3;s.connect(f).connect(g).connect(ac.destination);s.start(ac.currentTime+at)}
 const chug=(n,s,e)=>{let t=0;for(let i=0;i<n;i++){puffS(t,i%4?.07:.14);t+=s+(e-s)*i/n}};
 const sfx={tap:()=>tone(520,0,.08),wood:()=>{tone(260,0,.09,'square',.1,150);tone(700,.01,.05)},no:()=>{tone(300,0,.16,'sine',.2,240);tone(240,.17,.22,'sine',.18,200)},ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.28)),toot:()=>{for(const [a,l] of [[0,.18],[.26,.5]])for(const f of [587,740,880])tone(f,a,l,'triangle',.11)},end:()=>[523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.15,.3))};
+vib.on(sfx,{wood:14,ok:'ok',toot:[25,60,45],end:'yay'});
 const findV=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang))||null}catch(e){}};
 try{findV();speechSynthesis.addEventListener('voiceschanged',findV)}catch(e){}
 const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};

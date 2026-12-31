@@ -168,6 +168,7 @@ dialog .big{width:100%;text-align:center}
 <main id="home">
  <div class="hero">
   <button class="snd" data-snd></button>
+  <button class="snd vibS" type="button" data-vib></button>
   <h1>창문<br>노노그램</h1>
   <div class="rule" role="img" aria-label="숫자 2 1은 창문 두 개가 붙어서 켜지고, 한 칸 이상 띄어 하나가 더 켜진다는 뜻"><b>2 1</b><span><i></i><i class="l"></i><i class="l"></i><i></i><i class="l"></i></span></div>
   <p>숫자는 붙어서 켜진 창문의 개수예요. 가로와 세로 숫자를 모두 맞추면 건물에 숨은 그림이 켜져요.</p>
@@ -222,6 +223,31 @@ dialog .big{width:100%;text-align:center}
  <button class="big" id="dx">알겠어요</button>
 </dialog>
 
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.vibS{translate:calc(-100% - 10px) 0}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='nonogram-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -274,6 +300,7 @@ function tone(f,at=0,len=.14,type='triangle',v=1,to){if(!snd||!ac)return;const t
 const PEN=[0,2,4,7,9],note=k=>262*2**((PEN[k%5]+12*Math.floor(k/5))/12);
 const sfx={on:k=>tone(note(Math.min(k,14)+2),0,.16),x:()=>tone(190,0,.05,'square',.35),off:()=>tone(330,0,.09,'sine',.7,200),line:()=>{tone(784,.04,.12,'sine',.8);tone(1175,.12,.2,'sine',.7)},
  win:()=>[0,2,4,5,7,9].forEach((k,i)=>tone(note(k+3),i*.09,.4)),dead:()=>{tone(300,0,1.1,'sawtooth',.5,45);tone(150,.1,1.1,'square',.3,30)},tick:()=>tone(880,0,.05,'square',.3),hint:()=>{tone(523,0,.12,'sine');tone(698,.1,.2,'sine')}};
+vib.on(sfx,{on:k=>k===0&&10,line:18,win:'win',dead:'lose'});
 function sndUI(){$$('[data-snd]').forEach(b=>{b.innerHTML=`<svg class="ic"><use href="#i-${snd?'on':'off'}"/></svg>`;b.setAttribute('aria-label',snd?'소리 끄기':'소리 켜기')})}
 $$('[data-snd]').forEach(b=>b.onclick=()=>{snd=!snd;save('sound',snd);sndUI();if(snd)sfx.on(3)});sndUI();
 
@@ -428,7 +455,7 @@ function dead(){if(stroke){stroke=null;held=null;pid=null}G.over=true;G.on=false
 /* ---------- 시간 ---------- */
 let prev=performance.now(),lastS=-1;
 function tickUI(){if(!G)return;if(G.bo){const s=Math.ceil(G.left/1000);$('#clock').textContent=s+'초';const b=$('#bat');b.firstElementChild.style.transform=`scaleX(${Math.max(0,G.left/G.max)})`;b.classList.toggle('low',s<=15)}else $('#clock').textContent=fmt(G.t)}
-setInterval(()=>{const now=performance.now(),d=Math.min(1000,now-prev);prev=now;if(!live()||document.hidden)return;if(G.bo){G.left-=d;const s=Math.ceil(G.left/1000);if(s<=10&&s>0&&s!==lastS)sfx.tick();lastS=s;if(G.left<=0){G.left=0;tickUI();dead();return}}else G.t+=d;tickUI()},100);
+setInterval(()=>{const now=performance.now(),d=Math.min(1000,now-prev);prev=now;if(!live()||document.hidden)return;if(G.bo){G.left-=d;const s=Math.ceil(G.left/1000);if(s<=10&&s>0&&s!==lastS){sfx.tick();if(s<=3)vib(15)}lastS=s;if(G.left<=0){G.left=0;tickUI();dead();return}}else G.t+=d;tickUI()},100);
 function pause(){if(G&&G.bo&&!G.over&&G.on&&!$('#play').hidden){if(stroke){held=null;pid=null;finish();if(G.over)return}$('#cover').hidden=false}}
 $('#resume').onclick=()=>{$('#cover').hidden=true;bd.focus({preventScroll:true})};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keep();pause()}});addEventListener('pagehide',keep);

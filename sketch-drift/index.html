@@ -209,7 +209,7 @@ input[type=text]{min-height:54px;border-radius:12px;border:2px solid var(--line)
 </div>
 
 <section id="playView" class="wrap view narrow">
-  <header class="top"><h1 class="disp">산으로 간 그림</h1><span class="mut">방 <b id="pRoom"></b></span></header>
+  <header class="top"><h1 class="disp">산으로 간 그림</h1><span class="mut">방 <b id="pRoom"></b></span><button class="vibQ" type="button" data-vib></button></header>
   <form id="joinBox" class="panel">
     <h2 class="disp" style="font-size:28px">닉네임을 정하고 입장하세요</h2>
     <input type="text" id="pName" maxlength="12" placeholder="닉네임 (12자까지)" aria-label="닉네임" autocomplete="nickname" required>
@@ -234,6 +234,31 @@ input[type=text]{min-height:54px;border-radius:12px;border:2px solid var(--line)
 
 <div id="toast" class="toast" role="status"></div>
 
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}[data-vib].vibQ{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='sketch-drift-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -733,6 +758,7 @@ function player(){
     D = s && s.id === st.id ? s : {id:st.id, a:[], x:'', sent:0};
   }
   const keep = () => store.set(kD, D);
+  let warned = null;
   function submit(quiet){
     if (!st || st.phase !== 'play' || st.done || st.spect) return;
     const isD = st.kind === 'draw';
@@ -758,6 +784,7 @@ function player(){
     if (!st || st.phase !== 'play') return;
     clock($('#pClock'), endAt);
     if (st.spect || st.done || !D) return;
+    if (endAt && !D.sent && warned !== st.id && endAt - Date.now() < 10000) { warned = st.id; vib([25,60,25]); } /* 10초 남음 */
     if (endAt && Date.now() >= endAt && !D.sent && auto !== st.id) { auto = st.id; submit(true); }
     if (D.sent && Date.now() - D.sent > 5000) submit(true); /* 전달이 안 됐으면 다시 보냄 */
   }, 300);
@@ -778,7 +805,7 @@ function player(){
     const pr = $('#pR'); if (pr) ridge(pr, 7, 0);
     const rn = $('#pRen'); if (rn) rn.onclick = () => { me.name = ''; store.set(kP, me); location.reload(); };
     clock($('#pClock'), endAt);
-    if (st.phase === 'play' && !st.spect && !busy && fresh && navigator.vibrate) { try { navigator.vibrate(40); } catch(e){} }
+    if (fresh && (st.phase === 'play' && !st.spect && !busy || st.phase === 'reveal' && fresh.startsWith('play|'))) vib(40);
     if (!sameRev) scrollTo(0, 0);
   }
   function textForm(ph, btn){

@@ -129,7 +129,7 @@ h1{margin:0;font-weight:400;font-size:clamp(40px,13vw,84px);line-height:1;letter
 <main id="map" class="screen">
  <div class="sky"><h1>영차 땅굴길</h1><p>손가락으로 굴을 파서 친구를 집에 데려다줘요</p>
   <svg id="peek" viewBox="-60 -56 120 100" aria-hidden="true"><use href="#f0" x="-46" y="-54" width="92" height="92"/><path d="M-58 44Q-46 12-22 20 0 8 22 20 46 12 58 44Z" fill="#6b3d26"/></svg>
-  <div class="btns"><button class="ic snd" id="snd1"></button><button class="ic" id="q" aria-label="놀이 방법"><svg viewBox="0 0 48 48"><path d="M16 17q0-9 9-9t9 8q0 6-9 11v4" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="25" cy="40" r="4" fill="currentColor"/></svg></button></div>
+  <div class="btns"><button class="ic snd" id="snd1"></button><button class="ic" type="button" data-vib></button><button class="ic" id="q" aria-label="놀이 방법"><svg viewBox="0 0 48 48"><path d="M16 17q0-9 9-9t9 8q0 6-9 11v4" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="25" cy="40" r="4" fill="currentColor"/></svg></button></div>
  </div>
  <div class="under" id="rooms"></div>
 </main>
@@ -161,6 +161,31 @@ h1{margin:0;font-weight:400;font-size:clamp(40px,13vw,84px);line-height:1;letter
 </div></section>
 <div id="live" class="sr" aria-live="polite"></div>
 
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='finger-path-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 (()=>{'use strict';
 const $=s=>document.querySelector(s),KEY='finger-path-save';
@@ -217,6 +242,7 @@ function wake(){touched=true;try{if(!AC){const K=window.AudioContext||window.web
 function tone(fq,t=0,len=.35,v=.22,ty='triangle'){if(!AC||!save.sound)return;const T=AC.currentTime+t,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=fq;g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+.015);g.gain.exponentialRampToValueAtTime(.001,T+len);o.connect(g).connect(master);o.start(T);o.stop(T+len+.05)}
 const PENT=[262,294,330,392,440,523,587,659,784,880];
 const sfx={tap(){tone(392,0,.15)},lamp(i){tone(PENT[i%10],0,.6,.26);tone(PENT[i%10]*2,.02,.4,.07,'sine')},home(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.5))},all(){[392,523,659,523,659,784,1047].forEach((f,i)=>tone(f,i*.15,.5));[262,330,392].forEach(f=>tone(f,.95,1.2,.12))},hop(i){tone(PENT[i+3],0,.2);tone(PENT[i+5],.12,.3)}};
+vib.on(sfx,{lamp:14,home:'ok',all:'yay'});
 const dig=v=>{if(digG)digG.gain.setTargetAtTime(v,AC.currentTime,.06)};
 function hush(){try{SY&&SY.cancel()}catch(e){}}
 function say(t){$('#live').textContent=t;if(!save.sound||!touched||!SY||voice===false||!window.SpeechSynthesisUtterance)return;try{hush();const u=keep=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(voice)u.voice=voice;u.rate=.88;u.pitch=1.15;SY.speak(u)}catch(e){}}

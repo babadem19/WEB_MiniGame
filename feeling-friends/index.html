@@ -149,7 +149,7 @@ h1,p{margin:0}
   <h1 id="sign">마음 친구</h1>
   <div id="prog"></div>
   <button class="rb" id="home" aria-label="처음으로" hidden></button>
-  <button class="rb" id="snd"></button>
+  <button class="rb" id="snd"></button><button class="rb vibS" type="button" data-vib></button>
  </div>
  <div id="panel">
   <div class="line"><button id="say" aria-label="다시 듣기"></button><p id="txt" aria-live="polite"></p></div>
@@ -157,6 +157,31 @@ h1,p{margin:0}
  </div>
 </div>
 <div id="album" hidden></div>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.vibS{right:10px;translate:calc(-100% - 10px) 0}#stage:not(.half) .vibS{display:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='feeling-friends-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),stage=$('#stage'),pad=$('#pad'),app=$('#app');
@@ -336,6 +361,7 @@ function tone(f,at=0,d=.25,type='triangle',v=.22,to){if(!soundOn||!ac)return;try
 const seq=(a,s,d,ty,v)=>a.forEach((f,i)=>f&&tone(f,i*s,d,ty,v));
 const SFX={tap:()=>tone(520,0,.12),happy:()=>seq([523,659,784,1047],.11,.3),sad:()=>seq([440,392,330],.28,.5,'sine'),angry:()=>seq([196,185,196],.16,.16,'triangle',.3),afraid:()=>seq([330,349,330,349,330],.12,.14,'sine',.16),
  yes:()=>seq([587,784,988],.1,.35),soft:()=>seq([392,440],.16,.3,'sine'),care:p=>{tone([523,587,659,784][p]||784,0,.3);tone([262,294,330,392][p]||392,0,.4,'sine',.15)},end:()=>seq([523,659,587,698,659,784,1047],.17,.4),cur:()=>tone(240,0,.5,'sine',.12,420)};
+vib.on(SFX,{yes:'ok',care:16,end:'yay'});
 const syn=window.speechSynthesis;let vo=null,noKo=false,sayId=0,keep;
 function voices(){try{const v=syn.getVoices();vo=v.find(x=>/^ko/i.test(x.lang))||null;noKo=v.length>0&&!vo}catch(e){noKo=true}}
 if(syn){voices();try{syn.addEventListener('voiceschanged',voices)}catch(e){}}else noKo=true;

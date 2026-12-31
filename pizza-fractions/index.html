@@ -147,7 +147,7 @@ h1,h2,p{margin:0}
 
 <main id="start" class="view">
  <div class="oven" aria-hidden="true"></div>
- <button class="ic snd" aria-label="소리 끄기"></button>
+ <button class="ic snd" aria-label="소리 끄기"></button><button class="ic vibS" type="button" data-vib></button>
  <h1 class="title" aria-label="분수 피자"><span>분수</span><span>피자</span></h1>
  <svg id="menu" viewBox="-116 -116 232 232" role="group" aria-label="난이도 고르기"></svg>
  <ul class="steps" id="steps"></ul>
@@ -173,6 +173,31 @@ h1,h2,p{margin:0}
  <div class="acts"><button class="go" id="again">다시 하기</button><button class="go sub" id="out">처음으로</button></div>
 </main>
 
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.vibS{translate:0 calc(100% + 10px)}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='pizza-fractions-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -326,6 +351,7 @@ const sfx={
  hmm:()=>{tone(392,.15,.2,'sine',.15);tone(440,.36,.26,'sine',.15)},
  end:()=>[523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.14,.3,'triangle',.18))
 };
+vib.on(sfx,{cut:12,put:14,yum:'ok',end:'yay'});
 function say(t){if(mute||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.88;const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function hush(){try{speechSynthesis.cancel()}catch(e){}}
 function drawSnd(){document.querySelectorAll('.snd').forEach(b=>{b.innerHTML=mute?ICON.off:ICON.on;b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기')})}

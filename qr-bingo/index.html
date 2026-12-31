@@ -183,7 +183,7 @@ input{min-height:56px;border-radius:14px;border:0;padding:0 16px;font:700 18px '
 </div>
 
 <section id="playView" class="wrap view narrow">
-  <header class="top"><h1 class="disp">QR 빙고</h1><span class="mut">방 <b id="pRoom"></b></span></header>
+  <header class="top"><h1 class="disp">QR 빙고</h1><span class="mut">방 <b id="pRoom"></b></span><button class="vibQ" type="button" data-vib></button></header>
   <form id="joinBox" class="panel">
     <h2 class="disp" style="font-size:26px">닉네임을 정하고 입장하세요</h2>
     <input id="pName" maxlength="12" placeholder="닉네임 (12자까지)" autocomplete="nickname" required>
@@ -216,6 +216,31 @@ input{min-height:56px;border-radius:14px;border:0;padding:0 16px;font:700 18px '
 
 <div id="toast" class="toast" role="status"></div>
 
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}[data-vib].vibQ{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='qr-bingo-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -455,14 +480,14 @@ function player(){
       if (ns !== sig) { sig = ns; marks = new Set(store.get(mKey()) || []); }
       st = d; render();
     } else if (d.t === 'res') {
-      if (d.ok) { $('#winRank').textContent = `${d.rank}등으로 빙고를 외쳤어요!`; $('#winOv').classList.add('open'); }
+      if (d.ok) { vib('win'); $('#winRank').textContent = `${d.rank}등으로 빙고를 외쳤어요!`; $('#winOv').classList.add('open'); }
       else toast(d.msg);
     } else if (d.t === 'full') $('#pNet').textContent = '방이 가득 찼어요';
   }
   function render(){
     const called = new Set(st.called), last = st.called[st.called.length - 1];
     $('#pStatus').textContent = st.phase === 'lobby' ? `${me.name}님 입장 완료! 진행자가 시작할 때까지 기다려 주세요` : st.won ? '빙고 성공! 끝까지 함께해요' : `나온 번호를 눌러 표시하세요 · ${st.target}줄이면 빙고`;
-    if (last !== shown) { $('#pBall').innerHTML = ballHTML(last); if (last && shown !== undefined && navigator.vibrate) { try { navigator.vibrate(40); } catch(e){} } shown = last; }
+    if (last !== shown) { $('#pBall').innerHTML = ballHTML(last); if (last && shown !== undefined) vib(40); shown = last; }
     $('#pRecent').innerHTML = st.called.slice(-6, -1).reverse().map(n => `<span class="mini" style="--bc:${COL[colOf(n)]}">${n}</span>`).join('');
     const has = x => marks.has(x), ln = new Set(done(st.card, has).flat()), n = done(st.card, has).length;
     let h = [...L].map((l, c) => `<div class="h" style="--bc:${COL[c]}">${l}</div>`).join('');
@@ -481,7 +506,7 @@ function player(){
     const el = e.target.closest('.cell'); if (!el || !st) return;
     const v = st.card[+el.dataset.i]; if (v === 0) return;
     if (marks.has(v)) marks.delete(v);
-    else if (st.called.includes(v)) { marks.add(v); fresh = v; }
+    else if (st.called.includes(v)) { const n = done(st.card, x => marks.has(x)).length; marks.add(v); fresh = v; vib(done(st.card, x => marks.has(x)).length > n ? 'ok' : 12); }
     else { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); toast(st.phase === 'lobby' ? '게임이 시작되면 표시할 수 있어요' : `${v}번은 아직 안 나왔어요`); return; }
     store.set(mKey(), [...marks]); render(); fresh = 0;
   };
