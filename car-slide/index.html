@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비켜 주세요, 삐뽀차!</title>
+<meta name="description" content="동물 친구들의 차를 밀어 구급차 길을 열어 주는 어린이 퍼즐">
+<meta name="theme-color" content="#5a6070">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235a6070'/%3E%3Crect x='3' y='9' width='26' height='15' rx='5' fill='%23fff'/%3E%3Cpath d='M12 13v8M8 17h8' stroke='%23ee3a43' stroke-width='3.500'/%3E%3Crect x='21' y='11' width='5' height='11' rx='2' fill='%237fd3f7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">
+<style>
+/* 아스팔트 회색, 흰 차선, 노란 중앙선 */
+:root{--as:#5a6070;--dk:#434857;--ye:#ffd23f;--re:#ee3a43;--wh:#fff;--f:'Do Hyeon','Apple SD Gothic Neo',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--as);color:var(--wh);font:400 26px/1.2 var(--f);overflow:hidden;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:4px solid var(--ye);outline-offset:2px}.ic{width:64px;height:64px}.ic svg{width:30px;height:30px}
+#start,#play{height:100vh;height:100dvh;position:relative;overflow:hidden}#sc{position:absolute;inset:0;width:100%;height:100%}
+h1{position:absolute;left:22px;top:22px;font:400 clamp(62px,17.500vw,120px)/1 var(--f);letter-spacing:-.05em}
+.lv{position:absolute;left:14px;right:14px;bottom:80px;display:flex;gap:10px}.lv button{flex:1 1 0;min-width:0;height:124px;border-radius:14px;background:var(--ye);color:var(--dk);font-size:24px}.lv button:active{transform:scale(.95)}.lv svg{width:86%;height:74px;margin:0 auto 4px}
+.foot{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;align-items:center}#ea{margin-right:10px;font-size:22px}
+#play{display:grid;grid-template:64px auto minmax(0,1fr) 70px/minmax(0,1fr)}.bar{display:flex;align-items:center}#dt{flex:1;padding-left:16px}#dt svg{width:120px;height:30px}#sy{text-align:center;font-size:30px;min-height:44px;padding:0 10px}#bd{width:100%;height:100%;min-height:0;display:block;touch-action:none;overflow:visible}
+.c{cursor:grab}.c>g{transition:transform .16s ease-out}.c.dg>g{transition:none}.c.w>g>g{animation:ww .3s}@keyframes ww{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}.go>g{transition:transform 1.1s cubic-bezier(.5,0,.8,.6)!important}.si{animation:si .4s infinite alternate}@keyframes si{to{fill:#ffef9a}}.ar{animation:ar .5s infinite alternate}@keyframes ar{to{opacity:.3}}
+@media(min-aspect-ratio:1/1){h1{left:4vw;top:6vh;font-size:clamp(62px,9vw,130px)}.lv{left:auto;right:4vw;width:min(44vw,480px);bottom:84px}.foot{left:auto;right:4vw;width:min(44vw,480px)}#play{grid-template:64px auto minmax(0,1fr)/minmax(0,1fr) 230px}#bd{grid-area:1/1/4/2;padding:10px}.bar{grid-area:1/2;justify-content:flex-end}#dt{display:none}#sy{grid-area:2/2;padding:14px 16px;font-size:28px}}
+dialog{border:0;border-radius:20px;padding:18px;background:#fff;color:var(--dk);width:min(92vw,410px);text-align:center}dialog::backdrop{background:rgba(67,72,87,.7)}dialog p{font-size:32px;margin:10px 0 12px}dialog>svg{width:100%;max-height:42vh;border-radius:12px}.rw{display:flex;gap:14px;justify-content:center}.rw button{width:92px;height:80px;border-radius:16px;background:var(--ye);display:grid;place-items:center}.rw svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<section id="start"><svg id="sc" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><h1>비켜 주세요,<br>삐뽀차!</h1><div class="lv" id="lv"></div><div class="foot"><span id="ea"></span><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div></section>
+<main id="play" hidden><div class="bar"><div id="dt"></div><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></div><p id="sy" aria-live="polite"></p><svg id="bd" role="group" aria-label="주차장. 차를 앞뒤로 밀 수 있어요"></svg></main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='car-slide-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='car-slide',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+function talk(t){try{if(mute||!window.speechSynthesis)return;const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));if(!v)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='ko-KR';speechSynthesis.speak(u)}catch(e){}}
+function occ(n,v){const g=new Array(n*n).fill(-1);v.forEach(([x,y,l,d],k)=>{for(let i=0;i<l;i++)g[(y+(d?i:0))*n+x+(d?0:i)]=k});return g}
+/* 가장 짧은 길. [차, 옮길 칸] 목록 */
+function path(n,v0,cap=60000){const K=v=>v.map(c=>c[3]?c[1]:c[0]).join('');let fr=[v0],seen=new Map([[K(v0),null]]),cnt=0;while(fr.length){const nx=[];for(const v of fr){if(v[0][0]+v[0][2]===n){const o=[];let k=K(v);while(seen.get(k)){const[p,m]=seen.get(k);o.unshift(m);k=p}return o}if(++cnt>cap)return null;const g=occ(n,v),pk=K(v);v.forEach(([x,y,l,d],k)=>{for(const s of[-1,1])for(let q=1;;q++){const a=(d?y:x)+(s>0?l-1+q:-q);if(a<0||a>=n||g[d?a*n+x:y*n+a]>=0)break;const w=v.map(c=>[...c]);w[k][d?1:0]+=s*q;const kk=K(w);if(!seen.has(kk)){seen.set(kk,[pk,[k,s*q]]);nx.push(w)}}})}fr=nx}return null}
+
+const DT=[[[[0,2,2,0],[2,3,2,0],[4,2,2,1],[1,0,2,1],[1,3,2,1]],[[0,2,2,0],[2,1,2,0],[0,1,2,0],[0,3,2,0],[1,0,2,0],[4,1,2,1]],[[0,2,2,0],[1,4,2,0],[3,1,2,1],[1,1,2,0],[4,3,2,1]],[[0,2,2,0],[3,2,2,1],[2,1,2,0],[4,0,2,1],[2,4,3,0],[0,3,2,1]],[[0,2,2,0],[1,4,2,0],[2,2,2,1],[2,1,2,0],[0,0,2,0]],[[0,2,2,0],[2,1,2,1],[3,2,2,1],[1,3,2,1]],[[0,2,2,0],[4,2,2,1],[2,2,2,1],[2,0,2,1]],[[0,2,2,0],[0,1,2,0],[2,1,2,1],[3,0,2,0],[3,1,2,1],[2,4,3,0]],[[0,2,2,0],[4,1,2,1],[1,1,2,0],[0,4,3,0],[2,2,2,1],[3,3,2,0]],[[0,2,2,0],[2,3,2,0],[4,1,2,1],[3,1,2,1],[1,1,2,0],[1,0,3,0]]],[[[0,2,2,0],[0,0,2,1],[2,0,2,1],[2,4,2,0],[3,2,2,1],[1,3,2,1],[2,2,2,1]],[[0,2,2,0],[1,0,2,1],[2,2,2,1],[2,0,2,1],[4,1,2,1],[1,3,2,1],[2,4,2,0]],[[0,2,2,0],[3,3,2,1],[2,0,2,0],[4,1,2,1],[3,1,2,1],[2,1,2,1]],[[0,2,2,0],[1,3,2,1],[1,0,2,1],[3,2,2,1],[2,0,2,1],[2,2,2,1],[2,4,2,0],[4,1,2,1]],[[0,2,2,0],[2,1,2,1],[1,3,2,1],[3,2,2,1],[4,2,2,1],[2,3,2,1],[2,0,2,0]],[[0,2,2,0],[3,1,2,1],[1,3,2,1],[4,2,2,1],[2,2,2,1],[2,0,2,0],[1,1,2,0],[2,4,2,0]],[[0,2,2,0],[3,1,2,1],[2,2,2,1],[2,4,2,0],[3,3,2,0],[2,0,3,0],[1,0,2,1]],[[0,2,2,0],[3,4,2,0],[1,0,2,1],[2,0,3,0],[3,1,2,0],[4,2,2,1],[0,4,3,0],[2,3,2,0]],[[0,2,2,0],[1,0,2,1],[4,3,2,1],[0,4,2,0],[1,3,3,0],[3,1,2,1],[2,0,3,0],[4,1,2,1]],[[0,2,2,0],[3,3,2,1],[2,1,2,1],[3,1,2,1],[1,0,3,0],[1,4,2,0],[0,0,2,1]]],[[[0,2,2,0],[0,1,3,0],[4,4,2,0],[1,4,3,0],[3,1,3,1],[4,2,2,1],[5,1,2,1],[4,5,2,0],[0,4,2,1],[1,3,2,0]],[[0,2,2,0],[4,5,2,0],[0,1,2,0],[2,4,2,0],[1,5,2,0],[4,3,2,1],[2,0,3,1],[0,4,2,1],[3,1,3,1]],[[0,2,2,0],[4,1,2,1],[5,0,3,1],[1,4,2,1],[2,2,2,1],[3,4,3,0],[4,3,2,0],[0,1,2,0],[0,0,2,0],[3,2,2,1],[4,5,2,0]],[[0,2,2,0],[0,0,2,1],[4,2,2,1],[3,1,2,0],[0,4,3,0],[2,0,3,0],[1,3,2,0],[5,1,2,1],[1,1,2,0],[3,4,2,0],[3,5,3,0]],[[0,2,2,0],[0,0,2,1],[3,4,3,0],[4,2,2,1],[0,3,3,0],[2,5,3,0],[2,1,2,1],[2,0,2,0],[4,0,2,0]],[[0,2,2,0],[3,5,2,0],[0,1,2,0],[0,4,2,1],[2,1,2,1],[4,2,3,1],[3,0,3,0],[2,3,3,1],[1,0,2,0],[3,2,2,1],[4,1,2,0]],[[0,2,2,0],[5,1,2,1],[2,5,2,0],[2,4,3,0],[2,2,2,1],[0,0,3,0],[5,4,2,1],[4,0,2,1],[0,3,3,1]],[[0,2,2,0],[2,5,2,0],[5,3,3,1],[4,0,2,1],[0,5,2,0],[0,0,2,0],[3,1,2,1],[3,3,2,0],[5,1,2,1],[2,2,3,1],[2,0,2,0]],[[0,2,2,0],[5,3,3,1],[5,1,2,1],[0,3,2,1],[2,2,3,1],[1,5,3,0],[4,1,2,1],[3,0,2,1],[1,1,2,0]],[[0,2,2,0],[1,4,2,1],[4,4,2,0],[4,2,2,1],[2,3,3,1],[3,2,3,1],[0,0,2,1],[2,0,2,0],[2,1,2,1]]]];
+const say=t=>{$('#sy').textContent=t;talk(t)},D='#343845',CC=['#ffb12e','#38b6a6','#8b6be0','#f4749b','#6ac04b','#3f8ff0','#f26d3d','#c98d5a','#2fa9d8','#e0a800','#a35bc4'];
+/* 동물 운전사 얼굴 여섯 */
+const eye=(x=8,y=-1)=>`<circle cx="${-x}" cy="${y}" r="3" fill="${D}"/><circle cx="${x}" cy="${y}" r="3" fill="${D}"/>`;
+const FA=[`<circle cx="-15" cy="-14" r="8" fill="#8d5a34"/><circle cx="15" cy="-14" r="8" fill="#8d5a34"/><circle r="21" fill="#a86f43"/><ellipse cy="8" rx="9" ry="7" fill="#f2d3ae"/><ellipse cy="5" rx="4" ry="3" fill="${D}"/>${eye(9,-3)}`,`<ellipse cx="-9" cy="-24" rx="6" ry="15" fill="#fff"/><ellipse cx="9" cy="-24" rx="6" ry="15" fill="#fff"/><ellipse cx="-9" cy="-23" rx="2.500" ry="9" fill="#ffb3c4"/><ellipse cx="9" cy="-23" rx="2.500" ry="9" fill="#ffb3c4"/><circle r="20" fill="#fff"/>${eye()}<ellipse cy="6" rx="3.500" ry="2.500" fill="#f4749b"/>`,`<path d="M-20-6L-19-27-4-18zM20-6L19-27 4-18z" fill="#4b5063"/><circle r="20" fill="#4b5063"/><circle cx="-8" cy="-2" r="5.500" fill="#d8f07a"/><circle cx="8" cy="-2" r="5.500" fill="#d8f07a"/>${eye(8,-2)}<path d="M-3 7h6l-3 4z" fill="#ffb3c4"/>`,`<circle cx="-11" cy="-17" r="9" fill="#a5dd6a"/><circle cx="11" cy="-17" r="9" fill="#a5dd6a"/><ellipse rx="22" ry="18" fill="#a5dd6a"/>${eye(11,-17)}<path d="M-9 5q9 8 18 0" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>`,`<circle r="21" fill="#ffe27a"/><path d="M-6-20q4-9 8-1" stroke="#ffe27a" stroke-width="5" fill="none" stroke-linecap="round"/>${eye(9,-3)}<path d="M-7 5H7L0 13z" fill="#f28a1c"/>`,`<path d="M-19-8L-20-25-6-18zM19-8L20-25 6-18z" fill="#ff8aa5"/><circle r="21" fill="#ffb0c0"/><ellipse cy="6" rx="9" ry="6.500" fill="#ff8aa5"/><circle cx="-3" cy="6" r="1.800" fill="${D}"/><circle cx="3" cy="6" r="1.800" fill="${D}"/>${eye(10,-5)}`];
+/* 위에서 본 차. 오른쪽(세로는 위쪽)이 앞. 길이 칸 l */
+function car(k,l,d,big){const w=l*100-18,am=k===0,c=am?'#fff':CC[(k-1)%CC.length],x0=-w/2;return`<g transform="rotate(${d?-90:0})"><rect x="${x0+w*.12}" y="-44" width="26" height="88" rx="8" fill="${D}"/><rect x="${x0+w*.72}" y="-44" width="26" height="88" rx="8" fill="${D}"/><rect x="${x0}" y="-39" width="${w}" height="78" rx="${l>2?14:22}" fill="${c}"/><rect x="${x0+w-44}" y="-30" width="22" height="60" rx="9" fill="#bfeaff"/><rect x="${x0+10}" y="-26" width="12" height="52" rx="6" fill="${am?'#bfeaff':'#fff'}" opacity="${am?1:.45}"/><circle cx="${x0+w-6}" cy="-25" r="6" fill="#fff3b0"/><circle cx="${x0+w-6}" cy="25" r="6" fill="#fff3b0"/>${am?`<rect x="${x0+w-72}" y="-24" width="17" height="48" rx="8" fill="#ee3a43" class="si"/><path d="M${x0}-34H${x0+w-50}M${x0} 34H${x0+w-50}" stroke="#ee3a43" stroke-width="7"/>`:''}</g>${am?`<path d="M-32-17V17M-49 0H-15" stroke="#ee3a43" stroke-width="13"/>`:`<g transform="translate(${d?0:-8} ${d?10:0}) scale(1.150)">${FA[(k-1)%6]}</g>`}`}
+let L=0,r=0,Q=[],n=5,v=[],drag=null,run=0,busy=false,idle=0,last=0,moved=0;
+function begin(l){run++;L=l;r=0;Q=shuf([...DT[l].keys()]).slice(0,4).sort((a,b)=>a-b);$('#start').hidden=true;$('#play').hidden=false;load1()}
+function load1(){n=L===2?6:5;v=DT[L][Q[r]].map(c=>[...c]);busy=false;drag=null;moved=0;last=Date.now();$('#dt').innerHTML=`<svg viewBox="0 0 120 30">${[0,1,2,3].map(i=>`<rect x="${4+i*28}" y="8" width="22" height="14" rx="5" fill="${i<r?'#ffd23f':'#434857'}"/>${i<r?`<path d="M${15+i*28} 11v8M${11+i*28} 15h8" stroke="#ee3a43" stroke-width="3"/>`:''}`).join('')}</svg>`;board();say('삐뽀삐뽀! 차를 밀어 길을 열어 줘')}
+function board(){const S=n*100,y=v[0][1]*100;$('#bd').setAttribute('viewBox',`-16 -16 ${S+32} ${S+32}`);let h=`<rect x="-14" y="-14" width="${S+28}" height="${S+28}" rx="20" fill="#434857"/><path d="M${S+15} ${y+4}H${S-4}V${y+96}H${S+15}z" fill="#ffd23f"/>`;for(let i=0;i<n;i++)for(let j=0;j<n;j++)h+=`<rect x="${j*100+3}" y="${i*100+3}" width="94" height="94" rx="10" fill="${i===v[0][1]?'#727a8e':'#656c7f'}"/>`;h+=`<path d="M${S-42} ${y+30}l22 20-22 20" stroke="#ffd23f" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;h+=v.map((c,k)=>`<g class="c" data-k="${k}"><g><g>${car(k,c[2],c[3])}</g></g></g>`).join('')+'<g id="hn"></g>';$('#bd').innerHTML=h;place()}
+const pos=(c,o=0)=>[(c[0]+(c[3]?.5:c[2]/2))*100+(c[3]?0:o),(c[1]+(c[3]?c[2]/2:.5))*100+(c[3]?o:0)],put=(k,o)=>{const[x,y]=pos(v[k],o);$(`#bd [data-k="${k}"]>g`).style.transform=`translate(${x}px,${y}px)`},place=()=>v.forEach((_,k)=>put(k,0));
+function room(k){const g=occ(n,v),[x,y,l,d]=v[k],p=d?y:x,at=a=>g[d?a*n+x:y*n+a]<0;let a=0,b=0;while(p-a-1>=0&&at(p-a-1))a++;while(p+l+b<n&&at(p+l+b))b++;return[-a,b]}
+const P=e=>{const m=$('#bd').getScreenCTM().inverse(),z=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[z.x,z.y]};
+$('#bd').onpointerdown=e=>{const c=e.target.closest('.c');if(!c||busy||drag)return;const k=+c.dataset.k,q=P(e);drag={k,q,r:room(k),o:0,mv:0,id:e.pointerId};c.classList.add('dg');$('#hn').innerHTML='';last=Date.now();tone(k?190:660,0,.07,'triangle',.1);try{$('#bd').setPointerCapture(e.pointerId)}catch(x){}};
+$('#bd').onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;const q=P(e),d=v[drag.k][3],o=d?q[1]-drag.q[1]:q[0]-drag.q[0];if(Math.abs(o)>12)drag.mv=1;drag.o=Math.max(drag.r[0]*100-7,Math.min(drag.r[1]*100+7,o));put(drag.k,drag.o)};
+function up(){if(!drag)return;const{k,o,mv,r:[a,b]}=drag,e=$(`#bd [data-k="${k}"]`);drag=null;e.classList.remove('dg');let s=Math.max(a,Math.min(b,Math.round(o/100)));if(!mv)s=k===0&&b?b:b>-a?b:a;if(!s){put(k,0);if(!mv||a===0&&b===0){tone(330,0,.12,'square',.05);tone(277,.13,.16,'square',.05);e.classList.remove('w');void e.getBoundingClientRect();e.classList.add('w');if(!a&&!b)say(k?'빵빵! 막혀서 못 가요':'앞차가 비켜 줘야 해요')}return}v[k][v[k][3]?1:0]+=s;put(k,0);moved++;last=Date.now();for(let i=0;i<Math.abs(s);i++)hiss(.09,.25,420+i*60,i*.07);tone(520,.12,.08,'triangle',.12);vib(8);if(v[0][0]+2===n)out()}
+$('#bd').onpointerup=$('#bd').onpointercancel=up;
+function out(){busy=true;const id=run,e=$('#bd [data-k="0"]');say(pick(['길이 열렸다! 삐뽀삐뽀!','고마워요, 친구들!','출발! 삐뽀삐뽀!']));for(let i=0;i<4;i++){tone(784,.1+i*.36,.17,'triangle',.13);tone(587,.28+i*.36,.17,'triangle',.13)}vib('ok');save('n',load('n',0)+1);setTimeout(()=>{if(id!==run)return;e.classList.add('go');v[0][0]=n+3;put(0,0)},200);setTimeout(()=>{if(id!==run)return;r++;r<4?load1():fin()},RM?500:1900)}
+/* 오래 쉬면 다음에 움직일 차를 알려 준다 */
+setInterval(()=>{if($('#play').hidden||busy||drag||$('#dlg').open||document.hidden||Date.now()-last<14000||$('#hn').innerHTML)return;hint()},1000);
+function hint(){const p=path(n,v);if(!p||!p.length)return;const[k,s]=p[0],c=v[k],[x,y]=pos(c),q=c[2]*50+22,d=c[3];$('#hn').innerHTML=`<g class="ar" pointer-events="none" transform="translate(${x} ${y}) rotate(${d?(s>0?90:-90):(s>0?0:180)}) translate(${q-20} 0)"><path d="M-34-15H-4V-34L36 0-4 34V15H-34z" fill="#ffd23f" stroke="#343845" stroke-width="6" stroke-linejoin="round"/></g>`;say('화살표 쪽으로 밀어 볼까?')}
+const HOS=`<path d="M-70 0V-92H70V0z" fill="#fff"/><path d="M-78-92H78V-104H-78z" fill="#ee3a43"/><path d="M0-86V-54M-16-70H16" stroke="#ee3a43" stroke-width="11"/><g fill="#9fdcf7"><rect x="-56" y="-78" width="24" height="22" rx="3"/><rect x="32" y="-78" width="24" height="22" rx="3"/><rect x="-56" y="-42" width="24" height="22" rx="3"/><rect x="32" y="-42" width="24" height="22" rx="3"/></g><rect x="-15" y="-36" width="30" height="36" rx="3" fill="#434857"/>`,
+AM=(s=1)=>`<g transform="scale(${s})"><path d="M-62-12V-56Q-62-64-54-64H22L48-42 62-36V-12z" fill="#fff"/><path d="M22-56V-36H44z" fill="#9fdcf7"/><path d="M-62-24H62" stroke="#ee3a43" stroke-width="8"/><path d="M-26-56V-32M-38-44H-14" stroke="#ee3a43" stroke-width="8"/><rect x="-8" y="-76" width="22" height="12" rx="6" fill="#ee3a43" class="si"/><circle cx="-34" cy="-10" r="13" fill="${D}"/><circle cx="34" cy="-10" r="13" fill="${D}"/><circle cx="-34" cy="-10" r="5" fill="#fff"/><circle cx="34" cy="-10" r="5" fill="#fff"/></g>`;
+function fin(){vib('win');[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.3,'triangle',.16));say('병원에 도착했어요!');dlg(`<svg viewBox="0 0 340 190" role="img" aria-label="병원에 도착한 구급차와 동물 친구들"><rect width="340" height="190" fill="#8fd6f5"/><rect y="140" width="340" height="50" fill="#5a6070"/><path d="M0 170H340" stroke="#ffd23f" stroke-width="5" stroke-dasharray="26 16"/><g transform="translate(236 142)">${HOS}</g><g transform="translate(92 176)">${AM(1.1)}</g>${[0,1,3,4].map((k,i)=>`<g transform="translate(${30+i*42} 74)">${FA[k]}</g>`).join('')}</svg><p>병원에 도착했어요!</p><div class="rw"><button id="re" aria-label="다시"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M19 3v5h-5"/></svg></button><button id="ho" aria-label="처음 화면"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button></div>`,{re:()=>begin(L),ho:hub},1)}
+function hub(){run++;busy=true;$('#play').hidden=true;$('#start').hidden=false;const k=load('n',0);$('#ea').textContent=k?`길을 연 날 ${k}번`:'';const m=(a)=>`<svg viewBox="0 0 300 210" aria-hidden="true">${a.map(([k,l,d,x,y])=>`<g transform="translate(${x} ${y}) scale(.72)">${car(k,l,d)}</g>`).join('')}</svg>`;$('#lv').innerHTML=[['두세 번',m([[0,2,0,80,105],[1,2,1,200,105]])],['여러 번',m([[0,2,0,76,142],[2,2,1,186,142],[3,2,0,120,58],[4,2,1,262,90]])],['큰 주차장',m([[0,2,0,76,105],[5,3,1,182,105],[6,2,1,252,70],[1,2,0,76,34],[4,2,0,76,176]])]].map(x=>`<button>${x[1]}${x[0]}</button>`).join('');$$('#lv button').forEach((b,i)=>b.onclick=()=>begin(i));cover()}
+$('#quit').onclick=hub;
+function cover(){const l=innerWidth>innerHeight,w=l?900:390,h=w*innerHeight/innerWidth;$('#sc').setAttribute('viewBox',`0 0 ${w} ${h}`);const y=l?h*.84:h*.66;$('#sc').innerHTML=`<path d="M0 ${y+18}H${w}" stroke="#ffd23f" stroke-width="7" stroke-dasharray="40 24"/><path d="M0 ${y-(l?132:190)}H${w}" stroke="#fff" stroke-width="5" opacity=".35"/>${(l?[[0,1,520],[3,3,630],[5,6,740],[4,2,850]]:[[1,2,70],[3,5,196],[5,3,322]]).map(([f,c,x])=>`<g transform="translate(${x} ${l?h*.33:y-196}) scale(${l?.9:1})"><path d="M-52 30V4Q-50-8-36-10L-24-34H24L38-10Q52-8 52 4V30z" fill="${CC[c]}"/><circle cx="-30" cy="30" r="13" fill="${D}"/><circle cx="30" cy="30" r="13" fill="${D}"/><g transform="translate(0 -30)">${FA[f]}</g></g>`).join('')}<g transform="translate(${l?210:190} ${y})">${AM(l?Math.min(2,h/250):2.35)}</g>`}
+addEventListener('resize',cover);hub();
+</script>
+</body>
+</html>
