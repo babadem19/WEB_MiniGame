@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>빌딩 숲 전망대</title>
+<meta name="description" content="가장자리에서 보이는 건물 수를 단서로 도시의 높이를 채우는 논리 퍼즐">
+<meta name="theme-color" content="#a9e8ef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a9e8ef'/%3E%3Cpath d='M4 28V18h7V9h8v19zM21 28V14h7v14z' fill='%2314365c'/%3E%3Cpath d='M13 13h4M13 18h4M23 18h3' stroke='%23ffe05a' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 맑은 아침 하늘, 남색 건물, 노란 창 */
+:root{--sk:#a9e8ef;--nv:#14365c;--ye:#ffe05a;--co:#f2553d;--wh:#f3fdff;--f:'Noto Sans KR','Apple SD Gothic Neo',sans-serif;--h:'Do Hyeon',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--sk);color:var(--nv);font:500 17px/1.5 var(--f);overflow:hidden;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+#start,#play{height:100vh;height:100dvh}#start{position:relative;overflow:hidden}#cv{position:absolute;inset:0;width:100%;height:100%}
+.tp{position:absolute;left:24px;top:24px}h1{font:400 clamp(68px,20.5vw,136px)/.98 var(--h);letter-spacing:-.02em}h1+p{margin-top:10px;font-size:18px;max-width:15em}
+.bt{position:absolute;left:24px;right:24px;bottom:14px;max-width:380px;color:#fff}.go{display:block;width:100%;height:58px;border-radius:6px;background:var(--co);color:#fff;font:700 18px var(--f)}
+.sub{display:flex;align-items:center;margin-top:6px}.sub .tx{margin-right:auto}.tx{height:48px;padding:0 6px;color:inherit;text-decoration:underline;text-underline-offset:5px}
+#play{display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}
+.bar{display:flex;align-items:center;padding:4px 4px 0 18px}.bar b{flex:1;font:400 24px var(--h);white-space:nowrap}
+#ms{padding:0 18px;min-height:30px;font-size:16px}#bd{width:100%;height:100%;min-height:0;display:block;padding:2px 6px}#bd text{text-anchor:middle;font-family:var(--h);pointer-events:none}.c{cursor:pointer}
+.kb{padding:8px 14px 14px;width:100%;max-width:560px;margin:auto}#nm{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px}#nm button{height:58px;border-radius:6px;background:var(--nv);color:var(--ye);font:400 28px var(--h)}#nm button.f{opacity:.3}
+.ac{display:flex;gap:7px;margin-top:8px}.ac button{flex:1;height:48px;border-radius:6px;background:var(--wh);font-weight:700;font-size:16px}.ac .on{background:var(--ye)}.ac button:disabled{opacity:.45}
+.up{animation:up .35s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:50% 100%}@keyframes up{from{transform:scaleY(.1)}}
+@media(min-aspect-ratio:1/1){#play{grid-template:auto auto 1fr/minmax(0,1fr) 316px}#bd{grid-area:1/1/4/2;padding:8px}.bar,#ms,.kb{grid-column:2}.kb{align-self:end;margin:0}#nm{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}.ac{flex-wrap:wrap}.ac button{flex:1 0 45%}.tp{left:5vw;top:8vh}h1{font-size:clamp(68px,10vw,140px)}.bt{left:5vw;right:auto;width:min(36vw,380px);color:inherit}}
+@media(max-height:430px){.tp{top:12px}#nm button{height:50px}.kb{padding-bottom:10px}}
+dialog{border:0;border-radius:10px;padding:20px;background:var(--wh);color:var(--nv);width:min(92vw,430px);max-height:94vh;overflow:auto}dialog::backdrop{background:rgba(20,54,92,.7)}dialog h2{font:400 31px/1.2 var(--h);margin-bottom:8px}dialog p{margin-bottom:9px}dialog .go{margin-top:8px}dialog>svg{display:block;width:92%;margin:4px auto 10px}
+#gr{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:10px 0}#gr button{height:50px;border-radius:5px;background:#d5eef3;font:400 20px var(--h)}#gr .d{background:var(--nv);color:#fff}#gr .p{background:var(--ye)}#gr .c{outline:3px solid var(--co)}
+</style>
+</head>
+<body>
+<section id="start"><svg id="cv" aria-hidden="true" preserveAspectRatio="xMidYMax slice"></svg><div class="tp"><h1>빌딩 숲<br>전망대</h1><p>몇 채가 보이는지로 도시의 높이를 알아내세요.</p></div><div class="bt"><button class="go" id="go"></button><div class="sub"><button class="tx" id="ls">도시 서른여섯 곳</button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic qm" id="q1"></button></div></div></section>
+<main id="play" hidden><header class="bar"><b id="tt"></b><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic qm" id="q2"></button><button class="ic hm" id="quit"></button></header><p id="ms" aria-live="polite"></p><svg id="bd" role="group" aria-label="도시"></svg><div class="kb"><div id="nm"></div><div class="ac"><button id="me" aria-pressed="false">메모</button><button id="er">지우기</button><button id="un">되돌리기</button><button id="hi">도움</button></div></div></main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='city-view-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='city-view',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/* 미리 뽑아 답이 하나뿐인 도시: 크기, 단서(위 아래 왼 오른, 0은 없음), 처음 건물, 정답 */
+const DT='4,2143221221432212,0000000000000000,3412412312342341|4,3122231323123122,0000000000000000,1432231441233241|4,3213233132122231,0000000000000000,1342241342313124|4,0002021314232000,0000000000000000,4123123434122341|4,1030330002020312,0000000000000000,4321143232142143|4,1330020310230020,0000000000000000,4123123434122341|4,3000132320302100,0000000000000000,2413312413424231|4,0210100002212304,0000000000000000,2143143232144321|5,41232142020330131020,0000000000000000000000100,1542331245243514351252134|5,00123130223224104203,0000000000000000000001000,1453245321321542341551243|5,00421310253102212033,0000000000000000000000000,3412553214124534153225341|5,02014241223210022210,0000000100000000000000000,2435145123532141243531542|5,02420041220034232213,0000010000000000000000002,5214315324342512341541532|5,23321313004023014022,0000000000000100000000000,1324551432425132435135124|5,00142000132402021300,0000000000000000000300000,3152412435531424521324351|5,00232333001200203300,0000000000000000000000000,5142345312235411423532154|5,03330320020002320043,0000000100000000000000000,5321424135314524532112543|5,32002122003003020203,0000000000000000000000200,3245141325251341354254213|5,21430000202502100220,0000000000000000000000000,4521312345234513152454132|5,02004002311003240220,0000000000000010000000000,5143225143342511352442315|5,03031002332001203030,0000000000000000020000000,4132514532321545324125413|5,02302040404004203012,0000000000001000000000000,1235435241541322341541523|6,023130330414351223012330,200000000030000000000000000000000000,253641124536641325362154536412415263|6,214223330321210435300021,000001000000000000003000000100000000,562341614235325614143562456123231456|6,233331322033203324043003,000400000000000000000000002000000000,521436654213236154413562162345345621|6,200001122323223201143223,030010000000002000000000000000000000,534216165342342651216435421563653124|6,221303033340342302223041,000200100000000000000000000000000000,456213132465261354315642643521524136|6,012032230342224313410302,000000000200000004000000000000000000,465132513246132564324651651423246315|6,032143001000014050221523,000000010000000000000000000000000000,435612612435341256564321123564256143|6,002331003034024410120230,000000000000002000000000000000000000,451326316245142563235614623451564132|6,020044300412012522003022,000000000000000500000000000000000000,354621635142162534213456546213421365|6,250003210030300302243123,400002000000002000000000000000000000,415362624531132654253416346125561243|6,403003030223322230000333,000000001030000000000000000000000000,152364261435543216416523325641634152|6,032140000402430203320132,000000000000000000000200013000000000,245631156324462513531246613452324165|6,203440340020201342150004,000000000000000004000000000000000000,543216465321632154351462124635216543|6,302013203330432200021400,000000004000000000000000000000400010,235461154623541236316542623154462315'.split('|').map(s=>{const[n,c,g,f]=s.split(',');return{n:+n,c:[...c].map(Number),g:[...g].map(Number),f:[...f].map(Number)}});
+let no=0,g=null,cur=[],nt=[],sl=-1,un=[],hp=0,acc=0,t0=0,over=true,memo=false,run=0,pop=-1;const C=54,M=44;
+const say=t=>$('#ms').textContent=t,keep=()=>save('now',over?null:{no,cur,nt,hp,acc:acc+Date.now()-t0}),fmt=s=>s<60?s+'초':Math.floor(s/60)+'분'+(s%60?' '+s%60+'초':'');
+const see=a=>{let m=0,c=0;for(const v of a)if(v>m){m=v;c++}return c};
+/* 단서 i 에서 바라본 줄의 칸들 */
+const line=i=>{const n=g.n,s=i/n|0,k=i%n;return[...Array(n)].map((_,j)=>s===0?j*n+k:s===1?(n-1-j)*n+k:s===2?k*n+j:k*n+n-1-j)};
+const FL=['','#f7c26b','#f2925a','#e2624f','#a8477a','#5a4a96','#1d4f86'];
+function tower(v,n,fx){const h=7+v*(35/n),y=50-h,w=30,x=12,c=FL[Math.max(1,Math.round(v*6/n))];let s=`<path d="M${x+w} ${y}l7-4V46l-7 4z" fill="#14365c" opacity=".55"/><path d="M${x} ${y}l7-4h${w}l-7 4z" fill="#fff" opacity=".75"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;return s+(fx?`<circle cx="${x+w+4}" cy="8" r="3" fill="#f2553d"/>`:'')}
+function draw(){const n=g.n,S=n*C;$('#bd').setAttribute('viewBox',`${-M} ${-M} ${S+2*M} ${S+2*M}`);const dup=new Set();for(let a=0;a<n*n;a++)for(let b=a+1;b<n*n;b++)if(cur[a]&&cur[a]===cur[b]&&(a%n===b%n||(a/n|0)===(b/n|0))){dup.add(a);dup.add(b)}
+ let h=`<rect x="-4" y="-4" width="${S+8}" height="${S+8}" rx="8" fill="#7cc9d4"/>`;const hl=sl>=0?cur[sl]:0;for(let i=0;i<n*n;i++){const x=i%n*C,y=(i/n|0)*C,v=cur[i],s=i===sl;h+=`<g class="c" data-c="${i}" transform="translate(${x} ${y})" role="button" aria-label="${(i/n|0)+1}줄 ${i%n+1}칸 ${v||'빈칸'}"><rect x="1.500" y="1.500" width="51" height="51" rx="5" fill="${s?'#ffe05a':hl&&v===hl?'#fff3b0':'#f3fdff'}"/>${v?`<g class="${pop===i?'up':''}">${tower(v,n,g.g[i])}</g><text x="27" y="46" font-size="25" fill="${dup.has(i)?'#fff':'#fff'}" stroke="${dup.has(i)?'#d1001f':'#14365c'}" stroke-width="${dup.has(i)?7:4.500}" paint-order="stroke" stroke-linejoin="round">${v}</text>${dup.has(i)?'<rect x="3" y="3" width="48" height="48" rx="5" fill="none" stroke="#d1001f" stroke-width="3"/>':''}`:nt[i]?[1,2,3,4,5,6].map(q=>nt[i]>>q&1?`<text x="${11+(q-1)%3*16}" y="${22+((q-1)/3|0)*22}" font-size="17" fill="#14365c">${q}</text>`:'').join(''):''}</g>`}
+ g.c.forEach((v,i)=>{if(!v)return;const s=i/n|0,k=i%n,p=k*C+27,[x,y]=s===0?[p,-20]:s===1?[p,S+20]:s===2?[-20,p]:[S+20,p],l=line(i).map(q=>cur[q]),full=l.every(q=>q),ok=full&&see(l)===v;h+=`<g><circle cx="${x}" cy="${y}" r="17" fill="${ok?'#8fd8e2':full?'#d1001f':'#14365c'}"/><text x="${x}" y="${y+7.500}" font-size="22" fill="${ok?'#4f9fb0':'#fff'}">${v}</text>${ok?'':`<path d="${s===0?`M${x-5} ${y+17}h10l-5 6z`:s===1?`M${x-5} ${y-17}h10l-5-6z`:s===2?`M${x+17} ${y-5}v10l6-5z`:`M${x-17} ${y-5}v10l-6-5z`}" fill="${full?'#d1001f':'#14365c'}"/>`}</g>`});
+ $('#bd').innerHTML=h;$$('#bd .c').forEach(e=>e.onclick=()=>{if(over)return;const i=+e.dataset.c;sl=sl===i?-1:i;tone(420,0,.05,'triangle',.1);pop=-1;draw()});pop=-1;$('#tt').textContent=`${no+1}번 도시`;$('#nm').innerHTML=[...Array(n)].map((_,i)=>`<button data-v="${i+1}" class="${cur.filter(v=>v===i+1).length>=n?'f':''}" aria-label="${i+1}층">${i+1}</button>`).join('');$$('#nm button').forEach(b=>b.onclick=()=>put(+b.dataset.v));$('#me').classList.toggle('on',memo);$('#me').setAttribute('aria-pressed',memo);$('#un').disabled=!un.length||over;$('#hi').disabled=over;$('#er').disabled=over||sl<0||!!g.g[sl]}
+const snap=()=>{un.push([cur.slice(),nt.slice()]);if(un.length>150)un.shift()};
+function put(v){if(over)return;if(sl<0)return say('먼저 칸을 고르세요.');if(g.g[sl])return say('처음부터 서 있던 건물입니다.');snap();if(memo){if(cur[sl])cur[sl]=0;nt[sl]^=1<<v;tone(600,0,.04,'triangle',.08)}else{cur[sl]=cur[sl]===v?0:v;pop=cur[sl]?sl:-1;/* 같은 줄 메모에서 지운다 */if(cur[sl])nt.forEach((m,i)=>{if(i%g.n===sl%g.n||(i/g.n|0)===(sl/g.n|0))nt[i]&=~(1<<v)});tone(180+v*45,0,.12,'triangle',.18);hiss(.06,.16,500)}vib(8);draw();tell();keep();chk()}
+function tell(){const l=cur.filter(v=>v).length,T=g.n*g.n;if(l===T)say('빨간 표시를 살펴보세요.');else say(memo?'메모 중입니다. 될 만한 높이를 적어 두세요.':`건물 ${l}채, 남은 터 ${T-l}곳`)}
+const chk=()=>{if(cur.every((v,i)=>v===g.f[i]))won()};
+$('#me').onclick=()=>{if(over)return;memo=!memo;draw();tell()};$('#er').onclick=()=>{if(over||sl<0||g.g[sl])return;snap();cur[sl]=0;nt[sl]=0;tone(220,0,.07,'triangle',.1);draw();tell();keep()};$('#un').onclick=()=>{if(over||!un.length)return;[cur,nt]=un.pop();tone(240,0,.06,'triangle',.1);draw();tell();keep()};
+$('#hi').onclick=()=>{if(over)return;const bad=cur.findIndex((v,i)=>v&&v!==g.f[i]);let i=bad;if(bad<0){const e=cur.map((v,i)=>i).filter(i=>!cur[i]);i=sl>=0&&!cur[sl]?sl:pick(e)}snap();hp++;cur[i]=g.f[i];nt[i]=0;sl=i;pop=i;tone(700,0,.18,'sine',.1);draw();say(bad>=0?'잘못 선 건물을 고쳤습니다.':'건물 한 채를 세워 드렸습니다.');keep();chk()};
+function won(){acc+=Date.now()-t0;over=true;sl=-1;const s=Math.max(1,Math.round(acc/1000)),R=load('rec',{}),o=R[no];R[no]={t:o?Math.min(o.t,s):s,p:o&&o.p||!hp?1:0};save('rec',R);save('now',null);draw();say('도시가 완성되었습니다.');[262,330,392,523,659].forEach((f,i)=>tone(f,i*.1,.3,'triangle',.15));vib('win');const c=Object.keys(R).length,id=run;setTimeout(()=>{if(id!==run||$('#play').hidden)return;dlg(`<h2>${no+1}번 도시를 완성했습니다</h2><p>걸린 시간 ${fmt(s)}${o?s<o.t?', 전보다 빨라졌습니다.':`, 가장 빠른 기록 ${fmt(o.t)}.`:'.'} ${hp?`도움을 ${hp}번 받았습니다.`:'도움 없이 세웠습니다.'}</p><p>서른여섯 도시 가운데 ${c}곳을 세웠습니다.</p>${no<35?'<button class="go" id="nx">다음 도시</button>':''}<button class="tx" id="ag">다시</button><button class="tx" id="ho">처음 화면</button>`,{...(no<35?{nx:()=>begin(no+1)}:{}),ag:()=>begin(no),ho:home},1)},RM?100:1000)}
+function begin(i,s){run++;no=i;g=DT[i];cur=s?s.cur:g.g.slice();nt=s?s.nt:Array(g.n*g.n).fill(0);un=[];hp=s?s.hp:0;acc=s?s.acc:0;t0=Date.now();over=false;memo=false;sl=-1;$('#start').hidden=true;$('#play').hidden=false;draw();say(s?'이어서 세웁니다.':i?`1층부터 ${g.n}층까지, 줄마다 한 채씩입니다.`:'칸을 고르고 아래에서 층수를 누르세요.');keep()}
+const next=()=>{const R=load('rec',{});for(let i=0;i<DT.length;i++)if(!R[i])return i;return 0};
+function home(){run++;if(!over){keep();over=true}$('#play').hidden=true;$('#start').hidden=false;const m=load('now',null);$('#go').textContent=m?`${m.no+1}번 도시 이어서`:`${next()+1}번 도시 짓기`;$('#go').onclick=()=>{const m=load('now',null);m?begin(m.no,m):begin(next())};cover()}
+$('#ls').onclick=()=>{const R=load('rec',{}),m=load('now',null);dlg(`<h2>도시 서른여섯 곳</h2><p>남색은 세운 도시, 노랑은 도움 없이 세운 도시입니다.</p><div id="gr">${DT.map((_,i)=>`<button data-i="${i}" class="${R[i]?R[i].p?'p':'d':''} ${m&&m.no===i?'c':''}">${i+1}</button>`).join('')}</div><button class="tx" id="x">닫기</button>`,{x:0});$$('#gr button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,m=load('now',null);$('#dlg').close();begin(i,m&&m.no===i?m:null)})};
+const help=()=>dlg(`<h2>세우는 법</h2><svg viewBox="0 0 330 104" aria-hidden="true"><rect y="92" width="330" height="8" fill="#7cc9d4"/><circle cx="24" cy="66" r="18" fill="#14365c"/><text x="24" y="74" font-size="23" fill="#fff" text-anchor="middle" font-family="Do Hyeon">2</text><path d="M44 58l10 8-10 8z" fill="#14365c"/>${[2,1,4,3].map((v,i)=>`<g opacity="${v===2||v===4?1:.35}"><rect x="${72+i*62}" y="${92-v*20}" width="46" height="${v*20}" fill="${FL[[0,2,3,5,6][v]]}"/><text x="${95+i*62}" y="86" font-size="21" fill="#fff" text-anchor="middle" font-family="Do Hyeon">${v}</text></g>`).join('')}</svg><p>숫자는 건물의 높이입니다. 가로줄과 세로줄마다 같은 높이가 두 번 나오지 않습니다.</p><p>가장자리 숫자는 그 자리에서 보이는 건물 수입니다. 높은 건물은 뒤의 낮은 건물을 가립니다. 위 그림에서는 2층과 4층만 보여 2입니다.</p><p>빨간 단서는 줄이 다 찼는데 수가 맞지 않는다는 뜻입니다.</p><button class="go" id="x">알겠습니다</button>`,{x:0});
+$('#q1').onclick=$('#q2').onclick=help;$('#quit').onclick=home;addEventListener('keydown',e=>{if(over||$('#dlg').open)return;if(/^[1-6]$/.test(e.key)&&+e.key<=g.n)put(+e.key);else if(e.key==='Backspace')$('#er').click()});addEventListener('pagehide',()=>{if(!over)keep()});document.addEventListener('visibilitychange',()=>{if(over||!g)return;if(document.hidden){acc+=Date.now()-t0;t0=Date.now();keep()}else t0=Date.now()});
+/* 첫 화면: 겹겹이 선 도시와 해 */
+function cover(){const l=innerWidth>innerHeight,W=l?900:390,H=W*innerHeight/innerWidth;$('#cv').setAttribute('viewBox',`0 0 ${W} ${H}`);const x0=l?400:0,b=l?H:H-150,w=W-x0;let h=`<circle cx="${l?760:290}" cy="${l?H*.24:290}" r="${l?54:46}" fill="#fff"/>`;const rows=[['#7cc9d4',[.5,.72,.4,.62,.85,.55,.7],.62],['#f2925a',[.55,.3,.75,.45,.35,.6],.52],['#e2624f',[.35,.62,.28,.5,.68],.42],['#14365c',[.3,.5,.7,.36,.55],.36]],mh=l?H*.9:H*.5;rows.forEach(([c,hs,k],r)=>{const bw=w/hs.length;hs.forEach((q,i)=>{const y=b-mh*q*(1-r*.13)-(3-r)*14,x=x0+i*bw;h+=`<rect x="${x+(r%2?6:0)}" y="${y}" width="${bw-6}" height="${H-y}" fill="${c}"/>`;if(r===3)for(let a=0;a<3;a++)for(let d=0;y+20+d*24<b-6;d++)if((a*3+d*5+i)%4)h+=`<rect x="${x+14+a*(bw-24)/3}" y="${y+14+d*24}" width="10" height="13" fill="#ffe05a"/>`})});if(!l)h+=`<rect y="${b-2}" width="${W}" height="160" fill="#14365c"/>`;$('#cv').innerHTML=h}
+addEventListener('resize',cover);home();
+</script>
+</body>
+</html>
