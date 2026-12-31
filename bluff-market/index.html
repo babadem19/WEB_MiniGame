@@ -123,7 +123,7 @@ input[type=text]{min-height:56px;border-radius:12px;border:0;padding:0 16px;font
 .pips .card span{display:none}
 details.panel{padding-top:8px;padding-bottom:8px}
 .rbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.rbtns .btn:first-child,.rbtns .btn:last-child{grid-column:1/-1}
+.rbtns .btn:first-child{grid-column:1/-1}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,200%);background:var(--paper);color:var(--dark);padding:12px 20px;border-radius:12px;font-weight:700;transition:transform .25s;z-index:40;max-width:90vw;text-align:center}
 .toast.on{transform:translate(-50%,0)}
 .fatal{padding:40px 20px;text-align:center}
@@ -154,6 +154,7 @@ details.panel{padding-top:8px;padding-bottom:8px}
       <h2 class="disp" style="font-size:28px">폰 카메라로 찍고 참가하세요</h2>
       <div id="qrJoin" class="qr"></div>
       <p class="code">방 코드<b id="hCode" class="disp"></b></p>
+      <a id="selfJoin" class="mut" target="_blank" rel="noopener" style="padding:8px">이 기기에서 새 탭으로 참가하기</a>
       <p id="fileWarn" class="warnbox" hidden>지금은 내 기기의 파일로 열려 있어서 다른 폰이 이 QR로 들어올 수 없어요. 파일을 웹에 올린 뒤 그 주소로 열어 주세요.</p>
     </div>
     <div class="panel" id="logPanel" hidden><h2 class="disp" style="margin-bottom:12px">시장 소문</h2><ul id="hLog" class="log"></ul></div>
@@ -161,6 +162,11 @@ details.panel{padding-top:8px;padding-bottom:8px}
   <div class="panel">
     <div class="row"><h2 class="disp">상인들</h2><span id="pCount" class="mut"></span></div>
     <div id="seats" class="seats"></div>
+    <div class="ctrls" id="botCtl" style="margin-top:14px">
+      <button class="btn ghost sm" id="bBot">연습 봇 추가</button>
+      <button class="btn ghost sm" id="bUnbot">봇 모두 빼기</button>
+      <span class="mut" style="font-size:14px">혼자서도 봇과 함께 해 볼 수 있어요</span>
+    </div>
   </div>
   <details class="panel rules" open><summary>규칙과 등패</summary><div class="rulesBody"></div></details>
   <div class="ctrls" style="justify-content:space-between">
@@ -197,6 +203,7 @@ details.panel{padding-top:8px;padding-bottom:8px}
   <div class="rbtns">
     <button class="btn big" id="rSkip">기다리지 않고 넘기기</button>
     <button class="btn" id="rStart">장사 시작</button>
+    <button class="btn ghost" id="rBot">연습 봇 추가</button>
     <button class="btn ghost" id="rLimit">응답 시간</button>
     <button class="btn ghost" id="rRound">새 게임</button>
   </div>
@@ -244,6 +251,7 @@ const ACTS = {
   swap:{n:'바꿔치기', d:'2장 더 보고 교환', role:'fox'},
   oust:{n:'쫓아내기', d:'7닢 내고 상대 등패 1장. 못 막아요', cost:7, tg:true}
 };
+const BOTS = ['엽전봇','풍등봇','호떡봇','장돌봇','주막봇','저울봇','달구지봇','엿장수봇','보따리봇'];
 const REACT = ['claim','block','bclaim'];
 const jong = w => (w.charCodeAt(w.length - 1) - 0xAC00) % 28 > 0;
 const ira = r => ROLES[r].n + (jong(ROLES[r].n) ? '이다!' : '다!');
@@ -340,7 +348,8 @@ function host(){
   const joinURL = () => base() + '?room=' + S.code;
   const fresh = c => Date.now() - c.seen < ALIVE;
   const send = (c, m) => { try { if (mc && mc.connected) mc.publish(TOP + S.code + '/c/' + c.cid, JSON.stringify(m), {qos:1}); } catch(e){} };
-  const online = () => new Set([...conns.values()].filter(c => fresh(c) && c.pid).map(c => c.pid));
+  const bots = () => Object.keys(S.players).filter(id => S.players[id].bot);
+  const online = () => new Set([...conns.values()].filter(c => fresh(c) && c.pid).map(c => c.pid).concat(bots()));
   const setNet = (cls, t) => { const n = $('#net'); n.className = 'net ' + cls; n.textContent = t; };
   if (location.protocol === 'file:') $('#fileWarn').hidden = false;
 
@@ -487,9 +496,71 @@ function host(){
   function cmd(x){
     if (x === 'start') begin();
     else if (x === 'skip') skip();
+    else if (x === 'bot') addBot();
     else if (x === 'round') newGame();
     else if (x === 'limit') { const o = [0,15,25,40]; setLimit(o[(o.indexOf(S.limit) + 1) % o.length]); }
   }
+
+  /* --- 연습 봇: 자기 패와 공개된 등패만 보고 판단 (남의 비밀 패나 더미는 보지 않음) --- */
+  let botN = -1, botAt = {};
+  const chance = p => rnd(10000) < p * 10000;
+  function botTick(){
+    if (S.phase !== 'play' || !S.step) return;
+    const now = Date.now();
+    if (botN !== S.n) { botN = S.n; botAt = {}; for (const id of S.step.wait) if (pl(id).bot) botAt[id] = now + 1100 + rnd(1500); }
+    for (const id in botAt) {
+      if (now < botAt[id]) continue;
+      delete botAt[id];
+      if (!S.step.wait.includes(id)) continue;
+      answer(id, Object.assign({n:S.n}, botMove(id))); sync(); return;
+    }
+  }
+  function botMove(id){
+    const s = S.step, P = S.P, mine = hid(id).map(c => c.r), last = mine.length === 1, have = r => mine.includes(r);
+    const per = S.order.length <= 6 ? 3 : S.order.length <= 8 ? 4 : 5;
+    const seen = r => mine.filter(x => x === r).length + S.order.reduce((t, o) => t + pl(o).cards.filter(c => c.up && c.r === r).length, 0);
+    const worth = {toad:5, cat:4, turtle:3, magpie:2, fox:1};
+    if (s.k === 'act') {
+      const foes = others(id), c = pl(id).coins, best = (f) => foes.slice().sort((a, b) => f(b) - f(a) || rnd(3) - 1)[0];
+      const strong = best(o => hid(o).length * 4 + pl(o).coins), rich = best(o => pl(o).coins);
+      const to = {snuff:strong, oust:strong, steal:rich};
+      if (c >= 10 || (c >= 7 && chance(.85))) return {x:'act', a:'oust', to:S.order.indexOf(strong)};
+      /* 있으면 자주, 없으면 가끔 허풍 */
+      const w = {wage:1, aid:1.5, rent:have('toad') ? 5 : 1, steal:pl(rich).coins < 2 ? 0 : have('magpie') ? 4 : .7,
+        snuff:c < 3 ? 0 : have('cat') ? 5 : .4, swap:have('fox') ? 1.5 : .2};
+      for (const a in w) { const r = ACTS[a].role; if (r && !have(r)) w[a] = seen(r) >= per ? 0 : last ? w[a] / 2 : w[a]; }
+      let k = rnd(10000) / 10000 * Object.values(w).reduce((x, y) => x + y, 0), a = 'wage';
+      for (const x in w) { if (k < w[x]) { a = x; break; } k -= w[x]; }
+      return {x:'act', a, to:S.order.indexOf(to[a])};
+    }
+    if (s.k === 'lose') {
+      const v = c => worth[c.r] - (mine.filter(r => r === c.r).length > 1 ? 9 : 0);
+      return {x:'lose', i:pl(id).cards.indexOf(hid(id).sort((a, b) => v(a) - v(b))[0])};
+    }
+    if (s.k === 'swap') {
+      const o = s.pool.map((r, i) => ({i, v:worth[r] - (s.pool.indexOf(r) < i ? 9 : 0)})).sort((a, b) => b.v - a.v);
+      return {x:'keep', ks:o.slice(0, mine.length).map(x => x.i)};
+    }
+    if (s.k === 'block') {
+      const blk = ACTS[P.a].blk, r = blk.find(have);
+      if (r) return chance(.92) ? {x:'block', r} : {x:'pass'};
+      const f = blk.filter(x => seen(x) < per), p = P.a === 'snuff' ? (last ? .6 : .25) : P.a === 'steal' ? .15 : .1 / s.wait.length;
+      return f.length && chance(p) ? {x:'block', r:f[rnd(f.length)]} : {x:'pass'};
+    }
+    const r = s.k === 'claim' ? ACTS[P.a].role : P.blk.role, k = seen(r);
+    if (k >= per) return {x:'chal'};
+    let p = .25 / Math.max(2, s.wait.length) + .5 * k / per;
+    if (last) p /= 2;
+    if (s.k === 'claim' && P.a === 'snuff' && P.to === id && last && !have('turtle')) p = .5;
+    return {x:chance(p) ? 'chal' : 'pass'};
+  }
+  function addBot(){
+    if (S.phase !== 'lobby') return;
+    const used = Object.values(S.players).map(p => p.name), name = BOTS.find(n => !used.includes(n));
+    if (!name || Object.keys(S.players).length >= MAXP) return toast('봇을 더 넣을 수 없어요');
+    S.players['bot' + rid(9)] = {name, bot:true, coins:0, cards:[], wins:0}; sync();
+  }
+  function dropBots(){ if (S.phase !== 'lobby') return; for (const id of bots()) delete S.players[id]; sync(); }
 
   /* --- 상태 배포: 비밀 등패는 본인에게만. pid 대신 자리 번호만 공개 --- */
   function pub(){
@@ -497,7 +568,7 @@ function host(){
     return {phase:S.phase, n:S.n, k:s && s.k, who:s && ix(s.who), wait:s ? s.wait.map(ix) : [], winner:ix(S.winner),
       turn:S.phase === 'play' ? S.turn : null, limit:S.limit, rem:S.dl ? Math.max(0, S.dl - Date.now()) : null, log:S.log.slice(-12),
       P:P && {a:P.a, by:ix(P.by), to:ix(P.to), blk:P.blk && {by:ix(P.blk.by), role:P.blk.role}},
-      players:ids.map(id => ({name:pl(id).name, on:on.has(id), wins:pl(id).wins || 0, coins:pl(id).coins || 0, cards:(pl(id).cards || []).map(c => c.up || S.phase === 'end' ? {r:c.r, up:c.up} : {r:null, up:false})}))};
+      players:ids.map(id => ({name:pl(id).name, bot:!!pl(id).bot, on:on.has(id), wins:pl(id).wins || 0, coins:pl(id).coins || 0, cards:(pl(id).cards || []).map(c => c.up || S.phase === 'end' ? {r:c.r, up:c.up} : {r:null, up:false})}))};
   }
   function view(id, g){
     const i = S.phase === 'lobby' ? Object.keys(S.players).indexOf(id) : S.order.indexOf(id), s = S.step;
@@ -516,14 +587,16 @@ function host(){
       const cid = String(d.f || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 20); if (!cid) return;
       let c = conns.get(cid); if (!c) conns.set(cid, c = {cid});
       c.seen = Date.now(); onData(c, d);
+      tick(); /* 진행자 탭이 뒤에 가려져 타이머가 느려져도 참가자 신호로 계속 진행 */
     });
     setInterval(() => {
       for (const [k, c] of conns) if (Date.now() - c.seen > 60000) conns.delete(k);
       const sig = [...online()].sort().join();
       if (sig !== lastOn) { lastOn = sig; sync(); }
     }, 3000);
-    setInterval(() => { if (S.phase === 'play' && S.dl && Date.now() > S.dl) skip(); $('#hWait').textContent = waitText(cur); }, 500);
+    setInterval(() => { tick(); $('#hWait').textContent = waitText(cur); }, 500);
   }
+  function tick(){ if (S.phase === 'play' && S.dl && Date.now() > S.dl) skip(); botTick(); }
   function onData(c, d){
     if (d.t === 'ping') return send(c, c.remote || (c.pid && S.players[c.pid]) ? {t:'pong'} : {t:c.pid ? 'gone' : 'who'});
     if (d.t === 'join') {
@@ -532,6 +605,8 @@ function host(){
         if (Object.keys(S.players).length >= 30) return send(c, {t:'full'});
         let name = String(d.name || '').trim().slice(0, 10) || '상인', b = name, k = 2;
         while (Object.values(S.players).some(p => p.name === name)) name = b + k++;
+        /* 자리가 꽉 찼으면 봇이 사람에게 자리를 내줌 */
+        if (S.phase === 'lobby' && Object.keys(S.players).length >= MAXP && bots().length) delete S.players[bots().pop()];
         S.players[pid] = {name, coins:0, cards:[], wins:0};
         toast(name + '님이 들어왔어요');
       }
@@ -549,11 +624,12 @@ function host(){
     $('#bStart').hidden = !lobby; $('#bStart').disabled = g.players.length < 2;
     $('#bSkip').hidden = g.phase !== 'play'; $('#limit').value = S.limit;
     $('#joinPanel').hidden = !lobby; $('#bJoinQR').hidden = lobby; $('#logPanel').hidden = lobby;
+    $('#botCtl').hidden = !lobby; $('#bBot').disabled = g.players.length >= MAXP; $('#bUnbot').hidden = !bots().length;
     $('#hLog').innerHTML = logHTML(g.log, 7);
     $('#pCount').textContent = `${g.players.length}명 · 접속 ${g.players.filter(p => p.on).length}명`;
     $('#seats').innerHTML = g.players.length ? g.players.map((p, i) => {
       const dead = !lobby && p.cards.every(c => c.up);
-      const st = lobby ? (i >= MAXP ? '자리가 차서 구경해요' : p.on ? '준비됐어요' : '연결이 끊겼어요') : dead ? '탈락' : g.wait.includes(i) ? '고르는 중' : '';
+      const st = lobby ? (i >= MAXP ? '자리가 차서 구경해요' : p.bot ? '연습 봇' : p.on ? '준비됐어요' : '연결이 끊겼어요') : dead ? '탈락' : g.wait.includes(i) ? '고르는 중' : '';
       return `<div class="seat ${g.turn === i ? 'turn' : ''} ${dead ? 'dead' : ''}"><header><span class="nm"><i class="dot ${p.on ? '' : 'off'}"></i>${esc(p.name)}</span>${lobby ? `<button class="link" data-kick="${i}">빼기</button>` : `<span class="coin">${p.coins}</span>`}</header>${lobby ? '' : `<div class="cs">${p.cards.map(c => card(c.r, c.up ? 'out' : '')).join('')}</div>`}<p class="st">${[st, p.wins ? p.wins + '승' : ''].filter(Boolean).join(' · ')}</p></div>`;
     }).join('') : '<p class="mut">QR을 찍고 입장하면 여기에 이름이 나타나요</p>';
   }
@@ -568,7 +644,8 @@ function host(){
     const b = e.target.closest('[data-kick]'); if (!b || S.phase !== 'lobby') return;
     delete S.players[Object.keys(S.players)[+b.dataset.kick]]; sync();
   };
-  $('#bStart').onclick = begin;
+  $('#bStart').onclick = begin; $('#bBot').onclick = addBot; $('#bUnbot').onclick = dropBots;
+  $('#selfJoin').href = joinURL();
   twice($('#bSkip'), skip); twice($('#bRound'), newGame);
   twice($('#bNew'), () => { store.set('bm-host', null); location.reload(); });
   $('#limit').onchange = e => setLimit(+e.target.value);
@@ -685,11 +762,13 @@ function remote(){
     $('#rWait').textContent = waitText(d);
     $('#rSkip').disabled = d.phase !== 'play';
     $('#rStart').disabled = d.phase !== 'lobby' || d.players.length < 2;
+    $('#rBot').disabled = d.phase !== 'lobby' || d.players.length >= MAXP;
     $('#rLimit').textContent = d.limit ? `응답 시간 ${d.limit}초` : '응답 시간 제한 없음';
   }, s => { $('#rNet').textContent = s; });
   setInterval(() => { if (st) $('#rWait').textContent = waitText(st); }, 500);
   twice($('#rSkip'), () => net.send({t:'cmd', c:'skip'}));
   $('#rStart').onclick = () => net.send({t:'cmd', c:'start'});
+  $('#rBot').onclick = () => net.send({t:'cmd', c:'bot'});
   $('#rLimit').onclick = () => net.send({t:'cmd', c:'limit'});
   twice($('#rRound'), () => net.send({t:'cmd', c:'round'}));
 }
