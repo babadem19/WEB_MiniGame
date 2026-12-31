@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>자모 추리반</title>
+<meta name="description" content="낱자마다 남는 표시를 단서로 숨은 한글 낱말을 맞히는 추리 게임">
+<meta name="theme-color" content="#2743d8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23e6f53a'/%3E%3Cpath d='M8 9h12v14M25 6v20' fill='none' stroke='%23131a3f' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 코발트색 책상 위의 흰 종이와 형광펜 두 자루.
+   낱자는 글꼴이 아니라 선으로 직접 그려서, 글자 한 칸이 초성·모음·받침 조각으로 나뉘어 보인다. */
+:root{--desk:#2743d8;--desk2:#1b31ab;--paper:#fff;--line:#c5cdf5;--ink:#131a3f;--dim:#5c658f;--yl:#e6f53a;--pk:#ff9ed2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:500 16px/1.5 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;word-break:keep-all;overflow-x:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+h1,h2,p,dl,dd,dt{margin:0}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{min-height:52px;padding:0 20px;border-radius:6px;background:#fff;font-weight:700;font-size:17px}
+.btn.main{background:var(--yl)}
+.btn.line{background:none;color:#fff;border:2px solid #fff}
+.btn:active,.key:active{transform:translateY(2px)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+
+/* 글자 한 칸 */
+.word{display:flex;gap:calc(var(--c)*.09)}
+.cell{position:relative;width:var(--c);height:var(--c);flex:none}
+.slot{position:absolute;border-radius:4px}
+.slot svg{position:absolute;inset:11%;width:78%;height:78%;overflow:visible}
+.slot path{fill:none;stroke:currentColor;stroke-width:calc(var(--c)*.068);vector-effect:non-scaling-stroke;stroke-linejoin:round}
+/* 맞음: 노랑을 꽉 채우고 실선 / 자리만 다름: 분홍 둥근 점선 / 없음: 흐린 글씨에 빗금 */
+.hit{background:var(--yl);box-shadow:inset 0 0 0 2px var(--ink)}
+.near{background:var(--pk);border-radius:38%;outline:2px dashed var(--ink);outline-offset:-2px}
+.miss{color:#737ca3;background:linear-gradient(to top right,transparent calc(50% - 1.2px),#737ca3 calc(50% - 1.2px),#737ca3 calc(50% + 1.2px),transparent calc(50% + 1.2px)),#eceffc}
+.near svg{inset:18%;width:64%;height:64%}
+.frame{box-shadow:inset 0 0 0 2px var(--line)}
+.lens{background:#fff;box-shadow:inset 0 0 0 2px var(--ink),inset 0 -5px 0 var(--ink)}
+.blank{position:absolute;inset:0;display:grid;place-items:center;border-radius:6px;box-shadow:inset 0 0 0 2px var(--line);color:var(--line);font-weight:700;font-size:calc(var(--c)*.5)}
+@media (prefers-reduced-motion:no-preference){
+  .pop{animation:pop .24s ease-out}
+  @keyframes pop{0%{transform:scaleX(.1);transform-origin:left}100%{transform:none;transform-origin:left}}
+  .shake{animation:sh .28s}
+  @keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .stamp{animation:st .3s cubic-bezier(.2,1.6,.5,1)}
+  @keyframes st{0%{transform:scale(.8);opacity:0}}
+}
+
+/* 시작 화면 */
+#home{min-height:100%;max-width:1040px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 28px;display:grid;align-content:center;justify-content:center;gap:26px;grid-template-columns:minmax(0,430px)}
+#title{display:grid;gap:10px;--c:clamp(64px,23vw,106px);color:#fff}
+#title .word{gap:12px}
+#title .hit,#title .near{color:var(--ink)}
+#title .miss{color:#c3ccff;background:linear-gradient(to top right,transparent calc(50% - 1.5px),#c3ccff calc(50% - 1.5px),#c3ccff calc(50% + 1.5px),transparent calc(50% + 1.5px)),var(--desk2)}
+.lead{color:#fff;font-size:18px;text-wrap:balance}
+.sheet{background:var(--paper);border-radius:6px;padding:16px 18px}
+.eg{--c:78px;display:grid;grid-template-columns:auto 1fr;gap:12px 18px;align-items:center}
+.eg p{grid-column:1/-1}
+.eg ul,.marks{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:15px;line-height:1.35}
+.marks li,.eg li{display:grid;grid-template-columns:26px 1fr;gap:9px;align-items:center}
+.m{position:relative;width:26px;height:26px;display:block}
+.m .slot{inset:0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts .wide{grid-column:1/-1}
+.rec{color:#fff;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}
+.rec b{font-size:19px;margin-left:5px}
+
+/* 놀이 화면 */
+#play{height:100vh;height:100dvh;min-height:560px;max-width:560px;margin:0 auto;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;padding:max(6px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));grid-template-areas:"top" "case" "tries" "pad";grid-template-columns:minmax(0,1fr)}
+#top{grid-area:top;display:flex;align-items:center;gap:12px;color:#fff;min-height:46px}
+#top .stat{line-height:1.15;font-size:13px}
+#top .stat b{display:block;font-size:19px}
+#lives{display:flex;gap:4px;margin-left:auto}
+#lives i{width:17px;height:24px;border-radius:3px;background:linear-gradient(#fff 58%,var(--pk) 58%)}
+#lives i.off{background:none;box-shadow:inset 0 0 0 2px #93a2f3}
+.ic{width:44px;height:44px;border-radius:6px;background:var(--desk2);display:grid;place-items:center;flex:none}
+.ic svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#case{grid-area:case;background:var(--paper);border-radius:6px;padding:11px 12px;display:flex;gap:14px;align-items:center;min-width:0}
+#info{min-width:0;font-size:15px;line-height:1.35}
+#info b{font-size:17px}
+#info .mean{display:block;font-size:14px}
+#triesBox{grid-area:tries;display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px;min-height:0}
+#say{color:#fff;font-size:15px;line-height:1.35;min-height:21px}
+#tries{display:grid;gap:7px;min-height:0;list-style:none;margin:0;padding:0}
+#tries li{position:relative;background:var(--paper);border-radius:5px;display:grid;place-items:center;min-height:0;min-width:0;padding-left:16px}
+#tries.mid li{padding:0}
+#tries li::before{content:attr(data-n);position:absolute;left:6px;top:3px;font-size:13px;font-weight:700;color:var(--dim)}
+#tries li.wait{background:var(--desk2)}
+#tries li.wait::before{color:#c3ccff}
+#tries li.now{box-shadow:0 0 0 3px var(--yl)}
+#pad{grid-area:pad;display:grid;gap:7px}
+#keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.key{position:relative;height:46px;background:#fff;border-radius:5px;font-weight:700;display:grid;place-items:center}
+.key svg{width:24px;height:24px;overflow:visible}
+.key path{fill:none;stroke:currentColor;stroke-width:3.2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.key.hit{background:var(--yl)}
+.key.near{background:var(--pk);border-radius:20px}
+.key.miss{color:#b4bff5;background:linear-gradient(to top right,transparent calc(50% - 1px),#8493ea calc(50% - 1px),#8493ea calc(50% + 1px),transparent calc(50% + 1px)),var(--desk2)}
+.key.fn{background:var(--ink);color:#fff;font-size:15px}
+.key.fn[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:7px}
+.row .btn{min-height:50px;padding:0 6px;font-size:16px;line-height:1.2}
+.row .help{background:var(--ink);color:#fff}
+.row small{display:block;font-size:13px;font-weight:500}
+#res{grid-area:pad;background:var(--paper);border-radius:6px;padding:18px;display:grid;gap:9px;align-content:center;min-height:266px}
+#res h2{font-size:29px;line-height:1.2}
+#res .pts{font-weight:700}
+#res .tag{justify-self:start;padding:2px 11px;font-weight:700}
+#res .btn{background:var(--ink);color:#fff}
+
+/* 끝 화면, 수첩 */
+.page{max-width:760px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:16px}
+.page>h1,.bar h1{color:#fff;font-size:32px;line-height:1.2}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#over{max-width:460px;min-height:100%;align-content:center}
+.big{font-size:60px;line-height:1;font-weight:700}
+.nums{display:grid;grid-template-columns:auto 1fr;gap:5px 18px}
+.nums dd{font-weight:700;text-align:right}
+#book h2{color:#fff;font-size:18px;margin-bottom:6px}
+#book dl{background:#fff;border-radius:6px;padding:4px 16px}
+#book dl div{display:grid;grid-template-columns:84px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+#book dl div:last-child{border:0}
+#book dt{font-weight:700}
+dialog{border:0;border-radius:8px;padding:22px;width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(13,20,70,.72)}
+dialog h2{font-size:23px;margin-bottom:10px}
+dialog .btn{width:100%;background:var(--ink);color:#fff;margin-top:10px}
+dialog .btn.soft{background:#eceffc;color:var(--ink)}
+dialog .tips{margin:14px 0 4px;padding-left:20px;display:grid;gap:6px;font-size:15px}
+.rule-eg{--c:78px;margin:12px 0}
+
+@media (max-width:379px){.eg{--c:56px;gap:10px 14px}#title{--c:70px}#home{padding-top:20px}}
+/* 넓은 화면: 왼쪽은 종이, 오른쪽은 자판 */
+@media (min-width:900px) and (min-height:561px){
+  #home{grid-template-columns:minmax(0,440px) minmax(0,420px);column-gap:70px;align-items:center}
+  #title{--c:124px}
+  #home .left{display:grid;gap:26px}
+  #home .right{display:grid;gap:18px}
+  #play{max-width:1120px;grid-template-columns:minmax(0,1fr) 430px;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top top" "case pad" "tries pad";column-gap:34px;row-gap:14px;padding-top:18px;padding-bottom:26px;max-height:860px}
+  #pad,#res{align-self:center}
+  .key{height:56px}.key svg{width:29px;height:29px}
+  .row .btn{min-height:58px}
+}
+@media (max-width:899px),(max-height:560px){#home .left,#home .right{display:grid;gap:18px}}
+/* 가로로 누인 폰: 숨은 낱말, 적은 낱말, 자판을 나란히 */
+@media (orientation:landscape) and (max-height:560px){
+  #home{grid-template-columns:minmax(0,300px) minmax(0,440px);gap:28px;padding-block:14px}
+  #title{--c:78px}
+  .sheet.eg{padding:12px 14px}
+  .eg{--c:70px;gap:8px 16px}
+  #home .left,#home .right{gap:12px}
+  .btn{min-height:46px}
+  #play{height:100dvh;min-height:350px;max-width:1000px;grid-template-columns:minmax(0,156px) minmax(0,1fr) minmax(0,340px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top top" "case tries pad";gap:5px 10px;padding:4px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+  #case{flex-direction:column;align-items:flex-start;justify-content:center;gap:10px}
+  #pad{align-content:space-between;gap:5px}
+  .key{height:max(44px,calc((100dvh - 146px)/4))}
+  .row .btn{min-height:46px;font-size:15px}
+  #res{min-height:0;padding:14px}
+}
+</style>
+</head>
+<body>
+<main id="home">
+  <div class="left">
+    <h1 id="title" aria-label="자모 추리반"></h1>
+    <p class="lead">낱자마다 남는 표시를 단서로 숨은 낱말을 찾아요.</p>
+    <p class="rec" id="rec"></p>
+  </div>
+  <div class="right">
+    <section class="sheet eg" aria-label="규칙">
+      <p>숨은 낱말이 <b>학교</b>일 때 <b>고기</b>라고 적으면</p>
+      <div id="eg1"></div>
+      <ul class="marksHere"></ul>
+    </section>
+    <div class="acts">
+      <button class="btn main wide" id="bGo">시작하기</button>
+      <button class="btn line wide" id="bNew" hidden>처음부터 새로 하기</button>
+      <button class="btn line" id="bBook">낱말 수첩</button>
+      <button class="btn line" id="bSnd1"></button>
+    </div>
+  </div>
+</main>
+
+<main id="play" hidden>
+  <header id="top">
+    <h1 class="sr">자모 추리반</h1>
+    <div class="stat">문제<b id="sN"></b></div>
+    <div class="stat">점수<b id="sS"></b></div>
+    <div id="lives" role="img"></div>
+    <button class="ic" id="bSnd2"></button>
+    <button class="ic" id="bMenu" aria-label="잠깐 멈추고 메뉴 보기"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </header>
+  <section id="case" aria-label="숨은 낱말"><div id="mask"></div><div id="info"></div></section>
+  <section id="triesBox" aria-label="적은 낱말"><p id="say" aria-live="polite"></p><ol id="tries"></ol></section>
+  <section id="pad" aria-label="자판">
+    <div id="keys"></div>
+    <div class="row">
+      <button class="btn help" id="hMean"></button>
+      <button class="btn help" id="hOpen"></button>
+      <button class="btn main" id="bOk">확인</button>
+    </div>
+  </section>
+  <section id="res" hidden></section>
+</main>
+
+<main id="over" class="page" hidden></main>
+<main id="book" class="page" hidden></main>
+
+<dialog id="menu" aria-labelledby="mT">
+  <h2 id="mT">잠깐 멈춤</h2>
+  <p>하던 문제는 저절로 저장돼요.</p>
+  <button class="btn" id="mGo">계속하기</button>
+  <button class="btn soft" id="mRule">규칙 보기</button>
+  <button class="btn soft" id="mHome">첫 화면으로</button>
+</dialog>
+<dialog id="rule" aria-labelledby="rT">
+  <h2 id="rT">규칙</h2>
+  <p>숨은 낱말이 <b>학교</b>일 때 <b>고기</b>라고 적으면 이렇게 표시돼요.</p>
+  <div class="rule-eg" id="eg2"></div>
+  <ul class="marksHere marks"></ul>
+  <ul class="tips">
+    <li>글자 수만 맞으면 돼요. 사전에 없는 말을 적어도 괜찮아요.</li>
+    <li>받침 ㄱ과 첫소리 ㄱ은 자리가 다른 같은 낱자예요.</li>
+    <li>ㅘ는 ㅗ와 ㅏ, ㄺ은 ㄹ과 ㄱ으로 나누어 봐요. ㄲ, ㅐ, ㅔ는 하나로 봐요.</li>
+    <li>실마리를 쓰면 뜻을 보거나 낱자 하나를 열 수 있어요. 다섯 문제를 맞힐 때마다 하나씩 더 생겨요.</li>
+    <li>못 맞히면 지우개가 하나 줄고, 세 개를 다 쓰면 끝나요.</li>
+  </ul>
+  <button class="btn" id="rGo">알겠어요</button>
+</dialog>
+
+<script>
+'use strict';
+/* 낱말 목록: 묶음 A 쉬운 두 글자, B 두 글자, C 어려운 두 글자, D 세 글자, E 어려운 세 글자 */
+const RAW=`
+#A
+나무|자연|줄기와 가지가 단단하게 자라는 여러해살이 식물
+바다|자연|짠물이 넓게 이어져 지구 겉면의 대부분을 덮은 곳
+구름|자연|작은 물방울이나 얼음 알갱이가 모여 하늘에 떠 있는 것
+하늘|자연|땅 위로 끝없이 펼쳐진 넓은 공간
+바람|자연|기압 차이 때문에 움직이는 공기의 흐름
+모래|자연|돌이 아주 잘게 부서진 알갱이
+이슬|자연|밤사이 공기 속 수증기가 풀잎 따위에 맺힌 물방울
+파도|자연|바람을 받아 출렁이는 바닷물의 움직임
+우유|먹거리|소의 젖을 살균해서 마시는 흰 음료
+고기|먹거리|음식으로 먹는 동물의 살
+두부|먹거리|콩물을 끓여 간수로 굳힌 부드러운 음식
+국수|먹거리|밀가루 따위를 반죽해 가늘고 길게 뽑은 음식
+김치|먹거리|배추나 무를 소금에 절여 양념해 익힌 음식
+만두|먹거리|얇은 밀가루 피에 소를 넣어 빚은 음식
+포도|먹거리|작고 둥근 알이 송이로 달리는 과일
+사과|먹거리|가을에 익는 둥글고 아삭한 과일
+수박|먹거리|초록 껍질에 검은 줄무늬가 있는 여름 과일
+감자|먹거리|땅속줄기에 녹말이 많아 삶거나 튀겨 먹는 채소
+고추|먹거리|빨갛게 익으면 말려서 매운 양념으로 쓰는 열매
+오이|먹거리|길쭉하고 물이 많은 초록색 열매채소
+토끼|동식물|귀가 길고 뒷다리로 깡충깡충 뛰는 동물
+사자|동식물|수컷 목둘레에 갈기가 있는 맹수
+여우|동식물|주둥이가 뾰족하고 꼬리가 북슬북슬한 갯과 동물
+거미|동식물|다리가 여덟 개이고 줄을 쳐서 먹이를 잡는 동물
+나비|동식물|넓은 날개로 날며 꽃의 꿀을 빠는 곤충
+오리|동식물|부리가 넓적하고 물갈퀴가 있는 새
+고래|동식물|바다에 살지만 허파로 숨 쉬는 큰 젖먹이 동물
+기린|동식물|목과 다리가 아주 긴 초식 동물
+개미|동식물|땅속에 집을 짓고 무리 지어 사는 작은 곤충
+제비|동식물|봄에 우리나라로 와 처마 밑에 둥지를 트는 여름 철새
+가위|물건|두 날을 엇갈려 종이나 천을 자르는 도구
+지도|물건|땅의 모습을 줄여 약속된 기호로 나타낸 그림
+모자|물건|머리에 써서 햇빛을 가리거나 멋을 내는 것
+시계|물건|시간을 재거나 알려 주는 기구
+의자|물건|사람이 걸터앉는 데 쓰는 가구
+우산|물건|비가 올 때 펴서 머리 위를 가리는 것
+거울|물건|빛을 되비추어 얼굴이나 모습을 보여 주는 물건
+베개|물건|누울 때 머리를 괴는 물건
+안경|물건|눈이 잘 보이도록 코와 귀에 걸쳐 쓰는 물건
+연필|물건|나무 자루 속에 흑연 심을 넣은 필기도구
+비누|물건|물에 녹아 거품을 내며 때를 없애는 것
+수건|물건|얼굴이나 몸의 물기를 닦는 천
+기차|물건|철길 위를 여러 칸이 이어져 달리는 탈것
+학교|공부|선생님과 학생이 모여 배우고 가르치는 기관
+교실|공부|수업을 하는 방
+시험|공부|문제를 풀어 실력을 알아보는 일
+숙제|공부|수업이 끝난 뒤 집에서 하도록 내준 과제
+친구|사람|가깝게 오래 사귄 사람
+어깨|몸|목 아래에서 팔이 시작되는 부분
+허리|몸|갈비뼈와 엉덩이 사이의 잘록한 부분
+도시|곳|사람이 많이 모여 살고 건물이 빽빽한 지역
+시장|곳|여러 가게가 모여 물건을 사고파는 데
+공원|곳|누구나 쉬고 산책하도록 가꾸어 놓은 넓은 터
+극장|곳|연극이나 영화를 볼 수 있게 만든 건물
+노래|놀이|가락에 말을 붙여 목소리로 부르는 음악
+#B
+눈물|마음|슬프거나 아주 기쁠 때 눈에서 흐르는 것
+웃음|마음|기쁘거나 재미있을 때 짓는 표정이나 내는 소리
+용기|마음|겁내지 않는 씩씩한 기운
+희망|마음|앞일이 잘될 수 있다고 기대하는 것
+약속|생활|앞으로 할 일을 상대와 미리 정해 둠
+행복|마음|생활에서 충분한 만족과 기쁨을 느끼는 상태
+걱정|마음|안심이 되지 않아 속을 태움
+비밀|생활|남에게 알리지 않고 숨기는 일
+추억|마음|지나간 일을 돌이켜 생각함
+별빛|자연|밤하늘 천체들이 내는 은은한 빛
+달빛|자연|밤하늘에 뜬 지구의 위성에서 비쳐 오는 빛
+햇살|자연|해에서 나오는 빛의 줄기
+안개|자연|작은 물방울이 땅 가까이에 연기처럼 부옇게 떠 있는 현상
+번개|자연|구름에서 전기가 흐르며 번쩍이는 불꽃
+천둥|자연|번쩍이는 불꽃에 뒤따라 하늘이 요란하게 울리는 소리
+노을|자연|해가 뜨거나 질 때 하늘이 붉게 물드는 현상
+단풍|자연|가을에 나뭇잎이 붉거나 누렇게 바뀌는 현상
+계곡|자연|물이 흐르는 산골짜기
+폭포|자연|절벽에서 곧장 쏟아져 내리는 물줄기
+화산|자연|땅속 마그마가 뿜어 나와 생긴 산
+지진|자연|땅속의 힘 때문에 땅이 흔들리는 현상
+태풍|자연|거센 비바람을 몰고 오는 열대 저기압
+얼음|자연|물이 차가워져 단단하게 굳은 것
+들판|자연|편평하고 넓게 트인 땅
+갯벌|자연|썰물 때 드러나는 바닷가의 넓고 질퍽한 땅
+문장|말과 글|생각이나 느낌을 완결해서 나타내는 말의 단위
+속담|말과 글|예부터 전해 오는 짧고 교훈적인 말
+사전|말과 글|낱말을 순서대로 싣고 뜻을 풀이한 책
+일기|말과 글|그날 겪은 일과 느낌을 적은 글
+편지|말과 글|안부나 소식을 적어 상대에게 보내는 글
+축구|놀이|열한 명이 한 팀이 되어 발로 공을 차 골을 넣는 경기
+농구|놀이|높이 달린 바스켓에 공을 던져 넣는 경기
+야구|놀이|방망이로 공을 치고 베이스를 도는 경기
+수영|놀이|물속에서 팔다리를 움직여 나아가는 운동
+씨름|놀이|샅바를 잡고 상대를 넘어뜨리는 우리 고유의 경기
+떡국|먹거리|가래떡을 썰어 맑은장국에 끓인 설날 음식
+김밥|먹거리|밥과 여러 속 재료를 넣고 돌돌 말아 썬 음식
+찌개|먹거리|국물을 바특하게 잡아 여러 재료를 넣고 끓인 반찬
+튀김|먹거리|재료에 옷을 입혀 끓는 기름에 익힌 음식
+냉면|먹거리|찬 육수나 양념에 메밀국수 따위를 말거나 비빈 음식
+딸기|먹거리|겉에 깨 같은 씨가 박힌 붉은 열매
+참외|먹거리|노란 껍질에 흰 줄이 있는 달콤한 여름 열매
+열쇠|물건|잠긴 것을 여는 데 쓰는 쇠붙이
+책상|물건|앉아서 글을 읽거나 쓸 때 앞에 놓는 상
+칠판|물건|분필로 글씨를 쓰는 넓은 판
+공책|물건|글씨를 쓰도록 빈 종이를 묶은 것
+지갑|물건|돈이나 카드를 넣어 다니는 작은 물건
+장갑|물건|추위를 막거나 다치지 않으려고 손에 끼는 것
+양말|물건|맨발에 신도록 실로 짠 것
+급식|공부|학교 같은 곳에서 끼니를 주는 일
+발표|공부|여러 사람 앞에서 생각이나 결과를 드러내어 알림
+방학|공부|한 학기가 끝나고 얼마 동안 수업을 쉬는 일
+손톱|몸|손가락 끝을 덮은 단단한 부분
+눈썹|몸|눈두덩 위에 가로로 난 짧은 털
+무릎|몸|넓적다리와 정강이 사이 관절의 앞부분
+늑대|동식물|개와 비슷하게 생겨 무리 지어 사냥하는 야생 동물
+염소|동식물|뿔과 턱수염이 있고 풀을 뜯어 먹는 가축
+참새|동식물|갈색 깃에 짹짹 우는 작은 텃새
+꿀벌|동식물|꽃에서 달콤한 먹이를 모아 벌집에 저장하는 곤충
+벚꽃|동식물|봄에 연분홍이나 흰색으로 한꺼번에 피는 꽃
+골목|곳|큰길에서 들어가 동네 안을 이리저리 통하는 좁은 길
+병원|곳|아픈 사람을 진찰하고 치료하는 데
+#C
+윤슬|자연|햇빛이나 달빛에 비치어 반짝이는 잔물결
+여울|자연|바닥이 얕거나 폭이 좁아 물살이 세게 흐르는 곳
+서리|자연|수증기가 땅이나 물체 겉에 하얗게 얼어붙은 것
+우박|자연|큰 물방울이 갑자기 찬 기운을 만나 얼어 떨어지는 덩어리
+밀물|자연|바닷물이 육지 쪽으로 들어와 수면이 높아지는 현상
+썰물|자연|바닷물이 바다 쪽으로 빠져 수면이 낮아지는 현상
+물결|자연|물이 움직여 그 표면이 올라갔다 내려왔다 하는 모양
+새벽|생활|먼동이 트려 할 무렵
+그늘|자연|빛이 가려져 어두워진 부분
+보람|마음|어떤 일을 한 뒤에 얻는 좋은 결과나 만족감
+설렘|마음|마음이 가라앉지 않고 들떠서 두근거림
+슬기|마음|사리를 바르게 판단하고 일을 잘 처리하는 재능
+끈기|마음|쉽게 단념하지 않고 견디어 나가는 기운
+배짱|마음|조금도 굽히지 않고 버티는 태도
+눈치|마음|남의 속마음을 그때그때 알아채는 힘
+재치|마음|일을 빠르고 능란하게 해내는 눈썰미나 말솜씨
+쾌감|마음|상쾌하고 즐거운 느낌
+귀띔|말과 글|상대가 알아차리도록 슬그머니 미리 일러 줌
+낱말|말과 글|따로 떨어져 쓰일 수 있는 말의 가장 작은 단위, 단어
+쪽지|말과 글|짧은 글을 적은 작은 종이
+돌담|곳|크고 작은 돌로 쌓은 울타리
+뒤뜰|곳|집채의 뒤쪽에 있는 마당
+뒷산|곳|집이나 마을의 등 쪽에 있는 산
+왼쪽|곳|북쪽을 보고 섰을 때 서쪽과 같은 방향
+꽃잎|동식물|꽃을 이루는 낱낱의 얇은 조각
+뿌리|동식물|땅속으로 뻗어 물과 양분을 빨아올리는 부분
+씨앗|동식물|심으면 싹이 트는 단단한 알맹이
+열매|동식물|꽃이 수정된 뒤 씨방이 자라서 생기는 것
+깻잎|먹거리|향이 진해 쌈이나 장아찌로 먹는 들깨의 잎
+햅쌀|먹거리|그해에 새로 거둔 쌀
+쫄면|먹거리|굵고 질긴 국수에 채소와 매콤한 양념을 비빈 음식
+뚜껑|물건|그릇이나 상자의 아가리를 덮는 것
+빨대|물건|음료를 입으로 빨아올리는 가는 대롱
+찻잔|물건|녹차나 홍차 따위를 따라 마시는 잔
+촛불|물건|초의 심지에 붙인 불
+빗물|자연|하늘에서 내려 고이거나 흐르는 물
+쐐기|물건|틈에 박아 벌리거나 단단히 고정하는 뾰족한 조각
+얼룩|생활|바탕에 다른 빛깔의 점이나 줄이 섞인 자국
+궤도|공부|행성이나 위성이 다른 천체 둘레를 도는 길
+중력|공부|지구가 물체를 끌어당기는 힘
+확률|공부|어떤 일이 일어날 가능성을 수로 나타낸 것
+증발|공부|액체가 표면에서 기체로 변하는 현상
+관찰|공부|사물이나 현상을 주의하여 자세히 살펴봄
+실험|공부|이론이 맞는지 실제로 해 보고 알아보는 일
+넓이|공부|평면이 차지하는 공간의 크기
+옛날|생활|지난 지 꽤 오래된 때
+환호|생활|기뻐서 큰 소리로 부르짖음
+의외|생활|전혀 생각이나 예상을 하지 못함
+훼방|생활|남의 일을 잘못되게 방해함
+#D
+무지개|자연|비 온 뒤 해의 반대쪽 하늘에 나타나는 일곱 빛깔 띠
+은하수|자연|맑은 밤하늘에 흰 띠처럼 길게 보이는 별 무리
+함박눈|자연|굵고 탐스럽게 펑펑 내리는 눈
+소나기|자연|갑자기 세차게 쏟아지다 곧 그치는 비
+고드름|자연|처마 끝에서 물이 흘러내리다 길게 얼어붙은 것
+지우개|물건|연필로 쓴 글씨를 문질러 없애는 물건
+자전거|물건|두 발로 발판을 밟아 바퀴를 굴리는 탈것
+비행기|물건|날개와 엔진으로 하늘을 나는 탈것
+냉장고|물건|음식을 차게 두어 상하지 않게 하는 기계
+색연필|물건|심에 물감을 섞어 여러 빛깔이 나는 필기구
+교과서|공부|학교 수업에 쓰려고 엮은 책
+계산기|물건|버튼을 눌러 셈을 하는 기계
+컴퓨터|물건|프로그램으로 정보를 처리하는 전자 기계
+손수건|물건|주머니에 넣어 다니며 땀을 닦는 작은 천
+신호등|물건|불빛으로 멈춤과 지나감을 알리는 장치
+가로등|물건|밤길을 밝히려고 길가에 세운 등
+도서관|곳|많은 책을 모아 두고 읽거나 빌리게 하는 시설
+운동장|곳|체육이나 경기를 하도록 마련한 넓은 마당
+체육관|곳|실내에서 여러 경기를 할 수 있게 지은 건물
+놀이터|곳|미끄럼틀과 그네가 있어 아이들이 노는 데
+동물원|곳|여러 짐승을 기르며 사람들에게 보여 주는 시설
+박물관|곳|역사와 예술에 관한 자료를 모아 전시하는 시설
+우체국|곳|편지와 소포를 부칠 수 있는 기관
+지하철|물건|도시의 땅속에 철길을 놓아 다니는 전동 열차
+선생님|사람|학생을 가르치는 사람을 높여 부르는 말
+떡볶이|먹거리|가래떡에 양념과 채소를 넣어 볶거나 끓인 간식
+옥수수|먹거리|긴 자루에 알갱이가 줄지어 박힌 곡식
+고구마|먹거리|덩이뿌리가 달아 굽거나 쪄 먹는 작물
+바나나|먹거리|노란 껍질을 벗겨 먹는 길쭉한 열대 과일
+토마토|먹거리|붉게 익고 즙이 많은 열매채소
+비빔밥|먹거리|나물과 고기, 고추장을 넣고 섞어 먹는 밥
+볶음밥|먹거리|밥에 여러 재료를 넣고 기름에 익힌 음식
+미역국|먹거리|생일에 즐겨 먹는 바닷말로 끓인 국
+고양이|동식물|야옹 울고 발톱을 감출 수 있는 반려동물
+강아지|동식물|개의 새끼
+호랑이|동식물|누런 털에 검은 줄무늬가 있는 큰 맹수
+코끼리|동식물|긴 코와 큰 귀를 지닌, 땅에서 가장 큰 동물
+다람쥐|동식물|등에 줄무늬가 있고 볼에 도토리를 담는 동물
+개구리|동식물|올챙이가 자라서 되는, 잘 뛰는 양서류
+거북이|동식물|등딱지가 단단하고 걸음이 느린 동물
+잠자리|동식물|두 쌍의 얇은 날개와 큰 겹눈이 있는 곤충
+까마귀|동식물|온몸이 검고 까악까악 우는 새
+민들레|동식물|노란 꽃이 지면 솜털 달린 씨가 바람에 날리는 풀
+진달래|동식물|이른 봄 잎보다 먼저 분홍 꽃이 피는 나무
+개나리|동식물|이른 봄 노란 꽃이 가지에 줄지어 피는 나무
+소나무|동식물|잎이 바늘처럼 가늘고 늘 푸른 나무
+눈사람|놀이|겨울에 하얀 덩이를 굴려 사람 모양으로 만든 것
+줄넘기|놀이|긴 끈의 양 끝을 잡고 돌리며 뛰어넘는 운동
+태권도|놀이|손과 발로 지르고 차는, 우리나라에서 나온 무술
+윷놀이|놀이|네 개의 나무 막대를 던져 말을 움직이는 설날 놀이
+손가락|몸|손끝의 다섯 개로 갈라진 부분
+팔꿈치|몸|팔의 위아래 마디가 붙은 관절의 바깥쪽
+눈동자|몸|눈알 한가운데 빛이 들어가는 부분
+목소리|몸|사람이 목구멍으로 내는 소리
+#E
+실마리|생활|일이나 사건을 풀어 나갈 수 있는 첫머리
+메아리|자연|산에서 외친 소리가 부딪혀 되울려 오는 것
+나이테|동식물|나무를 자른 면에 해마다 하나씩 생기는 둥근 무늬
+꽹과리|물건|풍물놀이에 쓰는, 채로 치는 작은 놋쇠 타악기
+뙤약볕|자연|여름날에 강하게 내리쬐는 몹시 뜨거운 볕
+넋두리|말과 글|불만이나 불평을 길게 늘어놓으며 하소연하는 말
+값어치|생활|일정한 값에 해당하는 분량이나 가치
+맞춤법|말과 글|말을 글자로 바르게 적는 규칙
+해돋이|자연|아침에 태양이 막 솟아오르는 때, 또는 그 현상
+외톨이|사람|기댈 데 없이 혼자인 사람
+뒤풀이|놀이|행사나 일을 마친 뒤 함께 모여 노는 일
+찌꺼기|생활|쓸 만한 것을 골라낸 뒤에 남은 것
+회오리|자연|나선 모양으로 빙빙 돌며 일어나는 공기의 움직임
+반딧불|자연|여름밤에 작은 곤충의 꽁무니에서 나오는 빛
+베짱이|동식물|여름과 가을 풀밭에서 우는 여칫과의 곤충
+돌고래|동식물|주둥이가 길고 영리한, 바다의 젖먹이 동물
+길잡이|사람|앞에서 가야 할 방향을 이끌어 주는 사람이나 사물
+마무리|생활|일의 끝맺음
+나들이|놀이|집을 떠나 가까운 곳에 잠시 다녀오는 일
+잠꼬대|말과 글|자면서 자기도 모르게 중얼거리는 말
+말다툼|말과 글|서로 옳고 그름을 따지며 말로 싸우는 일
+헛걸음|생활|목적을 이루지 못하고 괜히 다녀온 일
+첫걸음|생활|어떤 일을 시작하는 맨 처음
+발자국|생활|걸어간 자리에 남은 모양
+지름길|곳|멀리 돌지 않고 가깝게 질러 통하는 길
+오솔길|곳|폭이 좁고 호젓한 길
+갈림길|곳|여러 방향으로 나뉜 길
+옹달샘|곳|물이 솟는 작고 오목한 샘
+현미경|물건|아주 작은 물체를 확대해서 보는 기구
+망원경|물건|멀리 있는 물체를 크게 보는 기구
+온도계|물건|차갑고 뜨거운 정도를 재는 기구
+나침반|물건|자석 바늘로 동서남북을 알려 주는 기구
+광합성|공부|식물이 빛으로 물과 이산화 탄소에서 양분을 만드는 작용
+쌍둥이|사람|한 어머니에게서 한꺼번에 태어난 두 아이
+멋쟁이|사람|옷차림이나 몸가짐이 세련된 사람
+자부심|마음|자기의 가치나 능력을 믿고 당당히 여기는 마음
+호기심|마음|새롭고 신기한 것을 알고 싶어 하는 마음
+책임감|마음|맡은 일을 중요하게 여겨 끝까지 해내려는 마음
+자신감|마음|해낼 수 있다고 스스로 굳게 믿는 느낌
+땀방울|몸|더울 때 살갗에 동그랗게 맺히는 것
+콧노래|놀이|입을 다문 채 코로 소리 내어 부르는 가락
+설거지|생활|먹고 난 뒤 그릇을 씻어 정리하는 일
+곱빼기|먹거리|음식 두 그릇의 몫을 한 그릇에 담은 분량
+육개장|먹거리|소고기를 삶아 찢어 넣고 얼큰하게 끓인 국
+깍두기|먹거리|무를 네모나게 썰어 고춧가루에 버무린 김치
+찹쌀떡|먹거리|찰기 있는 쌀로 만들어 속에 팥소를 넣은 떡
+깨달음|마음|생각하고 궁리한 끝에 참된 이치를 알게 됨
+어리광|마음|귀여움을 받으려고 어린아이처럼 구는 짓
+`;
+const POOL={},DICT={};
+{let g='';for(const l of RAW.trim().split('\n')){if(l[0]==='#'){g=l[1];POOL[g]=[];continue}
+  const [w,cat,mean]=l.split('|');POOL[g].push(w);DICT[w]={w,cat,mean,g}}}
+
+/* ---------- 한글 ---------- */
+const CHO=[...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'],JUNG=[...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'],
+JONG=['',...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+const VMIX={ㅗㅏ:'ㅘ',ㅗㅐ:'ㅙ',ㅗㅣ:'ㅚ',ㅜㅓ:'ㅝ',ㅜㅔ:'ㅞ',ㅜㅣ:'ㅟ',ㅡㅣ:'ㅢ'},
+TMIX={ㄱㅅ:'ㄳ',ㄴㅈ:'ㄵ',ㄴㅎ:'ㄶ',ㄹㄱ:'ㄺ',ㄹㅁ:'ㄻ',ㄹㅂ:'ㄼ',ㄹㅅ:'ㄽ',ㄹㅌ:'ㄾ',ㄹㅍ:'ㄿ',ㄹㅎ:'ㅀ',ㅂㅅ:'ㅄ'};
+const inv=o=>Object.fromEntries(Object.entries(o).map(([a,b])=>[b,a]));
+const VSPL=inv(VMIX),TSPL=inv(TMIX);
+const isV=k=>JUNG.includes(k);
+/* 누른 낱자들을 글자로 모은다. 지우기는 마지막 낱자를 빼고 다시 모으면 된다 */
+function compose(keys){
+  const out=[];let c=null;const push=()=>{out.push(c);c=null};
+  for(const k of keys){
+    if(!isV(k)){
+      if(c&&c.L&&c.V&&!c.T&&JONG.includes(k)){c.T=k;continue}
+      if(c&&c.T&&TMIX[c.T+k]){c.T=TMIX[c.T+k];continue}
+      if(c)push();c={L:k};
+    }else{
+      if(!c){c={V:k};continue}
+      if(!c.V){c.V=k;continue}
+      if(c.T){let l=c.T;if(TSPL[l]){c.T=TSPL[l][0];l=TSPL[l][1]}else c.T='';push();c={L:l,V:k};continue}
+      if(VMIX[c.V+k]){c.V=VMIX[c.V+k];continue}
+      push();c={V:k};
+    }
+  }
+  if(c)push();return out;
+}
+const whole=s=>s.L&&s.V;
+const join=s=>String.fromCharCode(0xAC00+(CHO.indexOf(s.L)*21+JUNG.indexOf(s.V))*28+JONG.indexOf(s.T||''));
+function split(ch){const n=ch.charCodeAt(0)-0xAC00;return{L:CHO[n/588|0],V:JUNG[(n%588)/28|0],T:JONG[n%28]}}
+/* 자리: L 첫소리, H 가로 모음, V 세로 모음, T 받침, U 겹받침의 둘째 */
+function parts(s,i){
+  const r=[];if(s.L)r.push(['L',s.L]);
+  if(s.V)for(const v of VSPL[s.V]||s.V)r.push(['ㅗㅛㅜㅠㅡ'.includes(v)?'H':'V',v]);
+  if(s.T){const t=TSPL[s.T]||s.T;r.push(['T',t[0]]);if(t[1])r.push(['U',t[1]])}
+  return r.map(([p,j])=>({k:i+p,i,p,j}));
+}
+const slotsOf=w=>[...w].flatMap((c,i)=>parts(split(c),i));
+/* 채점: 자리까지 맞은 것을 먼저 빼고, 남은 낱자 수만큼만 '자리만 다름'을 준다 */
+function judge(guess,answer){
+  const g=slotsOf(guess),a=slotsOf(answer),at={},left={};
+  for(const x of a)at[x.k]=x.j;
+  for(const x of g)if(at[x.k]===x.j){x.m='hit';delete at[x.k]}
+  for(const k in at)left[at[k]]=(left[at[k]]||0)+1;
+  for(const x of g)if(!x.m){if(left[x.j]>0){x.m='near';left[x.j]--}else x.m='miss'}
+  return g;
+}
+
+/* ---------- 낱자 그림 (100×100 칸에 늘려 그림) ---------- */
+const J={ㄱ:'M10 14H88V94',ㄴ:'M14 8V86H92',ㄷ:'M90 14H14V86H92',ㄹ:'M12 10H86V48H14V90H92',ㅁ:'M14 12H86V88H14Z',ㅂ:'M14 6V90H86V6M14 48H86',
+ㅅ:'M50 6C48 46 34 74 8 94M50 38C56 64 70 82 92 94',ㅇ:'M50 10C76 10 90 28 90 50S76 90 50 90 10 72 10 50 24 10 50 10Z',ㅈ:'M10 14H90M50 14C48 50 34 78 8 94M50 46C56 68 70 84 92 94',
+ㅊ:'M34 4H66M10 28H90M50 28C48 58 34 82 8 96M50 56C56 74 70 88 92 96',ㅋ:'M10 12H88V94M12 50H88',ㅌ:'M90 10H14V90H92M14 50H86',ㅍ:'M8 14H92M32 14V86M68 14V86M6 86H94',
+ㅎ:'M32 4H68M8 26H92M50 42C68 42 78 54 78 68S68 95 50 95 22 82 22 68 32 42 50 42Z',
+ㅏ:'M34 2V98M34 48H92',ㅑ:'M34 2V98M34 32H92M34 64H92',ㅓ:'M68 2V98M8 48H68',ㅕ:'M68 2V98M8 32H68M8 64H68',ㅣ:'M50 2V98',ㅐ:'M22 6V94M80 2V98M22 48H80',ㅔ:'M50 6V94M88 2V98M4 48H50',
+ㅒ:'M22 6V94M80 2V98M22 34H80M22 62H80',ㅖ:'M50 6V94M88 2V98M4 34H50M4 62H50',
+ㅗ:'M2 82H98M50 12V82',ㅛ:'M2 82H98M32 12V82M68 12V82',ㅜ:'M2 22H98M50 22V92',ㅠ:'M2 22H98M32 22V92M68 22V92',ㅡ:'M2 50H98'};
+const half=(d,dx)=>{ // 쌍자음: 가로로 절반 줄여 두 번
+  let ax=true;return d.replace(/([MLHVCSZ])|(-?\d+)/g,(m,c,n)=>{if(c){half.c=c;ax=c!=='V';return c}
+    const x=half.c==='H'?true:half.c==='V'?false:ax;if(half.c!=='H'&&half.c!=='V')ax=!ax;return x?String(+n*.45+dx):n})};
+for(const [a,b] of ['ㄱㄲ','ㄷㄸ','ㅂㅃ','ㅅㅆ','ㅈㅉ'])J[b]=half(J[a],0)+half(J[a],55);
+const glyph=j=>`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${J[j]}"/></svg>`;
+/* 글자 한 칸 안에서 각 자리의 네모 [왼쪽,위,너비,높이] % */
+function boxes(ps){
+  const has=p=>ps.includes(p),h=has('T')?61:100,r={};
+  if(has('H')&&has('V')){r.L=[0,0,60,h*.56];r.H=[0,h*.6,60,h*.4];r.V=[64,0,36,h]}
+  else if(has('H')){r.L=[0,0,100,h*.55];r.H=[0,h*.59,100,h*.41]}
+  else{r.L=[0,0,55,h];r.V=[59,0,41,h]}
+  if(has('U')){r.T=[0,65,48,35];r.U=[52,65,48,35]}else r.T=[0,65,100,35];
+  return r;
+}
+function cellHTML(slots,shape){
+  const b=boxes(shape||slots.map(s=>s.p));
+  return `<div class="cell">${slots.map(s=>{const [x,y,w,h]=b[s.p];return `<span class="slot ${s.m||''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">${s.j?glyph(s.j):''}</span>`}).join('')}</div>`;
+}
+const wordHTML=(slots,n)=>`<div class="word" aria-hidden="true">${Array.from({length:n},(_,i)=>cellHTML(slots.filter(s=>s.i===i))).join('')}</div>`;
+
+/* ---------- 저장 ---------- */
+const KEY='hangul-guess-';
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(KEY+k));return v??d}catch(e){return d}};
+const save=(k,v)=>{try{v===null?localStorage.removeItem(KEY+k):localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}};
+let best=load('best',{score:0,solved:0}),found=load('found',[]),recent=load('recent',[]),sound=load('sound',true);
+if(!Array.isArray(found))found=[];if(!Array.isArray(recent))recent=[];
+found=found.filter(w=>DICT[w]);
+if(!best||typeof best!=='object')best={score:0,solved:0};
+
+/* ---------- 소리 ---------- */
+let AC=null;
+const audio=()=>{if(!sound)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC};
+function tone(f,t=0,d=.12,v=.09,type='triangle'){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.008);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(a.destination);o.start(s);o.stop(s+d+.02)}
+function swipe(t=0){const a=audio();if(!a)return;const n=a.sampleRate*.07|0,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2600;g.gain.value=.12;s.connect(f).connect(g).connect(a.destination);s.start(a.currentTime+t)}
+const sfx={key:()=>tone(330,0,.05,.04),del:()=>tone(220,0,.05,.04),no:()=>{tone(170,0,.1,.07,'square');tone(150,.09,.12,.06,'square')},
+  hit:()=>tone(784,0,.14),near:()=>tone(523,0,.12,.07),miss:()=>swipe(),
+  win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.26,.1)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,i*.16,.3,.08)),help:()=>{tone(660,0,.1);tone(990,.09,.2)}};
+
+/* ---------- 화면 ---------- */
+const $=id=>document.getElementById(id);
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let view='home',run=null,keys=[],shift=false,busy=false,token=0;
+function show(v){view=v;token++;busy=false;for(const id of ['home','play','over','book'])$(id).hidden=id!==v;scrollTo(0,0)}
+const MARKS=[['hit','글자와 자리가 모두 맞아요'],['near','낱말에 있지만 자리가 달라요'],['miss','낱말에 없어요']];
+document.querySelectorAll('.marksHere').forEach(u=>u.innerHTML=MARKS.map(([m,t])=>`<li><span class="m"><span class="slot ${m}"></span></span>${t}</li>`).join(''));
+$('eg1').innerHTML=$('eg2').innerHTML=wordHTML(judge('고기','학교'),2);
+{const paint=(w,ms)=>{const s=slotsOf(w);s.forEach((x,i)=>x.m=ms[i]);return wordHTML(s,[...w].length)};
+$('title').innerHTML=paint('자모',['hit','hit','','near'])+paint('추리반',['','near','miss','','','hit','near'])}
+const spk=on=>`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="${on?'M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11':'M17 9.5l5 5M22 9.5l-5 5'}"/></svg>`;
+function drawSound(){$('bSnd1').textContent=sound?'소리 끄기':'소리 켜기';$('bSnd2').innerHTML=spk(sound);$('bSnd2').setAttribute('aria-label',sound?'소리 끄기':'소리 켜기')}
+function flipSound(){sound=!sound;save('sound',sound);drawSound();if(sound)sfx.hit()}
+function home(){
+  const r=load('run',null);show('home');
+  const ok=r&&DICT[r.w];$('bGo').textContent=ok?`이어 하기 (${r.done?r.n+1:r.n}번 문제)`:'시작하기';$('bNew').hidden=!ok;
+  $('rec').innerHTML=best.score?`<span>최고 점수<b>${best.score.toLocaleString('ko')}</b></span><span>가장 많이 맞힌 수<b>${best.solved}개</b></span>`:'';
+  $('bBook').textContent=`낱말 수첩 ${found.length}/${Object.keys(DICT).length}`;
+}
+
+/* ---------- 단계 ---------- */
+const STEPS=[
+ {from:1,pool:'A',n:2,max:6,frame:1,cat:1,x:1,say:'두 글자 낱말이에요. 빈 글자틀을 보고 떠올려 보세요.'},
+ {from:4,pool:'B',n:2,max:6,frame:1,cat:1,x:2,say:'이제 받침이 자주 나와요.'},
+ {from:9,pool:'C',n:2,max:6,frame:1,cat:0,x:3,say:'이제 갈래가 숨겨져요. 세 번 틀리면 보여 줄게요.'},
+ {from:14,pool:'D',n:3,max:6,frame:1,cat:1,x:4,say:'이제부터 세 글자 낱말이에요.'},
+ {from:19,pool:'E',n:3,max:6,frame:1,cat:0,x:5,say:'어려운 세 글자예요. 갈래는 세 번 틀리면 보여요.'},
+ {from:25,pool:'CE',n:0,max:6,frame:0,cat:0,x:7,say:'이제 글자틀도 보이지 않아요.'}];
+const stepOf=n=>STEPS.findLast?STEPS.findLast(s=>s.from<=n):STEPS.filter(s=>s.from<=n).pop();
+function pick(n,used){
+  const all=[...stepOf(n).pool].flatMap(p=>POOL[p]);
+  let c=all.filter(w=>!used.includes(w)&&!recent.includes(w));
+  if(!c.length)c=all.filter(w=>!used.includes(w));
+  if(!c.length)c=all.filter(w=>w!==used[used.length-1]);
+  return c[Math.random()*c.length|0];
+}
+function start(){run={n:0,score:0,solved:0,lives:3,help:3,used:[],w:''};next()}
+function next(){
+  const n=run.n+1,w=pick(n,run.used);
+  Object.assign(run,{n,w,g:[],open:[],mean:false,done:false});run.used.push(w);
+  recent.push(w);recent=recent.slice(-90);save('recent',recent);save('run',run);
+  enter(stepOf(n).from===n||n===1?stepOf(n).say:`${[...w].length}글자 낱말을 적어 보세요.`);
+}
+function resume(){run=load('run',null);if(!run||!DICT[run.w])return start();if(run.done)return next();enter('하던 문제예요. 이어서 적어 보세요.')}
+function enter(msg){show('play');keys=[];shift=false;$('res').hidden=true;$('pad').hidden=false;$('say').textContent=msg;draw()}
+
+/* ---------- 그리기 ---------- */
+const N=()=>[...run.w].length,RANK={miss:1,near:2,hit:3};
+function known(){const k={};run.open.forEach(x=>k[x]='lens');run.g.forEach(g=>judge(g,run.w).forEach(s=>{if(s.m==='hit')k[s.k]='hit'}));return k}
+function drawTop(){
+  $('sN').textContent=run.n;$('sS').textContent=run.score.toLocaleString('ko');
+  $('lives').innerHTML=[0,1,2].map(i=>`<i class="${i<run.lives?'':'off'}"></i>`).join('');$('lives').setAttribute('aria-label',`지우개 ${run.lives}개 남음`);
+}
+function drawCase(){
+  const st=stepOf(run.n),k=known(),a=slotsOf(run.w),d=DICT[run.w],all=run.done;
+  $('mask').innerHTML='<div class="word" aria-hidden="true">'+Array.from({length:N()},(_,i)=>{
+    const s=a.filter(x=>x.i===i),vis=s.filter(x=>all||k[x.k]).map(x=>({...x,m:k[x.k]||'lens'}));
+    if(st.frame||all)return cellHTML(s.map(x=>vis.find(v=>v.k===x.k)||{...x,j:'',m:'frame'}));
+    // 글자틀을 숨긴 단계: 찾은 낱자만 정해진 자리에 놓는다
+    return vis.length?cellHTML(vis,['L','H','V','T',...(vis.some(v=>v.p==='U')?['U']:[])]):'<div class="cell"><span class="blank">?</span></div>';
+  }).join('')+'</div>';
+  const cat=st.cat||run.g.length>=3||all;
+  $('info').innerHTML=`<b>${cat?d.cat:'갈래 숨김'}</b>, 낱자 ${a.length}개${run.mean||all?`<span class="mean">${d.mean}</span>`:''}`;
+}
+function drawTries(){
+  const n=N(),max=stepOf(run.n).max;let h='';
+  for(let i=0;i<max;i++){
+    if(i<run.g.length){const s=judge(run.g[i],run.w);h+=`<li data-n="${i+1}">${wordHTML(s,n)}<span class="sr">${run.g[i]}: ${s.map(x=>x.j+' '+{hit:'맞음',near:'자리 다름',miss:'없음'}[x.m]).join(', ')}</span></li>`}
+    else if(i===run.g.length&&!run.done)h+=`<li class="now" data-n="${i+1}" id="now"></li>`;
+    else h+=`<li class="wait" data-n="${i+1}"></li>`;
+  }
+  $('tries').innerHTML=h;drawNow();
+}
+function drawNow(){const el=$('now');if(!el)return;const c=compose(keys);
+  el.innerHTML='<div class="word" aria-hidden="true">'+Array.from({length:N()},(_,i)=>c[i]?cellHTML(parts(c[i],i)):'<div class="cell"><span class="blank"></span></div>').join('')+'</div>'}
+const BASE=[...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅔ'],TW={ㄱ:'ㄲ',ㄷ:'ㄸ',ㅂ:'ㅃ',ㅅ:'ㅆ',ㅈ:'ㅉ',ㅐ:'ㅒ',ㅔ:'ㅖ'};
+function drawKeys(){
+  const st={};run.g.forEach(g=>judge(g,run.w).forEach(s=>{if((RANK[s.m]||0)>(RANK[st[s.j]]||0))st[s.j]=s.m}));
+  run.open.forEach(k=>{const s=slotsOf(run.w).find(x=>x.k===k);if(s&&st[s.j]!=='hit')st[s.j]='hit'});
+  $('keys').innerHTML=BASE.map(b=>{const j=shift&&TW[b]||b;return `<button class="key ${st[j]||''}" data-j="${j}" aria-label="${j}${st[j]?', '+{hit:'맞음',near:'자리 다름',miss:'없음'}[st[j]]:''}">${glyph(j)}</button>`}).join('')
+   +`<button class="key fn" data-f="shift" aria-pressed="${shift}" aria-label="쌍자음과 ㅒ, ㅖ">${shift?'홑':'쌍'}</button><button class="key fn" data-f="del" aria-label="지우기"><svg viewBox="0 0 24 24"><path style="stroke-width:2.2" d="M8 5h13v14H8L2 12zM11.5 9l6 6M17.5 9l-6 6"/></svg></button>`;
+  $('hMean').innerHTML=`뜻 보기<small>실마리 ${run.help}개</small>`;$('hOpen').innerHTML=`낱자 열기<small>실마리 ${run.help}개</small>`;
+  const k=known(),left=slotsOf(run.w).some(s=>!k[s.k]);
+  $('hMean').disabled=run.mean||!run.help;$('hOpen').disabled=!left||!run.help;
+  $('hMean').setAttribute('aria-label',`뜻 보기, 실마리 ${run.help}개 남음`);$('hOpen').setAttribute('aria-label',`낱자 열기, 실마리 ${run.help}개 남음`);
+}
+function draw(){drawTop();drawCase();drawTries();drawKeys();fit()}
+/* 글자 크기를 남은 자리에 맞춘다 */
+function fit(){
+  if(view!=='play'||!run)return;const n=N(),max=stepOf(run.n).max,t=$('tries'),W=t.clientWidth,H=t.clientHeight,g=7;let b={c:0};
+  for(const col of [1,2,3]){const row=Math.ceil(max/col),w=(W-g*(col-1))/col,h=(H-g*(row-1))/row;
+    // 번호를 글자 왼쪽에 둘 때와 위에 둘 때 가운데 글자가 더 커지는 쪽
+    for(const mid of [false,true]){const c=Math.min((w-(mid?14:28))/(n+.09*(n-1)),h-(mid?40:10),104);if(c>b.c)b={c,col,row,mid}}}
+  t.classList.toggle('mid',!!b.mid);
+  t.style.gridTemplateColumns=`repeat(${b.col},minmax(0,1fr))`;t.style.gridTemplateRows=`repeat(${b.row},minmax(0,1fr))`;t.style.setProperty('--c',Math.floor(b.c)+'px');
+  const cs=$('case'),col=getComputedStyle(cs).flexDirection==='column',cw=cs.clientWidth-24;
+  $('mask').style.setProperty('--c',Math.floor(Math.min(col?cw/(n+.09*(n-1)):cw*.6/(n+.09*(n-1)),innerHeight<700?64:88))+'px');
+}
+addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe($('triesBox'));
+
+/* ---------- 입력 ---------- */
+const say=t=>{$('say').textContent=t};
+function nope(t){sfx.no();if(t)say(t);const e=$('now');if(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}}
+const can=()=>view==='play'&&!busy&&run&&!run.done&&!$('menu').open&&!$('rule').open;
+function type(j){
+  if(!can()||!J[j])return;const c=compose([...keys,j]);
+  if(c.length>N())return nope(`${N()}글자까지만 적을 수 있어요.`);
+  keys.push(j);sfx.key();if(shift){shift=false;drawKeys()}drawNow();
+}
+function del(){if(!can()||!keys.length)return;keys.pop();sfx.del();drawNow()}
+function submit(){
+  if(!can())return;const c=compose(keys);
+  if(c.length<N())return nope(`${N()}글자를 다 채워 주세요.`);
+  if(!c.every(whole))return nope('글자마다 자음과 모음이 있어야 해요.');
+  const w=c.map(join).join('');
+  if(run.g.includes(w))return nope('이미 적어 본 낱말이에요.');
+  reveal(w);
+}
+function reveal(w){
+  busy=true;const t=token,el=$('now'),s=judge(w,run.w),n=N();
+  run.g.push(w);const win=w===run.w,end=win||run.g.length>=stepOf(run.n).max;let pts=0,bonus=false;
+  if(end){ // 결과를 먼저 저장해서 도중에 새로고침해도 그대로다
+    run.done=true;
+    if(win){pts=stepOf(run.n).x*10*(stepOf(run.n).max-run.g.length+1);run.score+=pts;run.solved++;
+      if(run.solved%5===0&&run.help<5){run.help++;bonus=true}
+      if(!found.includes(w)){found.push(w);save('found',found)}
+    }else run.lives--;
+    run.newBest=run.newBest||(best.score>0&&run.score>best.score);
+    best={score:Math.max(best.score||0,run.score),solved:Math.max(best.solved||0,run.solved)};save('best',best);
+  }
+  save('run',run.lives>0?run:null);
+  const finish=()=>{if(t!==token)return;busy=false;keys=[];draw();
+    if(end)return result(win,pts,bonus);
+    const h=s.filter(x=>x.m==='hit').length,m=s.filter(x=>x.m==='near').length;
+    say(h+m?`맞은 낱자 ${h}개, 자리만 다른 낱자 ${m}개예요.`:'겹치는 낱자가 없어요. 이 낱자들은 빼도 돼요.');
+    if(run.g.length===3&&!stepOf(run.n).cat)say(`이제 갈래가 보여요: ${DICT[run.w].cat}`)};
+  if(calm.matches){sfx[win?'hit':'miss']();return finish()}
+  let i=0;const tick=()=>{if(t!==token)return;if(i>=s.length)return void setTimeout(finish,140);
+    el.innerHTML=wordHTML(s.map((x,q)=>q<=i?{...x,m:x.m+(q===i?' pop':'')}:{...x,m:''}),n);sfx[s[i].m]();i++;setTimeout(tick,85)};
+  tick();
+}
+function result(win,pts,bonus){
+  const d=DICT[run.w],r=$('res'),last=run.lives<1;$('pad').hidden=true;r.hidden=false;
+  say(win?`${run.g.length}번 만에 맞혔어요.`:'아쉬워요. 숨은 낱말을 보여 줄게요.');
+  r.innerHTML=`<p class="tag ${win?'hit':'miss'}" style="border-radius:4px;color:var(--ink)${win?'':';background:#eceffc'}">${win?'맞혔어요':'못 맞혔어요'}</p><h2>${run.w}</h2><p>${d.mean}</p>
+  <p class="pts">${win?`${pts}점을 얻었어요.${bonus?' 실마리도 하나 받았어요.':''}`:last?'지우개를 모두 썼어요.':`지우개가 ${run.lives}개 남았어요.`}</p><button class="btn" id="bNext">${last?'결과 보기':'다음 문제'}</button>`;
+  r.classList.remove('stamp');void r.offsetWidth;r.classList.add('stamp');$('bNext').onclick=goNext;(win?sfx.win:sfx.lose)();fit();
+}
+const goNext=()=>run.lives<1?over():next();
+function over(){
+  show('over');save('run',null);
+  $('over').innerHTML=`<h1>${run.newBest?'최고 점수를 새로 썼어요':'이번 추리는 여기까지'}</h1>
+  <div class="sheet"><p>점수</p><p class="big">${run.score.toLocaleString('ko')}</p><dl class="nums" style="margin-top:16px"><dt>맞힌 낱말</dt><dd>${run.solved}개</dd><dt>최고 점수</dt><dd>${best.score.toLocaleString('ko')}점</dd><dt>가장 많이 맞힌 수</dt><dd>${best.solved}개</dd></dl></div>
+  <button class="btn main" id="oGo">다시 하기</button><div class="acts"><button class="btn line" id="oBook">낱말 수첩</button><button class="btn line" id="oHome">첫 화면</button></div>`;
+  $('oGo').onclick=start;$('oBook').onclick=book;$('oHome').onclick=home;
+}
+function book(){
+  show('book');const by={};found.forEach(w=>(by[DICT[w].cat]=by[DICT[w].cat]||[]).push(w));
+  $('book').innerHTML=`<div class="bar"><h1>낱말 수첩</h1><button class="btn" id="kHome">첫 화면</button></div><p class="lead">${found.length?`${Object.keys(DICT).length}개 가운데 ${found.length}개를 찾았어요.`:'아직 비어 있어요. 낱말을 맞히면 뜻과 함께 여기에 모여요.'}</p>`
+  +Object.keys(by).sort().map(c=>`<section><h2>${c}</h2><dl>${by[c].sort().map(w=>`<div><dt>${w}</dt><dd>${DICT[w].mean}</dd></div>`).join('')}</dl></section>`).join('');
+  $('kHome').onclick=home;
+}
+function help(kind){
+  if(!can()||run.help<1)return;
+  if(kind==='mean'){if(run.mean)return;run.mean=true;say('뜻을 위쪽 종이에 적어 두었어요.')}
+  else{const k=known(),l=slotsOf(run.w).filter(s=>!k[s.k]);if(!l.length)return;const s=l[Math.random()*l.length|0];run.open.push(s.k);
+    say(`${['첫','두','세'][s.i]} 번째 글자의 ${{L:'첫소리',H:'모음',V:'모음',T:'받침',U:'받침'}[s.p]} ${s.j}, 찾았어요.`)}
+  run.help--;save('run',run);sfx.help();draw();
+}
+
+/* ---------- 누르기 ---------- */
+$('keys').addEventListener('click',e=>{const b=e.target.closest('.key');if(!b)return;
+  if(b.dataset.j)type(b.dataset.j);else if(b.dataset.f==='del')del();else if(can()){shift=!shift;sfx.key();drawKeys()}});
+$('bOk').onclick=submit;$('hMean').onclick=()=>help('mean');$('hOpen').onclick=()=>help('open');
+$('bGo').onclick=()=>{audio();load('run',null)?resume():start()};$('bNew').onclick=()=>{audio();start()};
+$('bBook').onclick=book;$('bSnd1').onclick=$('bSnd2').onclick=flipSound;
+$('bMenu').onclick=()=>$('menu').showModal();$('mGo').onclick=()=>$('menu').close();$('mHome').onclick=()=>{$('menu').close();home()};
+$('mRule').onclick=()=>{$('menu').close();$('rule').showModal()};$('rGo').onclick=()=>$('rule').close();
+/* 마우스나 손가락으로 누른 단추에 초점이 남으면 엔터가 두 번 먹으므로 바로 뗀다 */
+document.addEventListener('click',e=>{if(e.detail&&e.target.closest('#play'))document.activeElement?.blur?.()});
+/* 컴퓨터 자판: 한글 입력 상태와 관계없이 두벌식 자리로 읽는다 */
+const PC={KeyQ:'ㅂ',KeyW:'ㅈ',KeyE:'ㄷ',KeyR:'ㄱ',KeyT:'ㅅ',KeyY:'ㅛ',KeyU:'ㅕ',KeyI:'ㅑ',KeyO:'ㅐ',KeyP:'ㅔ',KeyA:'ㅁ',KeyS:'ㄴ',KeyD:'ㅇ',KeyF:'ㄹ',KeyG:'ㅎ',KeyH:'ㅗ',KeyJ:'ㅓ',KeyK:'ㅏ',KeyL:'ㅣ',KeyZ:'ㅋ',KeyX:'ㅌ',KeyC:'ㅊ',KeyV:'ㅍ',KeyB:'ㅠ',KeyN:'ㅜ',KeyM:'ㅡ'};
+addEventListener('keydown',e=>{
+  if(view!=='play'||e.ctrlKey||e.metaKey||e.altKey||$('menu').open||$('rule').open)return;
+  const onBtn=document.activeElement&&document.activeElement.tagName==='BUTTON';
+  if(e.code==='Enter'||e.code==='NumpadEnter'){if(onBtn||e.repeat)return;e.preventDefault();if(run.done&&!busy&&!$('res').hidden)goNext();else submit()}
+  else if(e.code==='Backspace'){e.preventDefault();del()}
+  else if(PC[e.code]){e.preventDefault();if(e.repeat)return;const b=PC[e.code];type(e.shiftKey&&TW[b]||b)}
+});
+drawSound();home();
+</script>
+</body>
+</html>
