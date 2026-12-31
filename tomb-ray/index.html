@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고분 탐사</title>
+<meta name="description" content="전파를 쏘아 꺾이고 사라지는 모습으로 땅속 유물 자리를 알아내는 추리 게임">
+<meta name="theme-color" content="#c4572f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c4572f'/%3E%3Cpath d='M7 25V11l5 6 4-10 4 10 5-6v14z' fill='%23ffd45e' stroke='%2333140c' stroke-width='2.500' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* 붉은 흙 바탕, 파낸 땅은 어둡고 전파는 옥빛 */
+:root{--cl:#c4572f;--c2:#e08a55;--dk:#33140c;--d2:#54251a;--jd:#5ff0c4;--gd:#ffd45e;--cr:#ffeeda;--t:'Hahmlet','Apple SD Gothic Neo','Noto Serif KR',serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--cl);color:var(--dk);font:600 16px/1.5 var(--t)}
+button:focus-visible{outline:3px solid var(--cr);outline-offset:2px}
+.btn{min-height:52px;padding:4px 20px;background:var(--dk);color:var(--cr);font:800 18px/1.2 var(--t);border-radius:0;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}.btn.o{background:var(--c2);color:var(--dk)}.btn:active{transform:translateY(2px)}.btn:disabled{opacity:.4;cursor:default}
+#start{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto minmax(200px,1fr) auto}
+h1{font:800 clamp(88px,26vw,180px)/1 var(--t);letter-spacing:-.08em;padding:6px 16px 0}
+#cover{width:100%;height:100%;min-height:0}
+.info{background:var(--dk);color:var(--cr);padding:16px}.info>*{max-width:560px;margin-left:auto;margin-right:auto}.go{display:flex;gap:8px;margin-top:12px}.go .btn{flex:1;background:var(--gd);color:var(--dk)}.go .o{background:var(--d2);color:var(--cr)}.foot{display:flex;align-items:center;margin-top:4px}.foot p{flex:1;font-size:15px}
+#play{height:100vh;height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+.bar{display:flex;align-items:center;padding-left:14px}.bar p{flex:1;font:800 19px/1.2 var(--t)}
+#wr{position:relative;min-height:0}#sv{position:absolute;inset:0;width:100%;height:100%}#sv text{font-family:var(--t);font-weight:800}
+.po,.ce{cursor:pointer}.pu{animation:pu .7s}@keyframes pu{0%{opacity:.2}40%{opacity:1}}.ry{stroke-dasharray:1200;animation:ry 1.4s}@keyframes ry{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+.pn{background:var(--dk);color:var(--cr);padding:10px 14px 14px}.pn>*{max-width:560px;margin:0 auto}
+#bt{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:26px}#bt i{width:12px;height:22px;background:var(--jd);border-radius:2px}#bt b{font-weight:800;margin-right:4px}#ms{min-height:48px;font-size:15px;line-height:1.5;padding-top:4px}
+.ac{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.ac .btn{background:var(--gd);color:var(--dk)}.ac .o{background:var(--d2);color:var(--cr)}
+@media(min-aspect-ratio:1/1){#start{grid-template:auto minmax(0,1fr)/1fr 1.05fr}h1{grid-column:2;font-size:clamp(84px,13vw,190px)}#cover{grid-row:1/3;grid-column:1}.info{grid-column:2;display:flex;flex-direction:column;justify-content:center;background:none;color:var(--dk)}.info>*{width:100%;margin-left:0;margin-right:0}.go .btn{background:var(--dk);color:var(--cr)}.go .o{background:var(--c2);color:var(--dk)}#play{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(300px,38%)}#wr{grid-row:1/3}.bar{background:var(--dk);color:var(--cr)}.pn{display:flex;flex-direction:column;justify-content:center;gap:10px}.pn>*{width:100%}}
+@media(max-height:430px){h1{font-size:84px;padding-top:4px}.info{padding:6px 16px}.pn{gap:4px}}
+dialog{border:0;padding:22px;background:var(--cr);color:var(--dk);width:min(93vw,410px);max-height:92vh;overflow:auto;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}dialog::backdrop{background:rgba(51,20,12,.72)}
+dialog h2{font:800 27px/1.25 var(--t);margin-bottom:10px;color:#a03a17}dialog p{margin-bottom:10px;font-size:15px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ex{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:14px;line-height:1.35;text-align:center;margin-bottom:10px}.ex svg{width:100%}.gt{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.gt svg{width:58px;height:58px}
+</style>
+</head>
+<body>
+<section id="start">
+  <h1>고분<br>탐사</h1><svg id="cover" viewBox="0 0 400 330" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+  <div class="info"><p>가장자리에서 전파를 쏘아 보세요. 유물에 부딪히면 사라지고, 곁을 스치면 꺾여 나와요. 유물 자리를 알아내 파내면 됩니다.</p><div class="go"><button class="btn" id="run">탐사 떠나기</button><button class="btn o" id="pr">연습 한 곳</button></div><div class="foot"><p id="rec"></p><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div></div>
+</section>
+<main id="play" hidden>
+  <header class="bar"><p id="ti"></p><button class="ic qm" id="help"></button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></header>
+  <div id="wr"><svg id="sv"></svg></div>
+  <div class="pn"><div id="bt"></div><p id="ms" aria-live="polite"></p><div class="ac"><button class="btn o" id="cl">표시 지우기</button><button class="btn" id="dg">파 보기</button></div></div>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='tomb-ray-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='tomb-ray',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/* 네모 땅 n x n, 유물 a. 가장자리 k: 0..n-1 위, n..2n-1 오른쪽, 2n..3n-1 아래, 3n..4n-1 왼쪽 */
+const DX=[0,-1,0,1],DY=[1,0,-1,0];
+function edge(n,k){const s=k/n|0,i=k%n;return s===0?[i,-1,0]:s===1?[n,i,1]:s===2?[i,n,2]:[-1,i,3]}
+function port(n,x,y){return y<0?x:x>=n?n+y:y>=n?2*n+x:3*n+y}
+/* 결과: -1 사라짐, 들어간 곳과 같으면 되돌아옴, 아니면 나온 곳 */
+function shoot(n,has,k,path){let[x,y,d]=edge(n,k);const A=(p,q)=>p>=0&&q>=0&&p<n&&q<n&&has[q*n+p];path&&path.push([x,y]);for(let z=0;z<400;z++){const fx=x+DX[d],fy=y+DY[d];if(A(fx,fy)){path&&path.push([fx,fy]);return-1}const lx=DX[(d+1)%4],ly=DY[(d+1)%4],L=A(fx+lx,fy+ly),R=A(fx-lx,fy-ly),out=x<0||y<0||x>=n||y>=n;
+  if(L||R){if(out)return k;if(L&&R)d=(d+2)%4;else d=L?(d+3)%4:(d+1)%4;const gx=x+DX[d],gy=y+DY[d];if(gx<0||gy<0||gx>=n||gy>=n){path&&path.push([gx,gy]);return port(n,gx,gy)}continue}
+  x=fx;y=fy;path&&path.push([x,y]);if(x<0||y<0||x>=n||y>=n)return port(n,x,y)}return-1}
+const grid=(n,a)=>{const h=new Uint8Array(n*n);for(const c of a)h[c]=1;return h},sig=(n,a)=>{const h=grid(n,a);return[...Array(4*n)].map((_,k)=>shoot(n,h,k)).join()};
+const lay=(n,m,R=Math.random)=>{const s=new Set();while(s.size<m)s.add(R()*n*n|0);return[...s].sort((a,b)=>a-b)};
+/* 고분 차례: 크기, 유물 수, 새로 받는 전지 */
+const TOMB=[[4,2],[5,2],[5,3],[6,3],[6,3],[6,4]],tomb=i=>TOMB[Math.min(i,TOMB.length-1)];
+const Q='stroke="#33140c" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"';
+/* 유물 여섯. 가운데 0,0 안팎 20 */
+const RL=[['금관',`<path d="M-17 15V-3l6-9 5 9 6-14 6 14 5-9 6 9v18z" fill="#ffd45e" ${Q}/><path d="M-17 9h34" ${Q}/><circle cy="-17" r="3" fill="#5ff0c4" ${Q}/>`],['청동거울',`<circle r="17" fill="#3f8f7c" ${Q}/><circle r="10" fill="none" ${Q}/><circle r="3" fill="#ffd45e"/><path d="M0-17v7M0 10v7M-17 0h7M10 0h7" ${Q}/>`],['곱은옥',`<path d="M6-17q14 4 11 17Q12 17-6 17-14 14-10 7 2 8 3-1-10 0-10-9-8-19 6-17z" fill="#5ff0c4" ${Q}/><circle cx="3" cy="-9" r="3" fill="#33140c"/>`],['빗살무늬토기',`<path d="M-16-15h32Q16 6 0 18-16 6-16-15z" fill="#e08a55" ${Q}/><path d="M-14-6l7 5 7-5 7 5 7-5M-11 3l6 5 5-5 5 5 6-5" fill="none" ${Q} stroke-width="2"/>`],['청동방울',`<path d="M-4-16h8v6q11 4 12 20h-32q1-16 12-20z" fill="#8fb23c" ${Q}/><circle cy="13" r="5" fill="#ffd45e" ${Q}/>`],['세형동검',`<path d="M0-19l6 12-3 6 4 8H-7l4-8-3-6z" fill="#b9c8c4" ${Q}/><path d="M-9 7H9M0 7v11" ${Q} stroke-width="5"/>`]];
+const C=50;let g=null,busy=false,tk=0,mk={},bad=[];
+const REF=i=>i<1?6:i<4?7:Math.max(4,9-Math.max(0,(i-6)/2|0));
+const keep=()=>save('game',g&&!g.over&&!g.pr?{...g,mk}:null);
+function make(i,bt,pr,fd){const[n,m]=tomb(i);return{i,n,m,a:lay(n,m),it:shuf([0,1,2,3,4,5]).slice(0,m),sh:[],bt,pr,fd:fd||[]}}
+const say=t=>$('#ms').textContent=t;
+/* 표시대로라면 지난 전파가 달리 나왔을 곳 */
+function check(){const M=Object.keys(mk).filter(c=>mk[c]===1).map(Number);bad=[];if(M.length!==g.m)return M;const h=grid(g.n,M);g.sh.forEach(([k,r])=>{if(shoot(g.n,h,k)!==r)bad.push(k)});return M}
+function draw(rev,pulse=[]){const n=g.n,W=(n+2)*C,M=check(),lb={};let no=0;g.sh.forEach(([k,r])=>{if(r===-1)lb[k]=['x','#ffd45e'];else if(r===k)lb[k]=['r','#ffeeda'];else{no++;lb[k]=lb[r]=[no,'#5ff0c4']}});
+ let h=`<rect x="${C-5}" y="${C-5}" width="${n*C+10}" height="${n*C+10}" fill="#33140c"/>`;
+ for(let i=0;i<n*n;i++){const x=(i%n+1)*C,y=((i/n|0)+1)*C,v=mk[i];h+=`<g class="ce" data-c="${i}" role="button" tabindex="-1" aria-label="${(i/n|0)+1}줄 ${i%n+1}칸${v===1?', 유물 표시':v===2?', 없음 표시':''}"><rect x="${x+1.5}" y="${y+1.5}" width="${C-3}" height="${C-3}" fill="${rev&&g.a.includes(i)?'#ffeeda':(i%n+(i/n|0))%2?'#6b3020':'#75372a'}"/>${rev&&g.a.includes(i)?`<g transform="translate(${x+25} ${y+25})">${RL[g.it[g.a.indexOf(i)]][1]}</g>`:v===1?`<g fill="none" stroke="${rev?'#ff8a6b':'#ffd45e'}" stroke-width="4" stroke-linecap="round"><circle cx="${x+25}" cy="${y+25}" r="14"/><path d="M${x+25} ${y+17}v16M${x+17} ${y+25}h16"/></g>`:v===2?`<circle cx="${x+25}" cy="${y+25}" r="4" fill="#c4775a"/>`:''}</g>`}
+ for(let k=0;k<4*n;k++){const[px,py,d]=edge(n,k),x=(px+1)*C+25,y=(py+1)*C+25,l=lb[k],b=bad.some(q=>q===k||g.sh.some(([a,r])=>a===q&&r===k));h+=`<g class="po ${pulse.includes(k)?'pu':''}" data-k="${k}" role="button" tabindex="0" aria-label="가장자리 ${k+1}번${l?l[0]==='x'?', 사라짐':l[0]==='r'?', 되돌아옴':', 짝 '+l[0]:', 쏘기'}"><rect x="${x-25}" y="${y-25}" width="50" height="50" fill="transparent"/>${l?`<circle cx="${x}" cy="${y}" r="17" fill="${l[1]}" stroke="${b?'#fff':'#33140c'}" stroke-width="${b?0:2.500}"/>${b?`<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#33140c" stroke-width="4" stroke-dasharray="6 5"/>`:''}${l[0]==='x'?`<path d="M${x-6} ${y-6}l12 12M${x+6} ${y-6}l-12 12" ${Q} stroke-width="4"/>`:l[0]==='r'?`<path d="M${x-7} ${y+6}h8a5 5 0 0 0 0-11h-8M${x-3} ${y-9}l-5 4 5 4" fill="none" ${Q} stroke-width="3"/>`:`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" fill="#33140c">${l[0]}</text>`}`:`<path d="M-8-9L8-9 0 8z" transform="translate(${x} ${y}) rotate(${[0,90,180,270][d]})" fill="#33140c"/>`}</g>`}
+ if(rev){const G=grid(n,g.a);h+=g.sh.map(([k])=>{const p=[];shoot(n,G,k,p);return`<path class="ry" d="M${p.map(([x,y])=>`${(x+1)*C+25} ${(y+1)*C+25}`).join('L')}" fill="none" stroke="#5ff0c4" stroke-width="3" opacity=".75" stroke-linejoin="round" pointer-events="none"/>`}).join('')}
+ $('#sv').setAttribute('viewBox',`0 0 ${W} ${W}`);$('#sv').innerHTML=h;$$('#sv .po').forEach(e=>{e.onclick=()=>fire(+e.dataset.k);e.onkeydown=v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();fire(+e.dataset.k)}}});$$('#sv .ce').forEach(e=>e.onclick=()=>tap(+e.dataset.c));
+ $('#ti').textContent=g.pr?'연습 고분':`고분 ${g.i+1}`;$('#bt').innerHTML=g.pr?`<b>유물 ${g.m}점</b> 전파 ${g.sh.length}번 쏨`:`<b>전지 ${g.bt}</b>${'<i></i>'.repeat(Math.min(24,g.bt))}`;$('#dg').disabled=busy||M.length!==g.m;$('#dg').textContent=`파 보기 (${M.length}/${g.m})`;$('#cl').disabled=busy||!Object.keys(mk).length;return M}
+function fire(k){if(busy)return;const old=g.sh.find(([a,r])=>a===k||r===k);if(old)return say(old[1]===-1?'이 전파는 유물에 부딪혀 사라졌어요.':old[1]===old[0]?'들어간 곳으로 되돌아왔어요.':'같은 숫자끼리가 들어간 곳과 나온 곳이에요.');if(!g.pr&&g.bt<1)return say('전지가 없어요. 지금까지 본 것으로 자리를 짚어 보세요.');
+ const r=shoot(g.n,grid(g.n,g.a),k);g.bt--;g.sh.push([k,r]);tone(900,0,.12,'sine',.12,500);if(r===-1){tone(180,.18,.22,'square',.07,90);say('사라졌어요. 유물에 곧장 부딪혔어요.')}else if(r===k){tone(500,.18,.2,'sine',.12,900);say('되돌아왔어요. 바로 앞 모서리거나 양쪽에 유물이 있어요.')}else{tone(1200,.2,.2,'sine',.1);const[a,b]=[edge(g.n,k),edge(g.n,r)];say((a[0]===b[0]||a[1]===b[1])&&Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===g.n+1?'맞은편으로 나왔어요.':'다른 곳으로 꺾여 나왔어요.')}vib(8);draw(0,r===-1?[k]:[k,r]);keep()}
+function tap(c){if(busy)return;const v=((mk[c]||0)+1)%3,M=Object.values(mk).filter(x=>x===1).length;mk[c]=v===1&&M>=g.m?2:v;if(!mk[c])delete mk[c];tone(mk[c]===1?620:380,0,.05,'triangle',.09);vib(4);const m=draw();if(m.length===g.m)say(bad.length?`이 자리라면 테두리가 점선인 전파 ${bad.length}개가 맞지 않아요.`:'지금까지 쏜 전파와 모두 맞는 자리예요.');keep()}
+$('#cl').onclick=()=>{mk={};draw();say('표시를 지웠어요.');keep()};
+$('#dg').onclick=()=>{if(busy)return;const M=check(),ok=sig(g.n,M)===sig(g.n,g.a);if(ok){busy=true;g.a=M.sort((a,b)=>a-b);if(!g.pr){const T=load('got',{});g.it.forEach(i=>T[i]=(T[i]||0)+1);save('got',T);g.fd.push(...g.it)}hiss(.3,.4,500);[523,659,784,1047].forEach((f,i)=>tone(f,.25+i*.1,.25,'triangle',.13));vib('win');draw(1);say(josa(g.it.map(i=>RL[i][0]).join(', '),'이','가')+' 나왔어요!');
+  const nx=g.pr?null:make(g.i+1,g.bt+REF(g.i),0,g.fd),best=load('best',0);if(!g.pr){save('best',Math.max(best,g.i+1));const s=mk;mk={};save('game',{...nx,mk:{}});mk=s}const id=tk;setTimeout(()=>id===tk&&dlg(`<h2>${g.pr?'찾았어요!':`고분 ${g.i+1}, 모두 찾았어요`}</h2><div class="gt">${g.it.map(i=>`<svg viewBox="-23 -23 46 46" aria-label="${RL[i][0]}">${RL[i][1]}</svg>`).join('')}</div><p>전파 ${g.sh.length}번으로 알아냈어요.${g.pr?'':` 다음 고분으로 가며 전지 ${REF(g.i)}개를 받아요.`}</p><div class="row"><button class="btn" id="nx">${g.pr?'또 연습하기':'다음 고분'}</button><button class="btn o" id="ho">처음 화면</button></div>`,{nx:()=>g.pr?begin(make(3,0,1)):begin(nx),ho:home},1),RM?60:1900);return}
+ vib('no');tone(220,0,.2,'square',.08,150);if(g.pr||g.bt>=3){if(!g.pr)g.bt-=3;draw();say(g.pr?'아니에요. 전파를 더 쏘아 보세요.':'헛파기예요. 전지 3개를 썼어요.');if(bad.length===0)$('#ms').append(' 아직 다른 자리도 가능해요.');keep();return}
+ busy=true;g.over=1;keep();draw(1);say('전지가 모자라 탐사를 접어요.');vib('lose');[392,330,262].forEach((f,i)=>tone(f,.2+i*.15,.3,'triangle',.11));const id=tk;setTimeout(()=>id===tk&&dlg(`<h2>탐사 끝</h2><p>고분 ${g.i}곳을 밝히고 유물 ${g.fd.length}점을 찾았어요. 가장 많이 간 기록은 ${load('best',0)}곳이에요.</p><p>점선 테두리가 하나도 없고, 다른 자리가 불가능할 때 파는 것이 안전해요.</p><div class="row"><button class="btn" id="re">다시 떠나기</button><button class="btn o" id="ho">처음 화면</button></div>`,{re:()=>begin(make(0,10)),ho:home},1),RM?60:2400)};
+function begin(x,m={}){g=x;mk=m;tk++;busy=false;$('#start').hidden=true;$('#play').hidden=false;draw();say(g.sh.length?'이어서 탐사해요.':`유물 ${g.m}점이 묻혀 있어요. 가장자리 세모를 눌러 전파를 쏘세요.`);keep()}
+const EX=(a,k,t)=>{const p=[];shoot(3,grid(3,a),k,p);return`<div><svg viewBox="0 0 250 250"><rect x="50" y="50" width="150" height="150" fill="#54251a"/><path d="M100 50v150M150 50v150M50 100h150M50 150h150" stroke="#33140c" stroke-width="4"/>${a.map(c=>`<g transform="translate(${(c%3+1)*50+25} ${((c/3|0)+1)*50+25}) scale(1.150)">${RL[0][1]}</g>`).join('')}<path d="M${p.map(([x,y])=>`${x*50+75} ${y*50+75}`).join('L')}" fill="none" stroke="#17a37c" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/></svg>${t}</div>`};
+$('#help').onclick=()=>dlg(`<h2>전파 읽기</h2><div class="ex">${EX([7],1,'곧장 부딪히면 사라짐')}${EX([8],1,'대각선 앞이면 꺾임')}${EX([3,5],1,'양옆이면 되돌아옴')}</div><p>같은 숫자는 들어간 곳과 나온 곳이에요. 칸을 누르면 유물 표시, 한 번 더 누르면 없음 점이 생겨요.</p><p>표시를 다 놓았을 때 맞지 않는 전파는 테두리가 점선으로 바뀌어요. 헛파면 전지 3개가 사라지고, 모자라면 탐사가 끝나요.</p><div class="row"><button class="btn" id="ok">알겠어요</button></div>`,{ok:0});
+$('#quit').onclick=home;$('#pr').onclick=()=>begin(make(1+rint(3),0,1));$('#run').onclick=()=>{const s=load('game',null);if(s){const{mk:m,...x}=s;begin(x,m)}else begin(make(0,10))};
+function home(){tk++;busy=false;$('#play').hidden=true;$('#start').hidden=false;const s=load('game',null),T=load('got',{}),n=Object.values(T).reduce((a,b)=>a+b,0);$('#run').textContent=s?`고분 ${s.i+1} 이어 하기`:'탐사 떠나기';$('#rec').textContent=`최고 고분 ${load('best',0)}곳, 찾은 유물 ${n}점`}
+$('#cover').innerHTML=`<path d="M0 150Q60 146 90 120 140 40 215 44 300 50 330 122q20 26 70 28v180H0z" fill="#7d9a3c" ${Q} stroke-width="4"/><path d="M0 176q200-26 400 0v154H0z" fill="#54251a"/><path d="M0 230h400M0 280h400" stroke="#75372a" stroke-width="5" stroke-dasharray="40 26"/><g fill="none" stroke="#5ff0c4" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M60 100v122h110v90"/><path d="M340 130v80" /></g><path d="M50 88h20l-10-18zM330 122h20l-10-18z" fill="#5ff0c4" ${Q}/>${[[118,268,0,1.9],[238,240,2,1.8],[340,246,1,1.9],[258,308,3,1.200],[40,300,5,1.400]].map(([x,y,i,s])=>`<g transform="translate(${x} ${y}) scale(${s})">${RL[i][1]}</g>`).join('')}`;
+home();
+</script>
+</body>
+</html>
