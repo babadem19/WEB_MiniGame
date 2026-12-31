@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>캠핑장 지기</title>
+<meta name="description" content="나무마다 텐트 하나씩, 서로 닿지 않게 세우는 논리 퍼즐">
+<meta name="theme-color" content="#c9e265">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c9e265'/%3E%3Cpath d='M16 5L3 27h26z' fill='%23ff5f36'/%3E%3Cpath d='M16 13l-7 14h14z' fill='%23173d2e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 연두 풀밭, 짙은 숲, 주황 텐트 */
+:root{--ls:#c9e265;--l2:#b9d54e;--fo:#173d2e;--or:#ff5f36;--wh:#fbffe9;--t:'Dongle','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--ls);color:var(--fo);font:400 25px/1.05 var(--t)}
+button:focus-visible{outline:3px solid var(--fo);outline-offset:2px}
+.btn{min-height:54px;padding:2px 26px 0;background:var(--fo);color:var(--wh);font-weight:700;font-size:30px;border-radius:12px}.btn.o{background:none;color:inherit;box-shadow:inset 0 0 0 2.500px currentColor}.btn:active{transform:translateY(2px)}
+#start{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:minmax(290px,1fr) auto}
+.hero{position:relative;overflow:hidden}.hero svg{position:absolute;inset:0;width:100%;height:100%}.hero h1{position:absolute;left:0;right:0;top:14px;text-align:center;font:700 clamp(92px,28vw,190px)/.72 var(--t);letter-spacing:-.05em}
+.info{background:var(--fo);color:var(--wh);padding:16px 16px 10px}.info>*{max-width:600px;margin-left:auto;margin-right:auto}
+.sz{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.sz button{min-height:72px;border-radius:12px;background:var(--ls);color:var(--fo);font-weight:700;font-size:29px;line-height:.85;padding-top:5px}.sz small{display:block;font-weight:400;font-size:21px;margin-top:3px}.sz .cur{background:var(--or);color:#2a0d02}.sz button:active{transform:translateY(2px)}
+.foot{display:flex;align-items:center;margin-top:4px}.foot span{flex:1}
+#play{height:100vh;height:100dvh;min-height:360px;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+.bar{display:flex;align-items:center;padding:7px 4px 0 14px}.bar p{flex:1;line-height:.85}.bar b{font-size:33px}
+#wr{position:relative;min-height:0}#bd{position:absolute;left:50%;top:50%;display:grid;touch-action:none;user-select:none;-webkit-user-select:none}
+.n{display:grid;place-items:center;font-weight:700;font-size:calc(var(--s)*.68);padding-top:.1em;line-height:1}.n.ok{opacity:.28}.n.no{color:#fff;background:var(--or);border-radius:10px}
+.q{background:var(--l2);border-radius:5px;border:1px solid var(--ls);display:grid;place-items:center;padding:0;cursor:pointer}.q svg{width:94%;height:94%;pointer-events:none}.q.g{background:#9dbd37}.q.t{background:#8fb52f;cursor:default}.q.bad{background:#ffb29c}.q.pop svg{animation:pp .22s}@keyframes pp{0%{transform:scale(.5)}70%{transform:scale(1.12)}}.q.hl{box-shadow:0 0 0 4px var(--fo);z-index:2}
+.tl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 12px 14px;max-width:520px;width:100%;margin:0 auto}.tl button{min-height:50px;border-radius:12px;box-shadow:inset 0 0 0 2.500px var(--fo);font-weight:700;font-size:28px;padding-top:3px}.tl button:disabled{opacity:.35;cursor:default}
+@media(min-aspect-ratio:1/1){#start{grid-template:1fr/1.1fr 1fr}.info{display:flex;flex-direction:column;justify-content:center}.info>*{width:100%;margin-left:0;margin-right:0}.hero h1{font-size:clamp(92px,15vw,210px)}#play{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 210px}#wr{grid-row:1/3}.bar{grid-column:2;flex-wrap:wrap;padding:10px 6px 0}.bar p{flex:1 0 100%;padding:0 8px 6px}.tl{grid-column:2;grid-template-columns:1fr;align-content:end}}
+@media(max-height:430px){.info{padding:8px 14px 4px}.hero h1{font-size:96px}.sz{margin-top:6px}.sz button{min-height:60px}.tl button{min-height:46px}}
+dialog{border:0;border-radius:18px;padding:22px;background:var(--wh);color:var(--fo);width:min(92vw,400px);max-height:92vh;overflow:auto;font-size:26px}dialog::backdrop{background:rgba(23,61,46,.7)}dialog h2{font:700 50px/.8 var(--t);margin-bottom:12px}dialog p{margin-bottom:11px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}dialog svg{width:100%;height:auto;display:block}
+</style>
+</head>
+<body>
+<section id="start">
+  <div class="hero"><svg id="cover" viewBox="0 0 390 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><h1>캠핑장<br>지기</h1></div>
+  <div class="info"><p>나무마다 바로 옆에 텐트를 하나씩 세우세요. 텐트끼리는 모서리도 닿으면 안 되고, 가장자리 숫자는 그 줄의 텐트 수예요.</p><div class="sz" id="sz"></div><div class="foot"><span id="rec"></span><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div></div>
+</section>
+<main id="play" hidden>
+  <header class="bar"><p id="st"></p><button class="ic qm" id="help"></button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></header>
+  <div id="wr"><div id="bd"></div></div>
+  <div class="tl"><button id="un">되돌리기</button><button id="hi">힌트</button><button id="cl">모두 지우기</button></div>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='camp-ground-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='camp-ground',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+const SIZE=[['앞마당',6,6],['냇가',6,8],['언덕',7,8],['숲길',7,9],['호숫가',8,9],['산꼭대기',8,10]];
+const N4=[[1,0],[-1,0],[0,1],[0,-1]];
+/* 나무마다 텐트 하나, 텐트끼리는 모서리도 안 닿게. 답이 하나뿐인지 센다 */
+function solveCamp(W,H,trees,rc,cc,max=2,lim=60000){const N=W*H,isT=new Uint8Array(N);trees.forEach(t=>isT[t]=1);const nb=t=>N4.map(([a,b])=>[t%W+a,(t/W|0)+b]).filter(([x,y])=>x>=0&&y>=0&&x<W&&y<H).map(([x,y])=>y*W+x).filter(c=>!isT[c]);const opts=trees.map(nb),block=new Uint8Array(N),r=[...rc],c=[...cc],used=[],sols=new Set();let steps=0;
+  const ar=i=>{const o=[],x=i%W,y=i/W|0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(x+a>=0&&y+b>=0&&x+a<W&&y+b<H)o.push((y+b)*W+x+a);return o};
+  const go=left=>{if(++steps>lim)return true;if(!left.length){sols.add([...used].sort((a,b)=>a-b).join());return sols.size>=max}let bi=0,bo=null;for(let i=0;i<left.length;i++){const o=opts[left[i]].filter(q=>!block[q]&&r[q/W|0]>0&&c[q%W]>0);if(!bo||o.length<bo.length){bo=o;bi=i;if(!o.length)return false}}const rest=left.filter((_,i)=>i!==bi);for(const q of bo){const A=ar(q);A.forEach(a=>block[a]++);r[q/W|0]--;c[q%W]--;used.push(q);const e=go(rest);used.pop();r[q/W|0]++;c[q%W]++;A.forEach(a=>block[a]--);if(e)return true}return false};
+  const over=go(trees.map((_,i)=>i));return steps>lim?null:[...sols].map(s=>s.split(',').map(Number))}
+function makeCamp(k,R=Math.random){const[,W,H]=SIZE[k],N=W*H;for(let q=0;q<4000;q++){const want=Math.round(N*.195),tent=new Set(),tree=new Set(),bad=new Set();const o=[...Array(N).keys()].map(i=>[R(),i]).sort((a,b)=>a[0]-b[0]).map(e=>e[1]);for(const c of o){if(tent.size>=want)break;if(bad.has(c)||tree.has(c))continue;const x=c%W,y=c/W|0,f=N4.map(([a,b])=>[x+a,y+b]).filter(([a,b])=>a>=0&&b>=0&&a<W&&b<H).map(([a,b])=>b*W+a).filter(t=>!tree.has(t)&&!tent.has(t));if(!f.length)continue;tree.add(f[R()*f.length|0]);tent.add(c);for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(x+a>=0&&y+b>=0&&x+a<W&&y+b<H)bad.add((y+b)*W+x+a)}
+    if(tent.size<want)continue;const T=[...tent].sort((a,b)=>a-b),rc=Array(H).fill(0),cc=Array(W).fill(0);T.forEach(t=>{rc[t/W|0]++;cc[t%W]++});const s=solveCamp(W,H,[...tree],rc,cc);if(s&&s.length===1)return{k,W,H,tree:[...tree],rc,cc,ans:T}}return null}
+const TREE=['<path d="M27 44h6v13h-6z" fill="#7a4420"/><path d="M30 3l16 20h-8l14 23H8l14-23h-8z" fill="#173d2e"/>','<path d="M26 38h8v19h-8z" fill="#7a4420"/><path d="M30 4c12 0 18 9 17 17 8 3 9 24-10 24H23C4 45 5 24 13 21 12 13 18 4 30 4z" fill="#1e5a3c"/>'],TENT='<path d="M30 9L4 51h52z" fill="#ff5f36"/><path d="M30 22L16 51h28z" fill="#173d2e"/><path d="M30 22v29" stroke="#ffd36b" stroke-width="4"/><path d="M30 9l-4-6M30 9l4-6" stroke="#173d2e" stroke-width="3.500" stroke-linecap="round"/>',GR='<path d="M22 38q0-9-6-13M30 38V22M38 38q0-9 6-13" stroke="#5d7f16" stroke-width="4.500" stroke-linecap="round" fill="none"/>',sv=s=>`<svg viewBox="0 0 60 60" aria-hidden="true">${s}</svg>`;
+let g=null,over=true,hist=[],t0=0,acc=0,drag=null,tk=0,hn=0;
+const secs=()=>acc+(over?0:Math.round((Date.now()-t0)/1000)),mm=s=>s>=60?`${s/60|0}분 ${s%60}초`:`${s}초`,keep=()=>save('game',over?null:{g,acc:secs(),hn,hist:hist.slice(-60)});
+function begin(x){g=x.g;acc=x.acc||0;hn=x.hn||0;hist=x.hist||[];g.m=g.m||Array(g.W*g.H).fill(0);over=false;tk++;t0=Date.now();$('#start').hidden=true;$('#play').hidden=false;build();keep()}
+/* 가로 화면에서는 줄과 칸을 바꿔 눕힌다 */
+function build(){const L=innerWidth>=innerHeight,W=L?g.H:g.W,H=L?g.W:g.H,cw=$('#wr').clientWidth,ch=$('#wr').clientHeight,s=Math.floor(Math.min((cw-4)/(W+.55),(ch-4)/(H+.55),74)),B=$('#bd'),e=Math.floor(s*.55);B.style.cssText=`--s:${s}px;grid-template-columns:${e}px repeat(${W},${s}px);grid-template-rows:${e}px repeat(${H},${s}px);width:${e+W*s}px;height:${e+H*s}px;margin:${-(e+H*s)/2}px 0 0 ${-(e+W*s)/2}px`;let h='<i></i>';for(let i=0;i<W;i++)h+=`<div class="n" data-${L?'r':'c'}="${i}"></div>`;for(let y=0;y<H;y++){h+=`<div class="n" data-${L?'c':'r'}="${y}"></div>`;for(let x=0;x<W;x++){const i=L?x*g.W+y:y*g.W+x;h+=`<button class="q" data-i="${i}"></button>`}}B.innerHTML=h;$$('#bd .q').forEach(b=>b.onclick=e=>{if(e.detail===0)tap(+b.dataset.i)});draw()}
+addEventListener('resize',()=>{if(!$('#play').hidden)build()});
+function bads(){const W=g.W,T=g.m.map((v,i)=>v===2?i:-1).filter(i=>i>=0),o=new Set();for(const a of T)for(const b of T)if(a<b&&Math.abs(a%W-b%W)<2&&Math.abs((a/W|0)-(b/W|0))<2){o.add(a);o.add(b)}for(const a of T)if(!N4.some(([x,y])=>{const p=a%W+x,q=(a/W|0)+y;return p>=0&&q>=0&&p<W&&q<g.H&&g.tree.includes(q*W+p)}))o.add(a);return o}
+function draw(pop){const b=bads(),W=g.W;$$('#bd .q').forEach(e=>{const i=+e.dataset.i,t=g.tree.includes(i),v=g.m[i];e.className='q'+(t?' t':v===1?' g':b.has(i)?' bad':'')+(i===pop?' pop':'');const k=t?'t':''+v;if(e.dataset.v!==k){e.dataset.v=k;e.innerHTML=t?sv(TREE[(i*7)%3?0:1]):v===2?sv(TENT):v===1?sv(GR):''}e.setAttribute('aria-label',`${(i/W|0)+1}줄 ${i%W+1}칸 ${t?'나무':['빈칸','풀','텐트'][v]}`)});
+  const f=(k,n,c)=>$$(`#bd [data-${k}]`).forEach(e=>{const i=+e.dataset[k],have=g.m.filter((v,j)=>v===2&&c(j)===i).length;e.textContent=n[i];e.className='n'+(have===n[i]?' ok':have>n[i]?' no':'')});f('r',g.rc,j=>j/W|0);f('c',g.cc,j=>j%W);
+  const n=g.m.filter(v=>v===2).length;$('#st').innerHTML=`<b>${SIZE[g.k][0]}</b><br>텐트 ${n}/${g.tree.length}`;$('#un').disabled=!hist.length||over;$('#cl').disabled=!g.m.some(Boolean)||over;return b.size===0&&n===g.tree.length&&g.ans.every(i=>g.m[i]===2)}
+function set(i,v){if(g.m[i]===v)return;hist.push([[i,g.m[i]]]);g.m[i]=v;const w=draw(i);if(v===2){tone(330,0,.09,'triangle',.13);tone(494,.05,.1,'triangle',.08);vib(12)}else if(v===1){hiss(.06,.2,2600)}else tone(240,0,.06,'sine',.08);if(w)win();else keep()}
+function tap(i){if(over||g.tree.includes(i))return;set(i,(g.m[i]+1)%3)}
+const bd=$('#bd'),cellAt=e=>{const q=document.elementFromPoint(e.clientX,e.clientY);return q&&q.classList.contains('q')?+q.dataset.i:-1};
+bd.onpointerdown=e=>{const q=e.target.closest('.q');if(!q||over)return;e.preventDefault();drag={i:+q.dataset.i,id:e.pointerId,on:0,h:[]}};
+/* 끌면 지나간 빈칸에 풀을 깐다 */
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||over)return;const i=cellAt(e);if(i<0||i===drag.i&&!drag.on)return;if(!drag.on){drag.on=1;lay(drag.i)}lay(i)});
+function lay(i){if(g.tree.includes(i)||g.m[i])return;drag.h.push([i,0]);g.m[i]=1;hiss(.05,.18,2600);draw(i)}
+addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(!d.on)tap(d.i);else if(d.h.length){hist.push(d.h);draw();keep()}});addEventListener('pointercancel',()=>{if(drag&&drag.h.length)hist.push(drag.h);drag=null});
+$('#un').onclick=()=>{const h=hist.pop();if(!h)return;h.forEach(([i,v])=>g.m[i]=v);tone(300,0,.07,'sine',.08);draw();keep()};
+$('#cl').onclick=()=>{hist.push(g.m.map((v,i)=>[i,v]).filter(e=>e[1]));g.m.fill(0);tone(220,0,.14,'triangle',.09);draw();keep()};
+$('#hi').onclick=()=>{if(over)return;hn++;const wrong=g.m.findIndex((v,i)=>v===2&&!g.ans.includes(i)||v===1&&g.ans.includes(i));let i=wrong;if(i<0){const c=g.ans.filter(a=>g.m[a]!==2);i=c[rint(c.length)]}set(i,g.ans.includes(i)?2:1);const e=$(`#bd [data-i="${i}"]`);e.classList.add('hl');setTimeout(()=>e.classList.remove('hl'),1500)};
+function win(){acc=secs();over=true;save('game',null);const W=load('n',{}),B=load('best',{}),k=g.k,o=B[k];W[k]=(W[k]||0)+1;save('n',W);const nw=!hn&&(!o||acc<o);if(nw){B[k]=acc;save('best',B)}[392,523,659,784,1047].forEach((f,i)=>tone(f,.1+i*.11,.4,'triangle',.12));vib('win');const id=tk;$$('#bd .q').forEach((e,i)=>{if(g.m[+e.dataset.i]===2)setTimeout(()=>e.classList.add('pop'),i*8)});setTimeout(()=>{if(id!==tk)return;dlg(`<svg viewBox="0 0 320 110" aria-hidden="true"><path d="M0 96h320" stroke="#8fb52f" stroke-width="22" stroke-linecap="round"/><g transform="translate(20 12) scale(1.4)">${TREE[0]}</g><g transform="translate(104 22) scale(1.25)">${TENT}</g><path d="M208 90q-12-18 8-40 4 12 8 12 2-10-2-20 22 18 14 48z" fill="#ff5f36"/><path d="M216 90q-4-10 6-18 10 8 4 18z" fill="#ffd36b"/><path d="M200 94l46-6M200 88l46 6" stroke="#7a4420" stroke-width="7" stroke-linecap="round"/><g transform="translate(252 22) scale(1.2)">${TREE[1]}</g></svg><h2 style="margin-top:16px">모두 자리 잡았어요</h2><p>${mm(acc)} 걸렸어요. ${hn?`힌트를 ${hn}번 봐서 기록에는 넣지 않았어요.`:nw?'가장 빠른 기록이에요!':`가장 빠른 기록은 ${mm(o)}예요.`.replace('분 0초예요','분이에요')}</p><div class="row"><button class="btn" id="re">새 캠핑장</button>${k<5?'<button class="btn o" id="nx">더 넓은 곳</button>':''}<button class="btn o" id="ho">처음 화면</button></div>`,{re:()=>begin({g:makeCamp(k)}),...(k<5?{nx:()=>begin({g:makeCamp(k+1)})}:{}),ho:home},1)},RM?100:1000)}
+$('#help').onclick=()=>dlg(`<h2>자리 잡는 법</h2><p>한 번 누르면 풀, 두 번 누르면 텐트가 돼요. 풀은 텐트가 못 들어간다는 표시예요. 끌면 풀을 한꺼번에 깔 수 있어요.</p><p>숫자가 0인 줄과 나무에서 먼 칸부터 풀을 까세요. 텐트를 세우면 둘레 여덟 칸은 모두 풀이에요.</p><p>모든 판은 답이 하나뿐이라 찍지 않고 풀려요.</p><div class="row"><button class="btn" id="ok">알겠어요</button></div>`,{ok:0});
+$('#quit').onclick=()=>{keep();home()};document.addEventListener('visibilitychange',()=>{if(over||$('#play').hidden)return;if(document.hidden){acc=secs();t0=Date.now();keep()}else t0=Date.now()});
+function home(){over=true;tk++;$('#play').hidden=true;$('#start').hidden=false;const s=load('game',null),B=load('best',{}),W=load('n',{});$('#sz').innerHTML=SIZE.map((z,i)=>`<button data-k="${i}" class="${s&&s.g.k===i?'cur':''}">${z[0]}<small>${s&&s.g.k===i?'이어서':B[i]?mm(B[i]):`${z[1]} x ${z[2]}`}</small></button>`).join('');$$('#sz button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;begin(s&&s.g.k===k?s:{g:makeCamp(k)})});const n=Object.values(W).reduce((a,b)=>a+b,0);$('#rec').textContent=n?`지금까지 ${n}곳을 채웠어요`:'앞마당부터 시작해 보세요'}
+{const T=(x,y,s,k=0)=>`<g transform="translate(${x} ${y}) scale(${s})">${TREE[k]}</g>`;$('#cover').innerHTML=`<path d="M-700 300Q-200 200 120 262T900 230V420H-700z" fill="#9dbd37"/><path d="M-700 350Q0 300 1000 356V420H-700z" fill="#7da32a"/>${T(-20,170,2.1)}${T(290,150,2.4)}${T(60,214,1.4,1)}${T(-140,190,2,1)}${T(420,180,2)}${T(-240,200,1.7)}${T(530,210,1.8,1)}<g transform="translate(106 206) scale(3)">${TENT}</g><g transform="translate(276 292) scale(1.5)"><path d="M12 46Q4 28 20 10q6 10 10 10 2-8-2-16 22 18 12 42z" fill="#ff5f36"/><path d="M20 46q-4-12 6-20 12 10 6 20z" fill="#ffd36b"/><path d="M4 50l46-6M4 44l46 6" stroke="#7a4420" stroke-width="6" stroke-linecap="round"/></g>`}
+home();
+</script>
+</body>
+</html>
