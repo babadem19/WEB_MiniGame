@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>뚜껑 조심!</title>
+<meta name="theme-color" content="#f1e7d2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='7' r='3' fill='%23b8862b'/%3E%3Cpath d='M4 24a12 14 0 0 1 24 0z' fill='%236d1428'/%3E%3Cpath d='M2 25h28v3H2z' fill='%23b8862b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* 식탁보(아이보리) 위의 옻칠한 둥근 식탁(자주)과 놋뚜껑 */
+:root{--linen:#f1e7d2;--linen2:#e4d6ba;--ink:#35101a;--mut:#735058;--wine:#6d1428;--wined:#430a17;--brass:#b8862b;--brassl:#f0cf7e;--ok:#17614a;--hot:#c02c14;--white:#fffaf0;--ser:'Song Myung','Nanum Myeongjo','Noto Serif KR',serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 'Noto Sans KR',system-ui,sans-serif;background:var(--linen);word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1,h2,h3{font-family:var(--ser);font-weight:400;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(28px,3.4vw,44px);color:var(--wine)}h2{font-size:24px}h3{font-size:20px}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.view{display:none}
+[data-mode=host] #hostView,[data-mode=player] #playView,[data-mode=remote] #remoteView{display:block}
+.btn{min-height:48px;padding:8px 20px;border:0;border-radius:6px;background:var(--wine);color:#fff;font:700 17px/1.25 'Noto Sans KR',system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.btn:hover{background:#85203a}.btn:active{background:var(--wined)}
+.btn.line{background:none;color:var(--wine);box-shadow:inset 0 0 0 2px var(--wine)}
+.btn.line:hover{background:var(--linen2)}
+.btn.s{min-height:44px;font-size:15px;padding:6px 14px}
+.btn.big{min-height:60px;font-size:20px}
+.btn:disabled{opacity:.42;cursor:default}
+.btn.arm{background:var(--brassl);color:var(--ink);box-shadow:none}
+:is(button,a,input,select,summary):focus-visible{outline:3px solid #0b5fa5;outline-offset:2px}
+select{min-height:44px;border:2px solid var(--wine);border-radius:6px;background:var(--white);color:var(--ink);font:inherit;padding:0 8px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.net{font-size:14px;display:inline-flex;align-items:center;gap:6px}.net:empty{display:none}
+.net::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--hot)}.net.ok::before{background:var(--ok)}
+svg{display:block}
+/* 둥근 식탁: 진행 화면과 폰이 같이 쓴다 */
+.table{position:relative;width:100%;aspect-ratio:var(--ar,1.3)}
+.disc{position:absolute;inset:15% 14%;border-radius:50%;background:radial-gradient(closest-side,#7f1b32 0 58%,var(--brass) 58.4% 59.6%,var(--wine) 60% 95%,var(--brass) 95.4%);box-shadow:0 10px 0 var(--wined)}
+.mid{position:absolute;inset:27% 25%;display:grid;place-content:center;text-align:center;color:#fff4dd;gap:6px;z-index:2;pointer-events:none}.mid>*{justify-self:center;padding:0 8px;border-radius:6px;background:#7f1b32}
+.mid h2{font-size:clamp(20px,2.7vw,40px)}.mid p{font-size:clamp(14px,1.25vw,19px)}
+.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.seat{position:absolute;transform:translate(-50%,-50%);width:var(--sw,15%);min-height:64px;padding:6px 6px 7px;border:2px solid var(--brass);border-radius:10px;background:var(--white);color:var(--ink);font:inherit;text-align:center;line-height:1.25;transition:left .5s cubic-bezier(.3,1.3,.5,1),top .5s cubic-bezier(.3,1.3,.5,1)}
+.seat b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(15px,1.35vw,20px)}
+.seat small{display:block;font-size:14px;color:var(--mut)}
+.seat.done{background:#dcebdd;border-color:var(--ok)}
+.seat.hot{border-color:var(--hot);border-style:dashed}
+.seat.off b{opacity:.55}
+.seat.sel{background:var(--brassl);border-color:var(--wine)}
+.seat.drag{transition:none;z-index:9;box-shadow:0 12px 22px rgba(67,10,23,.35)}
+.seat.won{background:var(--brassl);border-color:var(--wine)}
+.arr .seat{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.lid{position:absolute;width:clamp(40px,5vw,72px);margin:0;transform:translate(-50%,-50%);z-index:5;pointer-events:none}
+.lid svg{width:100%;height:auto}
+/* 진행 화면 */
+#hostView{max-width:1500px;margin:0 auto;padding:14px clamp(14px,2vw,32px) 28px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px}.top h1{margin-right:auto}
+.hg{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(330px,1fr);gap:clamp(16px,2.4vw,40px);align-items:start}
+.under{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:52px;margin-top:4px}
+.join{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding-bottom:12px}
+.qr{background:#fff;padding:10px;line-height:0}.qr img,.qr canvas{width:min(168px,40vw)!important;height:auto!important}
+.big .qr img,.big .qr canvas{width:min(320px,68vw)!important}
+.code{font:400 34px/1.1 var(--ser);letter-spacing:.1em;color:var(--wine)}
+.warnbox{background:var(--hot);color:#fff;padding:8px 12px;font-size:14px;border-radius:6px;margin-bottom:10px}
+.comps{display:grid;gap:8px;margin:8px 0 12px}
+.comp{display:block;width:100%;text-align:left;padding:9px 12px;border:2px solid var(--linen2);border-radius:8px;background:var(--white);color:var(--ink);font:inherit;cursor:pointer}
+.comp[aria-pressed=true]{border-color:var(--wine);box-shadow:inset 0 0 0 1px var(--wine)}
+.comp header{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.comp h3::before{content:'○ ';font-family:system-ui}.comp[aria-pressed=true] h3::before{content:'● ';color:var(--wine)}
+.comp p{font-size:14px;line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:14px;font-weight:700}
+.chips span{display:inline-flex;align-items:center;gap:4px}.chips svg{width:22px;height:22px}
+.k{color:var(--ok)}.s{color:var(--hot)}.o{color:#7a5205}
+.side>section+section{border-top:2px solid var(--linen2);padding-top:12px;margin-top:12px}
+.log li{padding:5px 0;font-size:15px;color:var(--mut)}.log li.now{color:var(--ink);font-weight:700}
+.wait{font-weight:700;color:var(--wine);min-height:1.5em}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 18px;margin-top:10px}
+.guide li{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;font-size:14px;line-height:1.4}.guide b{display:block;font-size:16px}
+.rules{margin-top:18px;border-top:2px solid var(--linen2)}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font:400 20px var(--ser)}
+.rules p{margin:8px 0;max-width:68ch}.rules h3{margin-top:18px}
+.modal{position:fixed;inset:0;background:rgba(53,16,26,.8);display:none;place-items:center;z-index:30;padding:16px}.modal.open{display:grid}
+.sheet{background:var(--linen);border-radius:10px;padding:22px;max-width:400px;display:grid;gap:12px;justify-items:center;text-align:center}
+/* 폰 */
+.ph{max-width:560px;margin:0 auto;padding:10px 14px 32px}
+.ph .top h1{font-size:26px}
+.ph section{margin-top:14px}
+input{width:100%;min-height:56px;padding:0 14px;border:2px solid var(--wine);border-radius:6px;background:var(--white);font:700 18px 'Noto Sans KR',sans-serif;color:var(--ink)}
+form{display:grid;gap:12px;margin-top:8vh}
+.me{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:var(--wine);color:#fff4dd;border:0;border-radius:10px;padding:12px;font:inherit;cursor:pointer;min-height:84px}
+.me h3{font-size:23px}.me svg{width:56px;height:56px}.me p{font-size:14px;line-height:1.4}
+.gauge{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-weight:700}
+.say{font-size:15px}.say h2{font-size:25px}
+.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.dish{display:grid;justify-items:center;gap:2px;padding:8px 4px 10px;border:2px solid var(--brass);border-radius:10px;background:var(--white);color:var(--ink);font:inherit;font-size:14px;line-height:1.3;text-align:center;cursor:pointer;align-content:start}
+.dish svg{width:min(76px,100%);height:auto}.dish b{font:400 17px/1.2 var(--ser)}
+.dish[aria-pressed=true]{border-color:var(--wine);background:#fbe6b4;box-shadow:inset 0 0 0 2px var(--wine)}
+.dish .v{font-weight:700}.dish .v.h{color:var(--hot)}.dish .v.t{color:var(--ok)}
+.ph .table{--ar:1.08;--sw:21%;margin-top:10px}
+.ph .table.many{--sw:19.5%}
+.ph .disc{inset:16% 15%}.ph .mid{inset:25% 22%}
+.ph .seat{min-height:52px;padding:4px 2px;border-radius:8px}.ph .seat b{font-size:14px}.ph .seat small{font-size:12px;line-height:1.2}
+.ph .mid h2{font-size:19px}.ph .mid p{font-size:14px;line-height:1.35}
+.ph .seat:is(button){cursor:pointer}.ph .seat:disabled{background:#eadfc8;color:var(--mut);cursor:default}
+.ph .seat.self{background:var(--wine);color:#fff;border-color:var(--wine)}.ph .seat.self small{color:#fbe6b4}
+.ph .seat.can{border-width:3px;border-color:var(--ok)}
+.ph .seat.sel{background:var(--brassl);border-color:var(--wine)}
+.ph .btn.big{width:100%;margin-top:10px}
+.in{display:grid;gap:8px;padding:12px 0;border-bottom:2px solid var(--linen2)}
+.in header{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center}.in header svg{width:56px;height:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two .btn[aria-pressed=true]::before{content:'✓ '}
+.got{display:grid;grid-template-columns:60px 1fr;gap:10px;align-items:center;padding:8px 0}.got svg{width:60px;height:auto}
+.pop{animation:pop .5s .15s both}@keyframes pop{from{transform:translateY(-26px) rotate(-14deg);opacity:0}}
+.memo li{padding:6px 0;border-bottom:1px solid var(--linen2);font-size:14px}
+.res{display:grid;gap:2px}.res li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--linen2)}.res svg{width:34px;height:34px}
+.rb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.rb .w{grid-column:1/-1}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,220%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px;z-index:40;max-width:92vw;text-align:center;transition:transform .25s}.toast.on{transform:translate(-50%,0)}
+.fatal{padding:14vh 24px;text-align:center}
+button.btn.s{color:#fff}button.btn.line.s{color:var(--wine)}button.btn.arm{color:var(--ink)}
+.ph .btn[data-go]{position:sticky;bottom:8px;z-index:6}.ph .btn[data-go]:disabled{opacity:1;background:#b9948f}
+@media(max-width:900px){.hg{grid-template-columns:minmax(0,1fr)}#hostView .table{--sw:20%}}
+@media(max-width:600px){#hostView .table{--ar:1.02;--sw:21%}#hostView .seat{min-height:52px;padding:4px 2px}#hostView .seat b{font-size:14px}#hostView .seat small{font-size:12px}#hostView .mid{inset:26% 23%}}
+@media(min-width:760px) and (max-height:520px){.ph{max-width:860px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="hostView" class="view">
+  <header class="top"><h1>뚜껑 조심!</h1><span id="net" class="net" role="status">서버 연결 중</span>
+    <button class="btn line s" id="bJoinQR">참가 QR</button><button class="btn line s" id="bHostQR">진행자 QR</button><button class="btn line s" data-snd></button></header>
+  <p id="fileWarn" class="warnbox" hidden>지금은 내 기기의 파일로 열려 있어서 다른 폰이 QR로 들어올 수 없어요. 웹에 올린 주소로 열어 주세요.</p>
+  <div class="hg">
+    <div>
+      <div class="table" id="hTable"><div class="disc"></div><svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="mid" id="hMid" role="status"></div></div>
+      <div class="under" id="hUnder"></div>
+    </div>
+    <div class="side">
+      <section id="lobbyBox">
+        <div class="join"><div id="qrJoin" class="qr"></div><div><h2>폰으로 찍고 앉으세요</h2><p>방 코드</p><p class="code" id="hCode"></p><a id="selfJoin" target="_blank" rel="noopener" class="mut sm" style="display:inline-block;padding:11px 0">이 기기에서 새 탭으로 참가하기</a></div></div>
+        <h2 id="cHead"></h2><div id="hComps" class="comps"></div>
+        <div class="ctl"><button class="btn big" id="bStart">만찬 시작</button><label class="sm">고르는 시간 <select id="limit"><option value="0">제한 없음</option><option value="40">40초</option><option value="60">60초</option><option value="90">90초</option></select></label></div>
+      </section>
+      <section id="playBox" hidden><div id="hInfo"></div>
+        <p id="hWait" class="wait"></p>
+        <div class="ctl"><button class="btn" id="bSkip">기다리지 않고 진행</button><button class="btn line" id="bPause">잠깐 멈추기</button></div>
+      </section>
+      <section id="logBox" hidden><h2 id="logHead">오늘의 식탁 기록</h2><ul id="hLog" class="log"></ul></section>
+      <section id="endBox" hidden><ul id="hRes" class="res"></ul></section>
+    </div>
+  </div>
+  <details class="rules"><summary>규칙과 직업, 요리 보기</summary><div class="rb0"></div></details>
+  <div class="ctl" style="margin-top:14px"><button class="btn line s" id="bRound">대기실로 돌아가기</button><button class="btn line s" id="bNew">방 새로 만들기</button></div>
+</main>
+
+<div id="mQR" class="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="sheet big"><h2 id="mT"></h2><p id="mP"></p><div id="qrBig" class="qr"></div><button class="btn" id="mClose">닫기</button></div></div>
+
+<main id="playView" class="view ph">
+  <header class="top"><div style="margin-right:auto"><h1>뚜껑 조심!</h1><span class="mut sm">방 <b id="pRoom"></b></span></div><button class="btn line s" id="bVib" hidden></button><button class="btn line s" data-snd></button></header>
+  <form id="joinBox"><h2>이름을 적고 식탁에 앉으세요</h2><p>받은 요리 뚜껑 속은 먹은 사람만 알아요. 믿을 만한 사람을 찾아보세요.</p><input id="pName" maxlength="8" placeholder="이름 (8자까지)" aria-label="이름" autocomplete="nickname" required><button class="btn big">앉기</button></form>
+  <div id="game" hidden>
+    <p id="pNet" class="net" role="status"></p>
+    <div class="duo"><div><div id="pMe"></div><div id="pSay" class="say" style="margin-top:12px" role="status"></div><p id="pWait" class="wait sm"></p></div><div id="pAct"></div></div>
+    <div id="pMemo"></div>
+    <details class="rules"><summary>규칙과 직업, 요리 보기</summary><div class="rb0"></div></details>
+  </div>
+</main>
+
+<main id="remoteView" class="view ph">
+  <header class="top"><h1>진행자 리모컨</h1><span class="mut">방 <b id="rRoom"></b></span></header>
+  <p id="rNet" class="net">연결 중</p><h2 id="rHead"></h2><p id="rSub"></p><p id="rWait" class="wait"></p>
+  <div id="rComps" class="comps"></div>
+  <div class="rb"><button class="btn big w" id="rStart">만찬 시작</button><button class="btn w" id="rSkip">기다리지 않고 진행</button><button class="btn line" id="rPause">잠깐 멈추기</button><button class="btn line" id="rMix">자리 섞기</button><button class="btn line" id="rBot">봇 추가</button><button class="btn line" id="rRound">대기실로</button></div>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 내용이 바뀔 때만 다시 그린다. 누르는 도중에 단추가 새로 만들어지면 클릭이 사라지기 때문 */
+const put = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
+const Q = new URLSearchParams(location.search);
+const ROOM = (Q.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+const KEY = Q.get('key') || '';
+const MODE = ROOM ? (KEY ? 'remote' : 'player') : 'host';
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem('lid-dinner-' + k)); } catch(e){ return null; } },
+  set(k, v){ try { localStorage.setItem('lid-dinner-' + k, JSON.stringify(v)); } catch(e){} }
+};
+const rid = (n, a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => a[b % a.length]).join('');
+const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/*ENGINE>*/
+/* ---------------- 규칙 엔진 (화면과 통신을 모르는 순수한 규칙) ---------------- */
+const MINP = 4, MAXP = 10, COURSES = 6, PASSES = 3, HOT = 3;
+/* t 맛, h 매움, r 팔 길이, w 나오는 비율 */
+const DISH = {
+  pumpkin:{n:'통호박찜', t:3, h:0, r:1, w:8},
+  rice:{n:'돌솥밥', t:2, h:0, r:2, w:15},
+  dumpling:{n:'손만두', t:2, h:0, r:1, w:12},
+  cake:{n:'꽃송편', t:1, h:0, r:3, w:13},
+  punch:{n:'얼음 식혜', t:1, h:-2, r:2, w:9},
+  lava:{n:'용암찌개', t:0, h:2, r:1, w:10},
+  noodle:{n:'번개국수', t:0, h:1, r:2, w:17},
+  pepper:{n:'불꽃 고추전', t:0, h:1, r:3, w:16}
+};
+const ROLE = {
+  cook:{n:'견습 요리사', s:'k', d:'특별한 재주는 없지만 정직한 식구예요.'},
+  taster:{n:'냄새 박사', s:'k', d:'먹기 전에 뚜껑 속을 몰래 확인할 수 있어요. 한 판에 2번. 이 칸을 열어 두면 단추가 나와요.', use:2},
+  waiter:{n:'긴팔 급사', s:'k', d:'모든 요리를 한 자리 더 멀리 보내요.'},
+  spy:{n:'건넛집 첩자', s:'s', d:'첩자끼리는 처음부터 서로를 알아요.'},
+  switcher:{n:'양념 바꿔치기꾼', s:'s', d:'보내는 요리를 몰래 매움 1짜리로 바꿔요. 한 판에 2번. 이 칸을 열어 두면 요리를 고를 때 단추가 나와요.', use:2},
+  actor:{n:'시치미 배우', s:'s', d:'마지막에 지목당해도 시치미를 떼서 식구 쪽 점수가 오르지 않아요.'},
+  glutton:{n:'대식가', s:'o', d:'요리를 8접시 이상 먹으면 이겨요.'},
+  daredevil:{n:'불맛 모험가', s:'o', d:'매움이 3 이상인 채로 끝나면 이겨요. 식혜를 먹어도 매움이 식지 않아요.'},
+  nibbler:{n:'새모이 손님', s:'o', d:'요리를 2접시 이하로 먹으면 이겨요.'}
+};
+const SIDE = {k:'식당 식구', s:'첩자', o:'별난 손님'};
+/* 추천 직업 구성. need 식구가 이기는 데 필요한 점수, goal 만족에 필요한 맛 */
+const COMPS = {
+  4:[
+    {id:'A', n:'차분한 한 상', d:'첩자 한 명을 찾는 기본 구성. 처음이면 이걸로', need:3, goal:4, roles:'cook cook waiter spy'.split(' ')},
+    {id:'B', n:'의심 한 상', d:'양념이 몰래 바뀌어서 받은 맛을 그대로 믿기 어려워요', need:3, goal:5, roles:'cook taster waiter switcher'.split(' ')},
+    {id:'C', n:'별난 한 상', d:'많이 먹으려는 대식가가 끼어서 넘긴 요리도 수상해요', need:2, goal:5, roles:'cook taster spy glutton'.split(' ')}],
+  5:[
+    {id:'A', n:'차분한 한 상', d:'첩자는 한 명, 대신 배를 든든히 채워야 해요. 쉬움', need:3, goal:6, roles:'cook cook cook waiter spy'.split(' ')},
+    {id:'B', n:'의심 한 상', d:'냄새 박사와 바꿔치기꾼의 눈치 싸움. 보통', need:4, goal:4, roles:'cook cook taster waiter switcher'.split(' ')},
+    {id:'C', n:'별난 한 상', d:'매운 걸 찾아다니는 모험가 때문에 헷갈려요. 보통', need:3, goal:4, roles:'cook taster waiter spy daredevil'.split(' ')}],
+  6:[
+    {id:'A', n:'차분한 한 상', d:'첩자 둘이 짝을 이뤄요. 여섯 명의 기본 구성', need:3, goal:5, roles:'cook cook taster waiter spy spy'.split(' ')},
+    {id:'B', n:'의심 한 상', d:'첩자 둘 다 재주꾼. 냄새 박사 둘이 맞서요. 어려움', need:3, goal:4, roles:'cook taster taster waiter switcher actor'.split(' ')},
+    {id:'C', n:'별난 한 상', d:'첩자는 한 명뿐이지만 대식가가 시선을 끌어요. 보통', need:4, goal:4, roles:'cook cook taster waiter switcher glutton'.split(' ')}],
+  7:[
+    {id:'A', n:'차분한 한 상', d:'단순한 직업이 많아 설명이 짧아요. 처음이면 이걸로', need:4, goal:4, roles:'cook cook cook taster waiter spy spy'.split(' ')},
+    {id:'B', n:'의심 한 상', d:'팔이 긴 급사가 둘이라 멀리서도 요리가 날아와요. 어려움', need:4, goal:4, roles:'cook cook taster waiter waiter switcher actor'.split(' ')},
+    {id:'C', n:'별난 한 상', d:'자꾸 넘기는 새모이 손님이 진짜 첩자를 가려 줘요. 보통', need:3, goal:6, roles:'cook cook taster waiter spy switcher nibbler'.split(' ')}],
+  8:[
+    {id:'A', n:'차분한 한 상', d:'식구 여섯에 첩자 둘. 천천히 추리하기 좋아요', need:4, goal:6, roles:'cook cook cook taster waiter waiter spy spy'.split(' ')},
+    {id:'B', n:'의심 한 상', d:'첩자가 셋이에요. 말싸움이 가장 뜨거운 구성. 어려움', need:3, goal:4, roles:'cook cook taster taster waiter spy switcher actor'.split(' ')},
+    {id:'C', n:'별난 한 상', d:'요리가 매워도 웃는 모험가를 조심하세요. 보통', need:4, goal:5, roles:'cook cook cook taster waiter spy switcher daredevil'.split(' ')}],
+  9:[
+    {id:'A', n:'차분한 한 상', d:'첩자 셋을 식구 여섯이 찾아요. 아홉 명의 기본 구성', need:4, goal:5, roles:'cook cook cook taster taster waiter spy spy switcher'.split(' ')},
+    {id:'B', n:'의심 한 상', d:'첩자 셋이 모두 재주꾼. 여러 번 해 본 모임에. 어려움', need:4, goal:4, roles:'cook cook cook taster waiter waiter switcher switcher actor'.split(' ')},
+    {id:'C', n:'별난 한 상', d:'많이 먹는 손님과 적게 먹는 손님이 함께 앉아요. 시끌벅적', need:4, goal:5, roles:'cook cook cook taster waiter spy switcher glutton nibbler'.split(' ')}],
+  10:[
+    {id:'A', n:'차분한 한 상', d:'식구 일곱에 첩자 셋. 큰 모임의 기본 구성', need:5, goal:4, roles:'cook cook cook cook taster taster waiter spy spy switcher'.split(' ')},
+    {id:'B', n:'의심 한 상', d:'재주꾼이 가득해 끝까지 안심할 수 없어요. 어려움', need:4, goal:6, roles:'cook cook cook taster taster waiter waiter switcher switcher actor'.split(' ')},
+    {id:'C', n:'별난 한 상', d:'별난 손님 셋이 모두 와요. 웃고 떠들기 가장 좋아요', need:4, goal:6, roles:'cook cook cook taster waiter spy switcher glutton daredevil nibbler'.split(' ')}]
+};
+const SOLO = {glutton:8, daredevil:HOT, nibbler:2};
+const sideOf = r => ROLE[r].s;
+const dist = (a, b, n) => { const d = Math.abs(a - b) % n; return Math.min(d, n - d); };
+const compsFor = n => COMPS[n] || [];
+
+function Engine(S, rnd){
+  const pick = a => a[rnd(a.length)];
+  const mix = a => { for (let i = a.length - 1; i > 0; i--) { const r = rnd(i + 1); [a[i], a[r]] = [a[r], a[i]]; } return a; };
+  const G = () => S.G, P = id => S.G.p[id], N = () => S.order.length, at = id => S.order.indexOf(id);
+  const total = Object.values(DISH).reduce((s, d) => s + d.w, 0);
+  const draw = () => { let k = rnd(total); for (const x in DISH) if ((k -= DISH[x].w) < 0) return x; };
+  const hot = id => P(id).h >= HOT;
+  const reach = (id, card) => Math.max(1, DISH[card].r + (P(id).role === 'waiter' ? 1 : 0) - (hot(id) ? 1 : 0));
+  const inReach = (id, to, card) => id !== to && at(to) >= 0 && dist(at(id), at(to), N()) <= reach(id, card);
+  const nextSeat = id => S.order[(at(id) + G().dir + N()) % N()];
+  const full = id => P(id).t >= G().goal && !hot(id);
+  function step(k, wait){ S.n++; G().k = k; G().wait = wait; }
+
+  function deal(comp){
+    const roles = mix(comp.roles.slice()), p = {};
+    S.order.forEach((id, i) => p[id] = {role:roles[i], hand:[draw(), draw(), draw()], t:0, h:0, ate:0, pass:PASSES, out:[], use:ROLE[roles[i]].use || 0, notes:[]});
+    S.G = {comp:comp.id, roles:comp.roles.slice(), need:comp.need, goal:comp.goal, course:1, dir:rnd(2) ? 1 : -1, p, sent:[], pick:{}, eat:{}, peek:{}, hist:[], vote:{}, res:null};
+    step('serve', S.order.slice());
+  }
+  /* 요리 보내기 */
+  function serve(id, i, to, swap){
+    const g = G(), me = P(id), c = Number.isInteger(i) && me.hand[i];
+    if (g.k !== 'serve' || !g.wait.includes(id) || !c || !inReach(id, to, c)) return false;
+    if (swap && !(me.role === 'switcher' && me.use > 0)) return false;
+    g.pick[id] = {i, to, swap:!!swap}; g.wait = g.wait.filter(x => x !== id);
+    if (g.wait.length) return true;
+    g.sent = S.order.map(by => {
+      const q = g.pick[by], m = P(by), card = m.hand[q.i];
+      m.hand[q.i] = draw(); if (q.swap) m.use--;
+      return {by, to:q.to, card, sw:q.swap, end:null};
+    });
+    g.pick = {}; g.eat = {}; g.peek = {};
+    step('taste', S.order.filter(id => g.sent.some(d => d.to === id)));
+    return true;
+  }
+  const mineIn = id => G().sent.filter(d => d.to === id);
+  const val = d => d.sw ? {t:0, h:1} : {t:DISH[d.card].t, h:DISH[d.card].h};
+  function peek(id, j){
+    const g = G(), d = mineIn(id)[j];
+    if (g.k !== 'taste' || !g.wait.includes(id) || !d || P(id).role !== 'taster' || P(id).use < 1) return false;
+    const s = g.peek[id] = g.peek[id] || []; if (s.includes(j)) return false;
+    s.push(j); P(id).use--; return true;
+  }
+  /* 먹기(true)와 넘기기(false). 넘긴 요리는 옆 사람이 꼭 먹는다 */
+  function taste(id, a){
+    const g = G(), m = mineIn(id);
+    if (g.k !== 'taste' || !g.wait.includes(id) || !Array.isArray(a) || a.length !== m.length || !a.every(x => typeof x === 'boolean')) return false;
+    if (a.filter(x => !x).length > P(id).pass) return false;
+    g.eat[id] = a; g.wait = g.wait.filter(x => x !== id);
+    if (g.wait.length) return true;
+    const was = S.order.filter(hot);
+    for (const x of S.order) mineIn(x).forEach((d, j) => { d.end = g.eat[x][j] ? x : nextSeat(x); if (!g.eat[x][j]) P(x).pass--; });
+    for (const d of g.sent) {
+      const v = val(d), e = P(d.end);
+      e.t += v.t; e.h = Math.max(0, e.h + (e.role === 'daredevil' ? Math.max(0, v.h) : v.h)); e.ate++;
+      e.notes.push({c:g.course, by:d.by, via:d.end === d.to ? null : d.to, card:d.sw ? null : d.card, t:v.t, h:v.h});
+      P(d.by).out.push({c:g.course, to:d.to, end:d.end, card:d.card, sw:d.sw});
+    }
+    const now = S.order.filter(hot);
+    g.hist.push({c:g.course, sent:g.sent.map(d => ({by:d.by, to:d.to, end:d.end})), hic:now.filter(x => !was.includes(x)), calm:was.filter(x => !now.includes(x))});
+    step('show', []);
+    return true;
+  }
+  function next(){
+    const g = G(); if (g.k !== 'show') return false;
+    g.sent = [];
+    if (g.course >= COURSES) { step('vote', S.order.slice()); return true; }
+    g.course++; g.dir = -g.dir; step('serve', S.order.slice()); return true;
+  }
+  function vote(id, to){
+    const g = G(); if (g.k !== 'vote' || !g.wait.includes(id) || to === id || at(to) < 0) return false;
+    g.vote[id] = to; g.wait = g.wait.filter(x => x !== id);
+    if (!g.wait.length) finish();
+    return true;
+  }
+  function finish(){
+    const g = G(), cnt = {}; for (const v of Object.values(g.vote)) cnt[v] = (cnt[v] || 0) + 1;
+    const mx = Math.max(...Object.values(cnt)), tops = Object.keys(cnt).filter(k => cnt[k] === mx), out = tops.length === 1 ? tops[0] : null;
+    const r = out && P(out).role, bonus = !out || r === 'actor' ? 0 : sideOf(r) === 's' ? 1 : sideOf(r) === 'k' ? -1 : 0;
+    const happy = S.order.filter(id => sideOf(P(id).role) === 'k' && full(id)), score = happy.length + bonus, k = score >= g.need;
+    const won = S.order.filter(id => {
+      const p = P(id), s = sideOf(p.role);
+      if (s !== 'o') return s === (k ? 'k' : 's');
+      return p.role === 'glutton' ? p.ate >= SOLO.glutton : p.role === 'daredevil' ? p.h >= SOLO.daredevil : p.ate <= SOLO.nibbler;
+    });
+    g.res = {side:k ? 'k' : 's', out, bonus, happy, score, won, cnt};
+    step('end', []);
+  }
+
+  /* --- 봇: 자기 직업, 손에 든 요리, 직접 먹어 본 것, 모두에게 보인 일만 보고 판단 --- */
+  const u = () => rnd(1e6) / 1e6;
+  const mates = id => sideOf(P(id).role) === 's' ? S.order.filter(x => x !== id && sideOf(P(x).role) === 's') : [];
+  function doubt(id){
+    const g = G(), o = {}, ns = g.roles.filter(r => sideOf(r) === 's').length / (N() - 1);
+    for (const x of S.order) if (x !== id) o[x] = Math.log(ns / (1 - ns));
+    for (const m of P(id).notes) if (m.by !== id) o[m.by] += m.h > 0 ? .75 + .25 * m.h : -.75;
+    for (const h of g.hist) for (const d of h.sent) if (d.end !== id && d.by !== id && h.hic.includes(d.end)) o[d.by] += .45;
+    for (const x in o) o[x] = 1 / (1 + Math.exp(-o[x]));
+    return o;
+  }
+  function bot(id){
+    const g = G(), me = P(id), sd = sideOf(me.role), q = doubt(id), mt = mates(id);
+    if (g.k === 'serve') {
+      let best = null;
+      const shy = sd === 's' && u() < (g.course === 1 ? .4 : .12);
+      me.hand.forEach((c, i) => { for (const to of S.order) if (inReach(id, to, c)) for (const sw of me.role === 'switcher' && me.use ? [false, true] : [false]) {
+        const v = val({card:c, sw}), p = q[to], bad = hot(to); let s = u() * .6;
+        if (sd === 's') s += mt.includes(to) ? (v.t * .5 - v.h * .3) : shy ? v.t * .3 - v.h : (v.h > 0 ? v.h * (bad ? .4 : 1.4) : -v.t * (bad ? .1 : .7) + v.h * (bad ? 1 : 0)) - (sw ? .5 : 0);
+        else s += v.h > 0 ? v.h * (p - (1 - p)) * (bad ? .5 : 1) : v.t * (1 - 1.4 * p) * (bad ? .3 : 1) + (v.h < 0 && bad ? 2.2 * (1 - 1.4 * p) : 0);
+        if (!best || s > best.s) best = {s, i, to, swap:sw};
+      } });
+      return {x:'serve', i:best.i, to:best.to, swap:best.swap};
+    }
+    if (g.k === 'taste') {
+      const seen = g.peek[id] || [], m = mineIn(id);
+      const risk = m.map((d, j) => seen.includes(j) ? (val(d).h > 0 ? 1 : 0) : .3 + .6 * q[d.by]);
+      if (me.role === 'taster' && me.use) { const j = risk.findIndex((r, j) => !seen.includes(j) && r > .42); if (j >= 0) return {x:'peek', j}; }
+      let left = me.pass;
+      return {x:'taste', a:m.map((d, j) => {
+        let pass = me.role === 'nibbler' || (sd === 'k' ? risk[j] > .56 + .12 * u() || (me.h >= 2 && risk[j] > .5) : sd === 's' ? u() < .12 : false);
+        if (d.by === id) pass = false;
+        if (pass && left > 0) { left--; return false; }
+        return true;
+      })};
+    }
+    if (g.k === 'vote') {
+      const o = S.order.filter(x => x !== id && !mt.includes(x));
+      return {x:'vote', to:o.map(x => ({x, s:q[x] + u() * (sd === 's' ? .5 : .06)})).sort((a, b) => b.s - a.s)[0].x};
+    }
+  }
+  function play(id, d){
+    return d.x === 'serve' ? serve(id, d.i, d.to, d.swap) : d.x === 'taste' ? taste(id, d.a) : d.x === 'peek' ? peek(id, d.j) : d.x === 'vote' ? vote(id, d.to) : false;
+  }
+  return {deal, play, next, bot, reach, inReach, nextSeat, mineIn, val, hot, full, mates, mix, pick};
+}
+/*<ENGINE*/
+
+/* ---------------- 그림 ---------------- */
+const sv = (b, v = '0 0 64 64') => `<svg viewBox="${v}" aria-hidden="true">${b}</svg>`;
+const bowl = (c, top) => sv(`<ellipse cx="40" cy="64" rx="30" ry="5" fill="#e4d6ba"/><path d="M10 34h60q-2 28-30 28T10 34z" fill="${c}"/><ellipse cx="40" cy="34" rx="30" ry="10" fill="#fff4dd" stroke="${c}" stroke-width="3"/>${top}`, '0 0 80 72');
+const plate = top => sv(`<ellipse cx="40" cy="56" rx="37" ry="12" fill="#d5c39d"/><ellipse cx="40" cy="53" rx="37" ry="12" fill="#fffaf0" stroke="#b8862b" stroke-width="2"/>${top}`, '0 0 80 72');
+const ART = {
+  pumpkin:plate('<path d="M12 40q0-20 28-20t28 20-28 18-28-18z" fill="#e58a1f"/><path d="M40 20v38M26 23q-8 17 1 33M54 23q8 17-1 33" stroke="#b05f0c" stroke-width="3" fill="none"/><path d="M38 21q-2-9 6-13" stroke="#3f6b2a" stroke-width="5" fill="none"/><path d="M26 25q14-9 28 0-14 8-28 0z" fill="#ffd98a"/>'),
+  rice:bowl('#4b4643', '<path d="M14 33q4-18 26-18t26 18q-26 12-52 0z" fill="#fffdf6"/><circle cx="32" cy="25" r="4" fill="#7a3b1d"/><circle cx="46" cy="22" r="4" fill="#5d8a35"/><circle cx="52" cy="30" r="4" fill="#e8a93a"/><path d="M30 10q-4-4 0-8M44 9q4-4 0-8" stroke="#b9a78c" stroke-width="2.5" fill="none"/>'),
+  dumpling:plate('<g fill="#fbeecb" stroke="#c79a51" stroke-width="2"><path d="M8 48q4-20 18-20t18 20q-18 8-36 0z"/><path d="M36 48q4-20 18-20t18 20q-18 8-36 0z"/><path d="M22 36q4-20 18-20t18 20q-18 8-36 0z"/></g><path d="M32 22l3 6M40 19v7M48 22l-3 6" stroke="#c79a51" stroke-width="2"/>'),
+  cake:plate('<g stroke="#fff" stroke-width="1.5"><path d="M10 48q2-15 15-15t15 15q-15 7-30 0z" fill="#e990a8"/><path d="M40 48q2-15 15-15t15 15q-15 7-30 0z" fill="#8db86a"/><path d="M25 35q2-15 15-15t15 15q-15 7-30 0z" fill="#fff0c4" stroke="#d9b864"/></g><g fill="#b52f52"><circle cx="40" cy="25" r="2"/><circle cx="36" cy="28" r="2"/><circle cx="44" cy="28" r="2"/></g>'),
+  punch:bowl('#2f7f96', '<ellipse cx="40" cy="34" rx="25" ry="7" fill="#dcb673"/><path d="M26 26l10-4 6 7-10 4zM44 27l9-3 5 6-9 4z" fill="#d9f3f7" stroke="#7fc0cf" stroke-width="1.5"/><circle cx="38" cy="37" r="2" fill="#fffdf6"/><circle cx="48" cy="38" r="2" fill="#fffdf6"/><path d="M30 38l4 1" stroke="#8a3b16" stroke-width="3"/>'),
+  lava:bowl('#33272a', '<ellipse cx="40" cy="34" rx="26" ry="8" fill="#cf2f12"/><circle cx="30" cy="33" r="5" fill="#ff8a2b"/><circle cx="46" cy="31" r="6" fill="#ff8a2b"/><circle cx="46" cy="30" r="2.5" fill="#ffd968"/><path d="M28 24q-6-8 1-13 0 6 5 8 2-10 9-15-1 9 6 12 3 5-1 9" fill="#e8481c"/>'),
+  noodle:bowl('#8a3b16', '<ellipse cx="40" cy="34" rx="26" ry="8" fill="#e0562a"/><path d="M18 33q6-7 12 0t12 0 12 0 8-1M20 37q6-6 12 0t12 0 12 0" stroke="#ffe0a0" stroke-width="3" fill="none"/><path d="M44 2L32 18h9l-5 12 16-17h-9l6-11z" fill="#f4c430" stroke="#a8690a" stroke-width="1.5"/>'),
+  pepper:plate('<ellipse cx="40" cy="44" rx="27" ry="10" fill="#e8b04a" stroke="#a8690a" stroke-width="2"/><path d="M22 42q12-10 26-3-8 9-26 3zM36 49q10-8 22-3-8 8-22 3z" fill="#c02c14"/><path d="M48 39l6-3M58 46l5-2" stroke="#3f6b2a" stroke-width="3.5"/><path d="M34 28q-5-7 2-13 0 6 5 8 1-5 4-7 5 8-1 13z" fill="#e8481c"/>')
+};
+const LID = sv('<circle cx="40" cy="9" r="6" fill="#b8862b"/><path d="M8 52a32 38 0 0 1 64 0z" fill="#e2b75a"/><path d="M17 46q3-22 18-28" stroke="#fff0c0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M3 51h74v7H3z" fill="#8d6218"/>', '0 0 80 62');
+const face = (c, x) => sv(`<circle cx="32" cy="32" r="30" fill="${c}"/>${x}`);
+const RART = {
+  cook:face('#cfe3d2', '<circle cx="32" cy="38" r="15" fill="#f5cfa8"/><path d="M19 30V20q-7-9 5-11 8-8 16 0 12 2 5 11v10z" fill="#fff" stroke="#17614a" stroke-width="2"/><path d="M27 38v3M37 38v3M27 46q5 4 10 0" stroke="#35101a" stroke-width="2.5" fill="none" stroke-linecap="round"/>'),
+  taster:face('#cfe3d2', '<circle cx="32" cy="34" r="19" fill="#f5cfa8"/><path d="M13 32q0-19 19-19t19 19q-9-9-19-9t-19 9z" fill="#5a3b24"/><path d="M32 28q-3 9-9 12 4 7 9 5 5 2 9-5-6-3-9-12z" fill="#e39b6f"/><path d="M22 33h5M37 33h5" stroke="#35101a" stroke-width="3" stroke-linecap="round"/><path d="M27 57q-5-4 0-7M37 57q5-4 0-7" stroke="#17614a" stroke-width="2.5" fill="none"/>'),
+  waiter:face('#cfe3d2', '<circle cx="20" cy="26" r="10" fill="#f5cfa8"/><path d="M10 24q2-12 18-6l2 6z" fill="#35101a"/><path d="M10 58q0-20 10-20t11 20z" fill="#17614a"/><path d="M24 43h18q8 0 8-14" stroke="#17614a" stroke-width="6" fill="none"/><path d="M38 27h24" stroke="#8d6218" stroke-width="4"/><path d="M41 25a9 9 0 0 1 18 0z" fill="#e2b75a"/>'),
+  spy:face('#f3c9bd', '<circle cx="32" cy="36" r="17" fill="#f5cfa8"/><path d="M8 27q24-7 48 0l-9-3q-2-15-8-13-7 3-14 0-6-2-8 13z" fill="#35101a"/><path d="M19 32h11v7H19zM34 32h11v7H34zM30 34h4" fill="#35101a" stroke="#35101a" stroke-width="2"/><path d="M26 46q6 4 12-1" stroke="#c02c14" stroke-width="3" fill="none"/>'),
+  switcher:face('#f3c9bd', '<g transform="rotate(24 32 32)"><path d="M22 24h20l4 30H18z" fill="#fffaf0" stroke="#c02c14" stroke-width="3"/><path d="M22 24q0-12 10-12t10 12z" fill="#c02c14"/><path d="M29 18h0M35 18h0" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><path d="M8 40l3 3M12 32l3 2M6 32h0M14 48l2 2" stroke="#c02c14" stroke-width="4" stroke-linecap="round"/>'),
+  actor:face('#f3c9bd', '<path d="M14 16q18 8 36 0 4 36-18 38Q10 52 14 16z" fill="#fffaf0" stroke="#c02c14" stroke-width="3"/><path d="M20 29q4-5 8 0M36 29q4-5 8 0" stroke="#35101a" stroke-width="3" fill="none"/><path d="M21 38q11 14 22 0z" fill="#c02c14"/><path d="M46 34q4 6 0 8-4-2 0-8z" fill="#3a86b8"/>'),
+  glutton:face('#f6dfa4', '<circle cx="32" cy="33" r="21" fill="#f5cfa8"/><path d="M12 29q2-18 20-18t20 18q-20-9-40 0z" fill="#7a5205"/><ellipse cx="32" cy="43" rx="11" ry="8" fill="#6d1428"/><path d="M24 45q8-5 16 0-3 6-8 6t-8-6z" fill="#e8748a"/><path d="M23 31h0M41 31h0" stroke="#35101a" stroke-width="5" stroke-linecap="round"/>'),
+  daredevil:face('#f6dfa4', '<path d="M32 6q3 11 12 16 9 8 7 19-3 15-19 15T13 41q-1-10 6-16 1 5 4 6 1-15 9-25z" fill="#e8481c"/><path d="M32 30q10 7 9 15-2 9-9 9t-9-9q0-8 9-15z" fill="#ffd968"/><path d="M26 41h0M38 41h0" stroke="#35101a" stroke-width="4" stroke-linecap="round"/><path d="M28 47q4 4 8 0" stroke="#35101a" stroke-width="2.5" fill="none"/>'),
+  nibbler:face('#f6dfa4', '<path d="M16 34q0-18 17-18 14 0 15 13l9 4-9 3q-2 17-17 17-15 0-15-19z" fill="#5fa3c4"/><path d="M12 30l-6-5 4 12zM22 38q9 9 16-2-2-6-16 2z" fill="#2f7f96"/><circle cx="40" cy="27" r="2.6" fill="#35101a"/><path d="M27 53v6M35 53v6" stroke="#b8862b" stroke-width="3"/><circle cx="56" cy="46" r="2.5" fill="#7a5205"/>')
+};
+const chip = r => `<span class="${sideOf(r)}">${RART[r]}${ROLE[r].n}</span>`;
+const count = a => a.reduce((o, r) => (o[r] = (o[r] || 0) + 1, o), {});
+const chips = roles => `<div class="chips">${Object.entries(count(roles)).map(([r, c]) => chip(r).replace('</span>', c > 1 ? ` ${c}</span>` : '</span>')).join('')}</div>`;
+const sides = roles => { const c = count(roles.map(sideOf)); return ['k','s','o'].filter(s => c[s]).map(s => `<b class="${s}">${SIDE[s].replace('식당 ','').replace('별난 ','')} ${c[s]}</b>`).join(' · '); };
+const taste = (t, h) => [t ? `<span class="v t">맛 +${t}</span>` : '', h ? `<span class="v h">매움 ${h > 0 ? '+' + h : '−' + -h}</span>` : ''].join(' ');
+const compHTML = (n, sel) => compsFor(n).map(c => `<button class="comp" data-c="${c.id}" aria-pressed="${c.id === sel}"><header><h3>${c.n}</h3><span class="sm">${sides(c.roles)}</span></header><p>${c.d}</p>${chips(c.roles)}</button>`).join('');
+document.querySelectorAll('.rb0').forEach(e => e.innerHTML = `
+  <p><b>이야기</b> 산꼭대기 식당의 마지막 만찬에 건넛집 첩자가 섞여 앉았어요. 식당 식구는 서로를 배불리 먹여야 하고, 첩자는 몰래 매운 요리를 먹여 만찬을 망쳐야 해요.</p>
+  <p><b>1. 보내기</b> 요리 3개 중 하나를 골라 뚜껑을 덮고 팔이 닿는 사람에게 보내요. 두 사람이 앉은 거리는 둥근 식탁을 따라 가까운 쪽으로 세요. 바로 옆이 1칸이에요.</p>
+  <p><b>2. 먹거나 넘기기</b> 누가 보냈는지는 모두에게 보이지만 무슨 요리인지는 몰라요. 믿으면 먹고, 수상하면 화살표 방향 옆 사람에게 넘겨요. 넘겨받은 사람은 꼭 먹어야 해요. 넘기기는 한 판에 ${PASSES}번이고, 방향은 코스마다 바뀌어요.</p>
+  <p><b>3. 뚜껑 열기</b> 요리 속은 먹은 사람만 알아요. 말로 알려 줘도 되고 거짓말을 해도 돼요. 매움이 ${HOT} 이상이면 딸꾹질을 해서 모두가 알게 되고, 팔이 한 자리 짧아져요. 바로 옆자리에는 언제나 보낼 수 있어요.</p>
+  <p><b>마무리</b> ${COURSES}코스가 끝나면 첩자 같은 사람을 한 명씩 지목해요. 가장 많이 지목된 한 사람이 첩자면 식구 점수가 1점 오르고, 식구면 1점 내려가요. 같은 수로 나뉘면 점수는 그대로예요.</p>
+  <p><b>이기기</b> 맛을 목표만큼 모으고 딸꾹질하지 않는 식구 한 명이 1점이에요. 점수가 목표에 닿으면 식구가, 못 닿으면 첩자가 이겨요. 별난 손님은 자기 조건만 채우면 누가 이기든 함께 이겨요. 중간에 탈락하는 사람은 없어요.</p>
+  <h3>직업</h3><ul class="guide">${Object.keys(ROLE).map(r => `<li>${RART[r]}<span><b>${ROLE[r].n} <small class="${ROLE[r].s}">${SIDE[ROLE[r].s]}</small></b>${ROLE[r].d}</span></li>`).join('')}</ul>
+  <h3>요리</h3><ul class="guide">${Object.keys(DISH).map(k => `<li>${ART[k]}<span><b>${DISH[k].n}</b>${taste(DISH[k].t, DISH[k].h)} · ${DISH[k].r}칸까지</span></li>`).join('')}</ul>`);
+
+/* ---------------- 소리: 직접 만든 놋그릇 소리 ---------------- */
+let ac = null, snd = store.get('sound') !== false;
+function tone(f, t = 0, d = .25, type = 'sine', g = .12, to){
+  if (!snd || !ac) return;
+  const o = ac.createOscillator(), a = ac.createGain(), s = ac.currentTime + t;
+  o.type = type; o.frequency.setValueAtTime(f, s); if (to) o.frequency.exponentialRampToValueAtTime(to, s + d);
+  a.gain.setValueAtTime(.0001, s); a.gain.exponentialRampToValueAtTime(g, s + .01); a.gain.exponentialRampToValueAtTime(.0001, s + d);
+  o.connect(a).connect(ac.destination); o.start(s); o.stop(s + d + .03);
+}
+const SFX = {
+  lid(){ [1180, 1890, 2710].forEach((f, i) => tone(f, i * .015, .5 - i * .1, 'sine', .07)); },
+  slide(){ tone(260, 0, .22, 'triangle', .1, 420); },
+  hic(){ tone(300, .5, .09, 'square', .05, 760); tone(260, .8, .09, 'square', .05, 700); },
+  turn(){ tone(660, 0, .16, 'triangle', .1); tone(880, .13, .22, 'triangle', .1); },
+  end(){ [392, 494, 587, 784, 988].forEach((f, i) => tone(f, i * .14, .5, 'triangle', .1)); }
+};
+const sndLabel = () => document.querySelectorAll('[data-snd]').forEach(b => { b.textContent = snd ? '소리 켜짐' : '소리 꺼짐'; b.setAttribute('aria-pressed', snd); });
+addEventListener('pointerup', () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch(e){} });
+document.querySelectorAll('[data-snd]').forEach(b => b.onclick = () => { snd = !snd; store.set('sound', snd); sndLabel(); if (snd) SFX.lid(); });
+sndLabel();
+/* 진동: 폰에서만. 모두가 이미 아는 일에만 울린다. 맛이나 직업에 따라 다르게 울리거나 비밀 재주를 쓸 때 울리면 옆 사람이 눈치채므로 넣지 않는다 */
+const canVib = MODE === 'player' && typeof navigator.vibrate === 'function' && matchMedia('(any-pointer:coarse)').matches;
+let vib = store.get('vibe'); if (typeof vib !== 'boolean') vib = !calm();
+const buzz = p => { if (canVib && vib) try { navigator.vibrate(p); } catch(e){} };
+const vibLabel = () => { $('#bVib').hidden = !canVib; $('#bVib').textContent = vib ? '진동 켜짐' : '진동 꺼짐'; $('#bVib').setAttribute('aria-pressed', vib); };
+$('#bVib').onclick = () => { vib = !vib; store.set('vibe', vib); vibLabel(); if (vib) buzz(40); else if (canVib) try { navigator.vibrate(0); } catch(e){} };
+vibLabel();
+
+/* ---------------- 식탁: 자리 번호가 커지는 쪽이 앉은 사람의 왼쪽 (위에서 보면 시계 방향) ---------------- */
+const spot = (i, n, rx = 42, ry = 41) => { const a = Math.PI / 2 + i * 2 * Math.PI / n; return [50 + rx * Math.cos(a), 50 + ry * Math.sin(a)]; };
+function arrows(sent, n, me = 0){
+  const at = i => spot((i - me + n) % n, n, 29, 28);
+  const seg = (a, b, dash) => { const [x1, y1] = at(a), [x2, y2] = at(b); return `<path d="M${x1} ${y1}Q50 50 ${x2} ${y2}" fill="none" stroke="${dash ? '#fff' : '#f0cf7e'}" stroke-width="3" ${dash ? 'stroke-dasharray="7 6"' : ''} vector-effect="non-scaling-stroke"/>`; };
+  return sent.map(d => seg(d.by, d.to) + (d.end != null && d.end !== d.to ? seg(d.to, d.end, true) : '')).join('');
+}
+const side = (st, i) => st.dir > 0 ? '왼쪽' : '오른쪽';
+function tell(st){
+  const N = i => esc(st.players[i].name);
+  if (st.phase === 'lobby') return [st.players.length < MINP ? '자리를 채워 주세요' : '이대로 시작할까요?', st.players.length < MINP ? `${MINP - st.players.length}명 더 오면 시작할 수 있어요` : `${st.players.length}명이 앉았어요`];
+  if (st.k === 'serve') return [`${st.course}코스 보내기`, '요리에 뚜껑을 덮어 누구에게 보낼까요?'];
+  if (st.k === 'taste') return ['먹을까, 넘길까?', `넘긴 요리는 ${side(st)} 옆 사람이 꼭 먹어요`];
+  if (st.k === 'show') { const h = st.hist[st.hist.length - 1]; return ['뚜껑 열기!', h.hic.length ? `딸꾹! ${h.hic.map(N).join(', ')}님이 딸꾹질을 해요` : h.calm.length ? `${h.calm.map(N).join(', ')}님의 딸꾹질이 멎었어요` : '무슨 맛이었는지 물어보세요']; }
+  if (st.k === 'vote') return ['첩자를 지목하세요', '가장 수상한 사람은 누구인가요?'];
+  return [st.res.side === 'k' ? '식당 식구 승리!' : '첩자 승리!', solo(st)];
+}
+const solo = st => { const o = st.res.won.filter(i => sideOf(st.players[i].role) === 'o'); return o.length ? `${o.map(i => `${ROLE[st.players[i].role].n} ${esc(st.players[i].name)}님`).join(', ')}도 함께 이겼어요` : st.res.side === 'k' ? '모두 배부른 밤이에요' : '만찬이 엉망이 됐어요'; };
+function why(st){
+  const r = st.res, N = i => esc(st.players[i].name);
+  const v = r.out == null ? '지목이 같은 수로 나뉘어 점수는 그대로예요.' : `${N(r.out)}님이 지목됐어요. 정체는 ${ROLE[st.players[r.out].role].n}! ${r.bonus > 0 ? '식구 점수 +1.' : r.bonus < 0 ? '식구 점수 −1.' : '점수는 그대로예요.'}`;
+  return `<p>${v}</p><p>만족한 식구 ${r.happy.length}명${r.bonus ? (r.bonus > 0 ? ' + 1' : ' − 1') : ''} = <b>${r.score}점</b> (목표 ${st.need}점)</p>`;
+}
+const resHTML = st => st.players.map((p, i) => ({p, i})).sort((a, b) => st.res.won.includes(b.i) - st.res.won.includes(a.i)).map(({p, i}) => `<li>${RART[p.role]}<span><b>${esc(p.name)}</b> <span class="${sideOf(p.role)}">${ROLE[p.role].n}</span><br><small>맛 ${p.t} · 매움 ${p.h} · ${p.ate}접시${st.res.happy.includes(i) ? ' · 만족' : ''}</small></span><b>${st.res.won.includes(i) ? '승리' : ''}</b></li>`).join('');
+const histLine = (st, d) => { const N = i => esc(st.players[i].name); return `${N(d.by)} → ${N(d.to)}${d.end !== d.to ? ` → ${N(d.end)} (넘김)` : ''}`; };
+let endAt = 0, stopped = false;
+const setRem = st => { endAt = st.rem == null ? 0 : Date.now() + st.rem; stopped = st.pause; };
+function waitText(st){
+  if (!st || st.phase !== 'play') return '';
+  if (stopped) return '잠깐 멈췄어요. 마음껏 이야기하세요';
+  const s = endAt ? `${Math.max(0, Math.ceil((endAt - Date.now()) / 1000))}초` : '';
+  return st.k === 'show' ? (s ? s + ' 뒤에 이어져요' : '') : [s, st.wait.length ? `고르는 중: ${st.wait.map(i => st.players[i].name).join(', ')}` : ''].filter(Boolean).join(' · ');
+}
+function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2800); }
+function twice(b, fn){
+  const lbl = b.textContent, off = () => { delete b.dataset.arm; b.textContent = lbl; b.classList.remove('arm'); };
+  b.addEventListener('click', () => {
+    if (b.dataset.arm) { off(); fn(); return; }
+    b.dataset.arm = 1; b.textContent = '한 번 더 누르세요'; b.classList.add('arm'); setTimeout(() => { if (b.dataset.arm) off(); }, 3000);
+  });
+}
+
+/* ---------------- 통신: 다른 QR 게임과 같은 MQTT 중계 ---------------- */
+const BROKER = 'wss://broker.emqx.io:8084/mqtt';
+const TOP = 'hamgame/liddinner-v1/', ALIVE = 12000;
+const mqOpts = () => ({clientId:'ld_' + rid(12), keepalive:30, reconnectPeriod:2000, connectTimeout:10000, clean:true});
+const parse = b => { try { const d = JSON.parse(b.toString()); return d && typeof d === 'object' ? d : null; } catch(e){ return null; } };
+function link(hello, onMsg, status){
+  const cid = rid(12), inT = TOP + ROOM + '/c/' + cid, outT = TOP + ROOM + '/h';
+  let last = Date.now(), got = false;
+  const c = mqtt.connect(BROKER, mqOpts());
+  const pub = m => c.publish(outT, JSON.stringify(Object.assign({}, m, {f:cid})), {qos:1});
+  status('서버에 연결하는 중');
+  c.on('connect', () => { status(got ? '' : '진행 화면을 찾는 중'); c.subscribe(inT, {qos:1}, err => { if (!err) { last = Date.now(); pub(hello()); } }); });
+  c.on('message', (t, b) => {
+    const d = parse(b); if (!d) return;
+    last = Date.now(); got = true; status('');
+    if (d.t === 'who') return pub(hello());
+    if (d.t !== 'pong') onMsg(d);
+  });
+  c.on('reconnect', () => status('서버에 다시 연결하는 중'));
+  c.on('offline', () => status('인터넷 연결이 끊겼어요. 다시 연결하는 중'));
+  setInterval(() => {
+    if (!c.connected) return;
+    if (Date.now() - last > ALIVE) { status(got ? '진행 화면과 연결이 끊겼어요. 다시 연결하는 중' : '방을 찾을 수 없어요. 진행 화면이 켜져 있는지 확인해 주세요'); pub(hello()); }
+    else pub({t:'ping'});
+  }, 4000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && c.connected) pub(hello()); });
+  return { send(m){ if (c.connected) { pub(m); return true; } toast('연결 중이에요. 잠시 뒤 다시 눌러 주세요'); return false; } };
+}
+
+/* ---------------- 진행 화면 ---------------- */
+const BOTS = ['국자봇','주걱봇','냄비봇','수저봇','뚝배기봇','도마봇','채반봇','쟁반봇','행주봇','보온병봇'];
+function host(){
+  let S = store.get('host');
+  if (!S || !S.code) S = {code:rid(5), key:rid(12), players:{}, order:[], phase:'lobby', comp:'A', n:0, G:null, limit:60, dl:0, rem:0, pause:false};
+  const conns = new Map(), E = Engine(S, rnd);
+  let mc, lastOn = '', cur, sel = null, drag = null, botN = -1, botAt = {}, seen = '';
+  const base = () => location.href.split('#')[0].split('?')[0], joinURL = () => base() + '?room=' + S.code;
+  const fresh = c => Date.now() - c.seen < ALIVE;
+  const send = (c, m) => { try { if (mc && mc.connected) mc.publish(TOP + S.code + '/c/' + c.cid, JSON.stringify(m), {qos:1}); } catch(e){} };
+  const bots = () => S.order.filter(id => S.players[id].bot);
+  const online = () => new Set([...conns.values()].filter(c => fresh(c) && c.pid).map(c => c.pid).concat(Object.keys(S.players).filter(id => S.players[id].bot)));
+  const setNet = (cls, t) => { $('#net').className = 'net ' + cls; $('#net').textContent = t; };
+  if (location.protocol === 'file:') $('#fileWarn').hidden = false;
+  const lobby = () => S.phase === 'lobby', comp = () => compsFor(S.order.length).find(c => c.id === S.comp);
+
+  /* 자리: S.order 하나가 앉은 순서이고, 거리 계산도 이것만 쓴다 */
+  const swapSeat = (a, b) => { [S.order[a], S.order[b]] = [S.order[b], S.order[a]]; sync(); };
+  function insertSeat(id, after){ if (id === after) return; const o = S.order.filter(x => x !== id); o.splice(o.indexOf(after) + 1, 0, id); S.order = o; sync(); }
+  function shuffleSeats(){
+    if (!lobby() || S.order.length < 2) return;
+    const was = S.order.join(); let k = 9; do E.mix(S.order); while (S.order.join() === was && k--);
+    sel = null; SFX.slide(); sync(); toast('자리를 섞었어요. 화면대로 옮겨 앉으세요');
+  }
+  /* 진행 */
+  function clock(){
+    const k = S.G && S.G.k; S.pause = false; S.rem = 0;
+    S.dl = S.phase !== 'play' ? 0 : k === 'show' ? Date.now() + 11000 : S.limit ? Date.now() + S.limit * 1000 : 0;
+  }
+  function after(n){ if (S.G && S.G.k === 'end' && S.phase === 'play') { S.phase = 'end'; for (const id of S.G.res.won) S.players[id].wins = (S.players[id].wins || 0) + 1; } if (S.n !== n) clock(); }
+  function play(id, d){
+    if (S.phase !== 'play' || S.pause || !S.G.wait.includes(id)) return false;
+    const n = S.n, ok = E.play(id, d); after(n); return ok;
+  }
+  function begin(){
+    if (!lobby()) return;
+    if (!comp()) return toast(`${MINP}명부터 ${MAXP}명까지 앉아야 시작할 수 있어요`);
+    E.deal(comp()); S.phase = 'play'; sel = null; clock(); sync();
+  }
+  function skip(){
+    if (S.phase !== 'play') return;
+    if (S.pause) resume();
+    const n = S.n;
+    if (S.G.k === 'show') E.next();
+    else for (const id of S.G.wait.slice()) { let k = 9; while (S.n === n && S.G.wait.includes(id) && k--) E.play(id, E.bot(id)); }
+    after(n); sync();
+  }
+  const resume = () => { S.pause = false; S.dl = S.rem ? Date.now() + S.rem : 0; };
+  function pause(){
+    if (S.phase !== 'play') return;
+    if (S.pause) resume(); else { S.rem = S.dl ? Math.max(1000, S.dl - Date.now()) : 0; S.dl = 0; S.pause = true; }
+    sync();
+  }
+  function toLobby(){
+    S.phase = 'lobby'; S.G = null; S.dl = 0; S.pause = false; S.n++;
+    for (const id in S.players) if (!S.order.includes(id)) { if (S.order.length < MAXP) S.order.push(id); }
+    sync();
+  }
+  function setComp(c){ if (lobby() && ['A','B','C'].includes(c)) { S.comp = c; sync(); } }
+  function addBot(){
+    if (!lobby()) return;
+    const used = Object.values(S.players).map(p => p.name), name = BOTS.find(n => !used.includes(n));
+    if (!name || S.order.length >= MAXP) return toast('식탁이 꽉 찼어요');
+    const id = 'bot' + rid(9); S.players[id] = {name, bot:true, wins:0}; S.order.push(id); sync();
+  }
+  function drop(id){ if (!lobby()) return; delete S.players[id]; S.order = S.order.filter(x => x !== id); sel = null; fill(); sync(); }
+  const fill = () => { for (const id in S.players) if (S.order.length < MAXP && !S.order.includes(id)) S.order.push(id); };
+  function cmd(d){ const f = {start:begin, skip, pause, mix:shuffleSeats, bot:addBot, round:toLobby}; if (d.c === 'comp') setComp(d.v); else if (Object.hasOwn(f, d.c)) f[d.c](); }
+  function botTick(){
+    if (S.phase !== 'play' || S.pause || S.G.k === 'show') return;
+    const now = Date.now();
+    if (botN !== S.n) { botN = S.n; botAt = {}; for (const id of S.G.wait) if (S.players[id].bot) botAt[id] = now + 1500 + rnd(3500); }
+    let did = false;
+    for (const id in botAt) if (now >= botAt[id] && S.n === botN) { if (!S.G.wait.includes(id)) { delete botAt[id]; continue; } did = play(id, E.bot(id)) || did; }
+    if (did) sync();
+  }
+  function tick(){
+    if (S.phase === 'play' && S.dl && Date.now() > S.dl) skip();
+    botTick();
+  }
+
+  /* 공개 정보만 담는다. 직업, 맛, 매움, 요리 내용은 끝나기 전에는 넣지 않고 pid 대신 자리 번호를 쓴다 */
+  function pub(){
+    const ix = id => S.order.indexOf(id), on = online(), g = S.G, end = S.phase === 'end';
+    const o = {phase:S.phase, n:S.n, limit:S.limit, pause:S.pause, rem:S.pause ? S.rem || null : S.dl ? Math.max(0, S.dl - Date.now()) : null, comp:S.comp, extra:Object.keys(S.players).length - S.order.length,
+      players:S.order.map(id => { const p = S.players[id], q = g && g.p[id]; return Object.assign({name:p.name, bot:!!p.bot, on:on.has(id), wins:p.wins || 0}, q && {ate:q.ate, pass:q.pass, hot:E.hot(id)}, end && q && {role:q.role, t:q.t, h:q.h}); })};
+    if (g) Object.assign(o, {k:g.k, course:g.course, dir:g.dir, need:g.need, goal:g.goal, roles:g.roles, wait:g.wait.map(ix),
+      sent:g.k === 'taste' ? g.sent.map(d => ({by:ix(d.by), to:ix(d.to), end:null})) : g.k === 'show' ? g.sent.map(d => ({by:ix(d.by), to:ix(d.to), end:ix(d.end)})) : [],
+      hist:g.hist.map(h => ({c:h.c, sent:h.sent.map(d => ({by:ix(d.by), to:ix(d.to), end:ix(d.end)})), hic:h.hic.map(ix), calm:h.calm.map(ix)}))});
+    if (end) { const r = g.res; o.res = {side:r.side, out:r.out ? ix(r.out) : null, bonus:r.bonus, score:r.score, happy:r.happy.map(ix), won:r.won.map(ix)}; }
+    return o;
+  }
+  function view(id, o){
+    const ix = x => x == null ? null : S.order.indexOf(x), i = ix(id), v = Object.assign({t:'state', me:i, my:null}, o);
+    if (S.G && i >= 0) {
+      const q = S.G.p[id], pk = S.G.peek[id] || [];
+      v.my = {role:q.role, hand:q.hand, reach:q.hand.map(c => E.reach(id, c)), t:q.t, h:q.h, use:q.use, mates:E.mates(id).map(ix),
+        notes:q.notes.map(m => Object.assign({}, m, {by:ix(m.by), via:ix(m.via)})), out:q.out.map(m => Object.assign({}, m, {to:ix(m.to), end:ix(m.end)})),
+        inbox:S.G.k === 'taste' ? E.mineIn(id).map((d, j) => ({by:ix(d.by), see:pk.includes(j) ? Object.assign({card:d.sw ? null : d.card}, E.val(d)) : null})) : []};
+    }
+    return v;
+  }
+  function push(c, g){ if (!fresh(c)) return; if (c.remote) send(c, Object.assign({t:'r'}, g)); else if (c.pid && S.players[c.pid]) send(c, view(c.pid, g)); }
+  function sync(){ store.set('host', S); const g = pub(); for (const c of conns.values()) push(c, g); render(g); }
+
+  function onData(c, d){
+    if (d.t === 'ping') return send(c, c.remote || (c.pid && S.players[c.pid]) ? {t:'pong'} : {t:c.pid ? 'gone' : 'who'});
+    if (d.t === 'join') {
+      const pid = String(d.pid || '').replace(/[^A-Z0-9]/g, '').slice(0, 20); if (pid.length < 12) return;
+      if (!S.players[pid]) {
+        if (Object.keys(S.players).length >= 24) return send(c, {t:'full'});
+        const b = String(d.name || '').trim().slice(0, 8) || '손님'; let name = b, k = 2;
+        while (Object.values(S.players).some(p => p.name === name)) name = b + k++;
+        S.players[pid] = {name, wins:0};
+        if (lobby()) { const bt = bots(); if (S.order.length >= MAXP && bt.length) { const x = bt.pop(); S.order[S.order.indexOf(x)] = pid; delete S.players[x]; } else fill(); }
+        toast(name + '님이 들어왔어요');
+      }
+      c.pid = pid; sync();
+    } else if (d.t === 'do' && c.pid && S.players[c.pid]) {
+      if (d.n === S.n) play(c.pid, {x:d.x, i:d.i, j:d.j, a:d.a, swap:!!d.swap, to:Number.isInteger(d.to) ? S.order[d.to] : null});
+      sync();
+    } else if (d.t === 'remote') { if (d.key === S.key) { c.remote = true; push(c, pub()); } else send(c, {t:'denied'}); }
+    else if (d.t === 'cmd' && c.remote) cmd(d);
+  }
+
+  /* --- 그리기 --- */
+  const T = $('#hTable'), els = new Map();
+  function render(g){
+    cur = g; setRem(g);
+    const lob = g.phase === 'lobby', n = g.players.length, end = g.phase === 'end';
+    T.classList.toggle('arr', lob);
+    for (const [id, el] of els) if (!S.order.includes(id)) { el.remove(); els.delete(id); }
+    S.order.forEach((id, i) => {
+      let el = els.get(id); const p = g.players[i];
+      if (!el) { el = document.createElement('button'); el.dataset.id = id; T.append(el); els.set(id, el); }
+      const [x, y] = spot(i, n); if (drag !== el) { el.style.left = x + '%'; el.style.top = y + '%'; }
+      const done = g.phase === 'play' && ['serve','taste','vote'].includes(g.k) && !g.wait.includes(i);
+      el.className = 'seat' + (drag === el ? ' drag' : '') + (p.on ? '' : ' off') + (sel === id ? ' sel' : '') + (done ? ' done' : '') + (!lob && p.hot ? ' hot' : '') + (end && g.res.won.includes(i) ? ' won' : '');
+      const sub = lob ? (p.bot ? '봇' : p.on ? '앉았어요' : '연결 끊김') + (p.wins ? ` · ${p.wins}승` : '') : end ? ROLE[p.role].n : !p.on ? '연결 끊김' : `${p.hot ? '딸꾹! ' : ''}${p.ate}접시${done && g.k !== 'taste' ? ' ✓' : ''}`;
+      put(el, `<b>${esc(p.name)}</b><small>${sub}</small>${lob ? '' : end ? '' : `<small>넘기기 ${p.pass}번</small>`}`);
+      el.tabIndex = lob ? 0 : -1;
+    });
+    const [h, s] = tell(g); put($('#hMid'), `<h2>${h}</h2><p>${s}</p>`);
+    put(T.querySelector('.lines'), arrows(g.sent || [], n));
+    const sig = g.n + g.phase; if (sig !== seen) { const first = !seen; seen = sig; if (!first) fly(g, n); }
+    $('#lobbyBox').hidden = !lob; $('#playBox').hidden = lob; $('#logBox').hidden = lob || end || !g.hist.length; $('#endBox').hidden = !end; $('#bJoinQR').hidden = lob; $('#bRound').hidden = lob;
+    if (lob) {
+      put($('#cHead'), n < MINP ? '추천 직업 구성' : `${n}명에게 추천하는 직업 구성`);
+      put($('#hComps'), n < MINP ? `<p class="mut">${MINP}명이 앉으면 인원에 맞는 구성 3가지를 추천해요. 봇으로 자리를 채워도 돼요.</p>` : compHTML(n, S.comp));
+      $('#bStart').disabled = !comp(); $('#limit').value = S.limit; under(n);
+    } else {
+      put($('#hUnder'), end ? '<button class="btn big" data-u="round">같은 사람들과 다시 하기</button>' : chips(g.roles));
+      put($('#hInfo'), end ? `<h2>${tell(g)[0]}</h2>${why(g)}` : `<h2>${g.k === 'vote' ? '마지막 지목' : `${g.course} / ${COURSES} 코스`}</h2><p>맛 ${g.goal} 이상이고 딸꾹질하지 않는 식구가 1점, 식구가 ${g.need}점을 모으면 이겨요.</p>${g.k === 'taste' || g.k === 'serve' ? `<p>이번 넘기기 방향: ${g.dir > 0 ? '왼쪽 사람 (시계 방향 ↻)' : '오른쪽 사람 (시계 반대 방향 ↺)'}</p>` : ''}${g.extra ? `<p class="mut">${g.extra}명이 다음 판을 기다려요</p>` : ''}`);
+      $('#hWait').hidden = $('#bSkip').parentNode.hidden = end; $('#bPause').textContent = g.pause ? '계속하기' : '잠깐 멈추기'; $('#bSkip').textContent = g.k === 'show' ? '바로 다음으로' : '기다리지 않고 진행';
+      const last = g.hist.slice(-1)[0];
+      if (last) put($('#hLog'), last.sent.map(d => `<li>${last.c}코스 · ${histLine(g, d)}</li>`).join(''));
+      if (end) put($('#hRes'), resHTML(g));
+    }
+    $('#hWait').textContent = waitText(g);
+  }
+  function under(n){
+    const i = S.order.indexOf(sel);
+    if (sel && i < 0) sel = null;
+    put($('#hUnder'), sel ? `<b>${esc(S.players[sel].name)}님</b><span class="sm">바꿀 자리를 누르세요</span><button class="btn line s" data-u="ccw" aria-label="시계 반대 방향으로 한 자리">↺ 한 자리</button><button class="btn line s" data-u="cw" aria-label="시계 방향으로 한 자리">한 자리 ↻</button><button class="btn line s" data-u="kick">빼기</button><button class="btn s" data-u="off">됐어요</button>`
+      : `<button class="btn" data-u="mix" ${n < 2 ? 'disabled' : ''}>자리 섞기</button><button class="btn line s" data-u="bot" ${n >= MAXP ? 'disabled' : ''}>봇 추가</button>${bots().length ? '<button class="btn line s" data-u="unbot">봇 모두 빼기</button>' : ''}<span class="sm mut" style="flex-basis:100%;text-align:center">이름을 끌거나 두 사람을 차례로 눌러 실제 앉은 순서대로 놓으세요</span>`);
+  }
+  function fly(g, n){
+    if (g.phase === 'end') return SFX.end();
+    if (g.k === 'serve' || g.k === 'vote') return SFX.turn();
+    if (g.k !== 'taste' && g.k !== 'show') return;
+    if (g.k === 'taste') SFX.slide(); else { SFX.lid(); if (g.hist[g.hist.length - 1].hic.length) SFX.hic(); }
+    if (calm()) return;
+    g.sent.forEach((d, j) => {
+      const el = document.createElement('div'); el.className = 'lid'; el.innerHTML = LID; T.append(el);
+      const at = i => { const [x, y] = spot(i, n, 29, 28); return {left:x + '%', top:y + '%'}; };
+      const a = g.k === 'taste' ? [at(d.by), {left:'50%', top:'50%'}, at(d.to)] : [at(d.to), at(d.end), at(d.end), Object.assign({opacity:0}, at(d.end))];
+      const an = el.animate(a, {duration:g.k === 'taste' ? 1500 : 2200, delay:j * 70, easing:'ease-in-out', fill:'both'}); an.onfinish = () => el.remove();
+    });
+  }
+
+  /* 자리 끌기: 사람 위에 놓으면 서로 바꾸고, 사이에 놓으면 끼워 넣는다 */
+  let down = null;
+  T.addEventListener('pointerdown', e => { const el = e.target.closest('.seat'); if (!el || !lobby() || e.button) return; down = {el, x:e.clientX, y:e.clientY, id:el.dataset.id}; el.setPointerCapture(e.pointerId); });
+  T.addEventListener('pointermove', e => {
+    if (!down) return;
+    if (!drag && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8) return;
+    drag = down.el; drag.classList.add('drag');
+    const r = T.getBoundingClientRect(); drag.style.left = (e.clientX - r.left) / r.width * 100 + '%'; drag.style.top = (e.clientY - r.top) / r.height * 100 + '%';
+  });
+  const finish = (e, ok) => {
+    if (!down) return; const {id} = down, moved = !!drag; down = null; drag = null;
+    if (!ok || !lobby()) return render(cur);
+    if (!moved) return;
+    noClick = Date.now(); sel = null;
+    const r = T.getBoundingClientRect(), n = S.order.length, x = ((e.clientX - r.left) / r.width * 100 - 50) / 42, y = ((e.clientY - r.top) / r.height * 100 - 50) / 41;
+    const f = ((Math.atan2(y, x) - Math.PI / 2) / (2 * Math.PI) * n + 2 * n) % n, near = Math.round(f) % n;
+    if (Math.hypot(x, y) < .3) return render(cur);
+    SFX.slide();
+    if (Math.abs(f - Math.round(f)) < .3) { if (S.order[near] === id) render(cur); else swapSeat(S.order.indexOf(id), near); }
+    else { const a = S.order[Math.floor(f) % n], b = S.order[Math.ceil(f) % n]; if (a === id || b === id) render(cur); else insertSeat(id, a); }
+  };
+  let noClick = 0;
+  T.addEventListener('pointerup', e => finish(e, true)); T.addEventListener('pointercancel', e => finish(e, false));
+  T.addEventListener('click', e => {
+    const el = e.target.closest('.seat'); if (!el || !lobby() || Date.now() - noClick < 300) return;
+    const id = el.dataset.id;
+    if (!sel) sel = id; else if (sel === id) sel = null; else { const a = S.order.indexOf(sel), b = S.order.indexOf(id); sel = null; SFX.slide(); return swapSeat(a, b); }
+    render(pub());
+  });
+  $('#hUnder').onclick = e => {
+    const b = e.target.closest('[data-u]'); if (!b) return; const n = S.order.length, i = S.order.indexOf(sel);
+    ({mix:shuffleSeats, bot:addBot, round:toLobby, off(){ sel = null; render(pub()); }, kick(){ drop(sel); }, cw(){ swapSeat(i, (i + 1) % n); }, ccw(){ swapSeat(i, (i + n - 1) % n); },
+      unbot(){ for (const id of bots()) { delete S.players[id]; S.order = S.order.filter(x => x !== id); } fill(); sync(); }})[b.dataset.u]();
+  };
+  $('#hComps').onclick = e => { const b = e.target.closest('[data-c]'); if (b) setComp(b.dataset.c); };
+  $('#bStart').onclick = begin; $('#bPause').onclick = pause; twice($('#bRound'), toLobby);
+  $('#bSkip').onclick = skip;
+  twice($('#bNew'), () => { try { localStorage.removeItem('lid-dinner-host'); } catch(e){} location.reload(); });
+  $('#limit').onchange = e => { S.limit = +e.target.value; sync(); };
+  function qr(el, text){
+    el.innerHTML = '';
+    if (typeof QRCode === 'undefined') { el.style.lineHeight = 1.4; el.textContent = text; return; }
+    new QRCode(el, {text, width:512, height:512, colorDark:'#35101a', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M});
+  }
+  const modal = (t, p, u) => { $('#mT').textContent = t; $('#mP').textContent = p; qr($('#qrBig'), u); $('#mQR').classList.add('open'); $('#mClose').focus(); }, shut = () => $('#mQR').classList.remove('open');
+  $('#bJoinQR').onclick = () => modal('참가 QR', '끊긴 사람은 같은 폰으로 다시 찍으면 이어져요. 새로 온 사람은 다음 판부터 함께해요.', joinURL());
+  $('#bHostQR').onclick = () => modal('진행자 리모컨', '진행자 폰으로만 찍으세요. 폰에서 시작과 자리 섞기를 할 수 있어요.', joinURL() + '&key=' + S.key);
+  $('#mClose').onclick = shut; $('#mQR').onclick = e => { if (e.target.id === 'mQR') shut(); };
+  addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+  $('#hCode').textContent = S.code; $('#selfJoin').href = joinURL(); qr($('#qrJoin'), joinURL());
+  render(pub());
+
+  mc = mqtt.connect(BROKER, mqOpts());
+  mc.on('connect', () => mc.subscribe(TOP + S.code + '/h', {qos:1}, err => setNet(err ? '' : 'ok', err ? '방 여는 중' : '방 열림')));
+  mc.on('reconnect', () => setNet('', '서버에 다시 연결하는 중')); mc.on('offline', () => setNet('', '인터넷 연결 끊김'));
+  mc.on('message', (t, b) => {
+    const d = parse(b); if (!d) return;
+    const cid = String(d.f || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 20); if (!cid) return;
+    let c = conns.get(cid); if (!c) conns.set(cid, c = {cid});
+    c.seen = Date.now(); onData(c, d); tick();
+  });
+  setInterval(() => {
+    for (const [k, c] of conns) if (Date.now() - c.seen > 60000) conns.delete(k);
+    const sig = [...online()].sort().join(); if (sig !== lastOn) { lastOn = sig; sync(); }
+  }, 3000);
+  setInterval(() => { tick(); $('#hWait').textContent = waitText(cur); }, 400);
+}
+
+/* ---------------- 참가자 폰 ---------------- */
+function player(){
+  const kP = 'p-' + ROOM, me = store.get(kP) || {pid:rid(16), name:''};
+  let st = null, net = null, sel = {}, open = false, sent = false, seen = '';
+  $('#pRoom').textContent = ROOM;
+  function enter(){
+    $('#joinBox').hidden = true; $('#game').hidden = false; put($('#pSay'), '<h2>자리에 앉는 중</h2>');
+    const hello = {t:'join', pid:me.pid, name:me.name};
+    if (!net) net = link(() => ({t:'join', pid:me.pid, name:me.name}), onMsg, s => { $('#pNet').textContent = s; }); else net.send(hello);
+  }
+  $('#joinBox').onsubmit = e => { e.preventDefault(); const n = $('#pName').value.trim(); if (!n) return; me.name = n.slice(0, 8); store.set(kP, me); enter(); };
+  function onMsg(d){
+    if (d.t === 'full') { $('#pNet').textContent = '방이 가득 찼어요'; return; }
+    if (d.t === 'gone') { $('#game').hidden = true; $('#joinBox').hidden = false; toast('자리에서 빠졌어요. 다시 앉을 수 있어요'); return; }
+    if (d.t !== 'state' || !Array.isArray(d.players)) return;
+    if (!st || st.n !== d.n) sel = {};
+    st = d; sent = false; setRem(d); render();
+    const sig = st.n + st.phase;
+    if (sig !== seen) {
+      const first = !seen; seen = sig; if (first) return;
+      if (st.phase === 'end') { SFX.end(); buzz([60, 60, 60, 60, 160]); }
+      else if (st.k === 'show') { SFX.lid(); if (st.me >= 0) buzz(st.hist[st.hist.length - 1].hic.includes(st.me) ? [40, 90, 40] : 30); }
+      else if (st.phase === 'play' && st.wait.includes(st.me)) { SFX.turn(); buzz(st.k === 'taste' ? [50, 60, 50] : st.k === 'vote' ? [120, 60, 120] : 70); }
+    }
+  }
+  const N = i => esc(st.players[i].name), n = () => st.players.length, nx = d => (st.me + d + n()) % n();
+  /* 내가 아래에 오게 돌린 식탁. 화면의 왼쪽이 실제 내 왼쪽이다 */
+  function table(can, mid, sub, lines = ''){
+    return `<div class="table ${n() > 8 ? 'many' : ''}"><div class="disc"></div><svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg><div class="mid">${mid}</div>${st.players.map((p, i) => {
+      const [x, y] = spot((i - st.me + n()) % n(), n(), 39.5, 43), d = dist(st.me, i, n()), ok = can && can(i), self = i === st.me;
+      return `<button class="seat ${self ? 'self' : ''} ${ok ? 'can' : ''} ${sel.to === i ? 'sel' : ''} ${p.hot ? 'hot' : ''}" style="left:${x}%;top:${y}%" data-to="${i}" ${ok ? `aria-pressed="${sel.to === i}"` : 'disabled'} aria-label="${N(i)}${self ? ' 나' : ` ${d}칸`}"><b>${N(i)}</b><small>${self ? '나' : sub ? sub(p, i, d) : d + '칸'}</small></button>`;
+    }).join('')}</div>`;
+  }
+  const near = () => `<p><b>왼쪽</b> ${N(nx(1))}님 · <b>오른쪽</b> ${N(nx(-1))}님</p>`;
+  const dish = (card, t, h) => card ? `${DISH[card].n}` : '양념이 바뀐 요리';
+  const art = c => c ? ART[c] : ART.pepper;
+  function render(){
+    if (!st) return;
+    const my = st.my, mine = st.phase === 'play' && st.wait.includes(st.me) && !sent;
+    let [h, s] = tell(st), a = '', m = '';
+    if (my && st.phase === 'play') {
+      const r = ROLE[my.role];
+      m = `<button class="me" data-open="1" aria-expanded="${open}">${open ? `${RART[my.role]}<span><h3>${r.n}</h3><p>${SIDE[r.s]} · ${r.d}${r.use ? ` 남은 횟수 ${my.use}번.` : ''}</p>${my.mates.length ? `<p><b>동료 첩자: ${my.mates.map(N).join(', ')}</b></p>` : ''}<span class="gauge"><span>맛 ${my.t}${r.s === 'k' ? ` / ${st.goal}` : ''}</span><span>매움 ${my.h}${my.h >= HOT ? ' 딸꾹!' : ''}</span><span>${st.players[st.me].ate}접시</span></span></span>` : `${LID}<span><h3>내 비밀 보기</h3><p>옆 사람이 못 보게 하고 누르세요. 다시 누르면 가려져요.</p></span>`}</button>`;
+    }
+    if (st.phase === 'lobby') {
+      h = st.me < 0 ? '식탁이 꽉 찼어요' : `${N(st.me)}님, 여기 앉으세요`; s = st.me < 0 ? '자리가 나면 자동으로 앉아요' : n() > 1 ? near() : '다른 손님을 기다려요';
+      if (st.me >= 0) a = table(null, `<p>${n()}명이 앉았어요</p>`);
+    } else if (st.me < 0) { s = `이번 판은 구경해요. 다음 판부터 함께해요`; }
+    else if (st.phase === 'end') {
+      const w = st.res.won.includes(st.me); h = w ? '이겼어요!' : '아쉽게 졌어요'; s = `${tell(st)[0]} ${tell(st)[1]}`;
+      a = `<section>${why(st)}<ul class="res">${resHTML(st)}</ul></section><p class="mut" style="margin-top:10px">진행 화면에서 다시 시작하면 이어서 할 수 있어요.</p>`;
+    } else if (st.k === 'serve') {
+      if (!mine) { h = '뚜껑을 덮었어요'; s = '다른 사람을 기다려요'; a = table(null, near()); }
+      else {
+        s = '';
+        const c = sel.i, ok = c != null && sel.to != null;
+        a = `<div class="hand">${my.hand.map((k, i) => `<button class="dish" data-i="${i}" aria-pressed="${c === i}">${ART[k]}<b>${DISH[k].n}</b>${taste(DISH[k].t, DISH[k].h)}<span>${my.reach[i]}칸까지</span></button>`).join('')}</div>`
+          + (open && my.role === 'switcher' && my.use && c != null ? `<button class="btn line" style="width:100%;margin-top:10px" data-sw="1" aria-pressed="${!!sel.swap}">${sel.swap ? '✓ 매움 1짜리로 바꿔 보내요' : `양념 바꾸기 (남은 ${my.use}번)`}</button>` : '')
+          + table(c == null ? null : i => i !== st.me && dist(st.me, i, n()) <= my.reach[c], c == null ? '<p>먼저 요리를 고르세요</p>' : sel.to == null ? '<p>초록 테두리 안에서<br>받을 사람을 고르세요</p>' : `<h2>${N(sel.to)}님에게</h2>`)
+          + `<button class="btn big" data-go="serve" ${ok ? '' : 'disabled'}>${ok ? '뚜껑 덮어 보내기' : '요리와 받을 사람을 고르세요'}</button>`;
+      }
+    } else if (st.k === 'taste') {
+      const box = my.inbox, z = nx(st.dir), ch = sel.a || {}, left = st.players[st.me].pass - Object.values(ch).filter(x => x === false).length;
+      if (!box.length) { h = '이번엔 빈 접시예요'; s = '누가 넘기면 먹게 될 수도 있어요'; }
+      else if (!mine) { h = '정했어요'; s = '다른 사람을 기다려요'; }
+      else {
+        h = `요리 ${box.length}개가 왔어요`; s = `넘기면 ${side(st)} ${N(z)}님이 먹어요. 넘기기 ${left}번 남음`;
+        a = box.map((d, j) => `<div class="in"><header>${d.see && open ? art(d.see.card) : LID}<div><h3>${N(d.by)}님이 보냄</h3><p class="sm">${d.see && open ? `${dish(d.see.card)} ${taste(d.see.t, d.see.h)}` : `${dist(st.me, d.by, n())}칸 떨어져 앉음${z === d.by ? '. 넘기면 되돌아가요' : ''}`}</p></div></header>
+          <div class="two"><button class="btn ${ch[j] === true ? '' : 'line'}" data-e="${j}" aria-pressed="${ch[j] === true}">먹기</button><button class="btn ${ch[j] === false ? '' : 'line'}" data-p="${j}" aria-pressed="${ch[j] === false}" ${left < 1 && ch[j] !== false ? 'disabled' : ''}>넘기기</button></div>${open && my.role === 'taster' && my.use && !d.see ? `<button class="btn line s" data-k="${j}">냄새 맡아 보기 (남은 ${my.use}번)</button>` : ''}</div>`).join('')
+          + `<button class="btn big" data-go="taste" ${box.every((_, j) => ch[j] != null) ? '' : 'disabled'}>이대로 정하기</button>`;
+      }
+      a += table(null, '', null, arrows(st.sent, n(), st.me));
+    } else if (st.k === 'show') {
+      const g = my.notes.filter(x => x.c === st.course); h = g.length ? '뚜껑을 열어 보니' : '아무것도 먹지 않았어요';
+      a = !g.length ? '' : open ? g.map(x => `<div class="got"><div class="pop">${art(x.card)}</div><div><h3>${dish(x.card)}</h3><p>${taste(x.t, x.h)}</p><p class="sm mut">${N(x.by)}님이 보냄${x.via != null ? `, ${N(x.via)}님이 넘김` : ''}</p></div></div>`).join('') : '<button class="btn big" data-open="1">나만 뚜껑 열어 보기</button>';
+      a += table(null, '', null, arrows(st.sent, n(), st.me));
+    } else if (st.k === 'vote') {
+      if (!mine) { h = '지목했어요'; s = '다른 사람을 기다려요'; }
+      else a = table(i => i !== st.me, sel.to == null ? '<p>한 명을 고르세요</p>' : `<h2>${N(sel.to)}님</h2>`, p => p.ate + '접시') + `<button class="btn big" data-go="vote" ${sel.to == null ? 'disabled' : ''}>이 사람을 지목하기</button>`;
+    }
+    put($('#pMe'), m); put($('#pSay'), `<h2>${h}</h2>${s.startsWith('<p') ? s : `<p>${s}</p>`}`); put($('#pAct'), a);
+    const memo = my && st.phase === 'play' && (my.notes.length || my.out.length) ? `<details class="rules" ${$('#pMemo details') && $('#pMemo details').open ? 'open' : ''}><summary>내 메모와 식탁 기록</summary>${!open ? '<p>내 비밀 보기를 켜면 먹은 요리도 보여요.</p>' : `<ul class="memo">${my.notes.map(x => `<li>${x.c}코스에 <b>${N(x.by)}</b>님 요리를 먹었어요: ${dish(x.card)} ${taste(x.t, x.h)}</li>`).join('')}${my.out.map(x => `<li>${x.c}코스에 내가 보낸 ${DISH[x.card].n}${x.sw ? ' (바꿈)' : ''}: <b>${N(x.end)}</b>님이 먹었어요</li>`).join('')}</ul>`}<h3>모두에게 보인 일</h3><ul class="memo">${st.hist.slice().reverse().map(h => h.sent.map(d => `<li>${h.c}코스 · ${histLine(st, d)}</li>`).join('') + (h.hic.length ? `<li>${h.c}코스 · 딸꾹질 시작: ${h.hic.map(N).join(', ')}</li>` : '')).join('')}</ul></details>` : '';
+    put($('#pMemo'), memo);
+    $('#pWait').textContent = waitText(st);
+  }
+  setInterval(() => { if (st) $('#pWait').textContent = waitText(st); }, 500);
+  $('#game').onclick = e => {
+    const b = e.target.closest('button'); if (!b || b.disabled || !st) return; const d = b.dataset;
+    if (d.open) open = !open;
+    else if (d.i != null) { const i = +d.i; sel.i = i; buzz(12); if (sel.to != null && dist(st.me, sel.to, n()) > st.my.reach[i]) sel.to = null; }
+    else if (d.to != null) { sel.to = +d.to; buzz(12); }
+    else if (d.sw) sel.swap = !sel.swap;
+    else if (d.e != null) sel.a = Object.assign({}, sel.a, {[d.e]:true});
+    else if (d.p != null) sel.a = Object.assign({}, sel.a, {[d.p]:false});
+    else if (d.k != null) { net.send({t:'do', n:st.n, x:'peek', j:+d.k}); return; }
+    else if (d.go) {
+      if (st.pause) return toast('잠깐 멈춘 동안에는 보낼 수 없어요');
+      const x = {t:'do', n:st.n, x:d.go, i:sel.i, to:sel.to, swap:!!sel.swap}; if (d.go === 'taste') x.a = st.my.inbox.map((_, j) => sel.a[j]);
+      if (net.send(x)) { SFX.lid(); buzz(25); sent = true; const k = st.n; setTimeout(() => { if (sent && st.n === k) { sent = false; render(); } }, 5000); }
+    } else return;
+    render();
+  };
+  if (me.name) { $('#pName').value = me.name; enter(); }
+}
+
+/* ---------------- 진행자 리모컨 ---------------- */
+function remote(){
+  let st = null; $('#rRoom').textContent = ROOM;
+  const net = link(() => ({t:'remote', key:KEY}), d => {
+    if (d.t === 'denied') { $('#rNet').textContent = '리모컨 QR이 맞지 않아요. 진행 화면에서 다시 찍어 주세요'; return; }
+    if (d.t !== 'r') return; st = d; setRem(d);
+    const [h, s] = tell(d), lob = d.phase === 'lobby', n = d.players.length; put($('#rHead'), h); put($('#rSub'), s);
+    put($('#rComps'), lob && n >= MINP ? compHTML(n, d.comp) : '');
+    $('#rStart').hidden = $('#rMix').hidden = $('#rBot').hidden = !lob; $('#rStart').disabled = n < MINP; $('#rBot').disabled = n >= MAXP;
+    $('#rSkip').hidden = $('#rPause').hidden = d.phase !== 'play'; $('#rRound').hidden = lob; $('#rPause').textContent = d.pause ? '계속하기' : '잠깐 멈추기'; $('#rWait').textContent = waitText(d);
+  }, s => { $('#rNet').textContent = s; });
+  setInterval(() => { $('#rWait').textContent = waitText(st); }, 500);
+  const go = (c, v) => net.send({t:'cmd', c, v});
+  $('#rComps').onclick = e => { const b = e.target.closest('[data-c]'); if (b) go('comp', b.dataset.c); };
+  for (const [id, c] of [['rStart','start'],['rSkip','skip'],['rPause','pause'],['rMix','mix'],['rBot','bot']]) $('#' + id).onclick = () => go(c);
+  twice($('#rRound'), () => go('round'));
+}
+
+document.body.dataset.mode = MODE;
+if (typeof mqtt === 'undefined') document.body.innerHTML = '<div class="fatal"><h1>연결 도구를 불러오지 못했어요</h1><p>인터넷 연결을 확인하고 새로고침해 주세요.</p></div>';
+else if (MODE === 'host') host(); else if (MODE === 'player') player(); else remote();
+}
+</script>
+</body>
+</html>
