@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>골목 등불</title>
+<meta name="description" content="등불끼리 마주 비추지 않게 놓아 골목을 모두 밝히는 논리 퍼즐">
+<meta name="theme-color" content="#3b1f3f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b1f3f'/%3E%3Cpath d='M9 8h14v8H9z' fill='%23e5483d'/%3E%3Cpath d='M9 16h14v8H9z' fill='%233f7fd0'/%3E%3Cpath d='M12 5h8M12 27h8' stroke='%23ffcf6b' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dokdo&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 자줏빛 밤 골목에 청사초롱 불빛 */
+:root{--nt:#3b1f3f;--n2:#54305a;--n3:#6d4474;--li:#ffcf6b;--rd:#e5483d;--bl:#3f7fd0;--cr:#fdeedd;--b:'Dokdo','Nanum Brush Script',cursive;--t:'Noto Sans KR','Apple SD Gothic Neo',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--nt);color:var(--cr);font:500 16px/1.55 var(--t)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn{min-height:50px;padding:4px 20px;background:var(--li);color:#2b1330;font:700 17px/1.2 var(--t);border-radius:4px}.btn.o{background:var(--n3);color:var(--cr)}.btn:active{transform:translateY(2px)}.btn:disabled{opacity:.35;cursor:default}
+#start{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:minmax(300px,1fr) auto}
+.hero{position:relative;overflow:hidden}.hero svg{position:absolute;inset:0;width:100%;height:100%}.hero h1{position:absolute;left:20px;top:16px;font:400 clamp(84px,24vw,150px)/1.02 var(--b);color:var(--li)}
+.info{background:var(--n2);padding:16px}.info>*{max-width:560px;margin-left:auto;margin-right:auto}.lv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.lv button{min-height:60px;background:var(--n3);border-radius:4px;font:700 18px/1.25 var(--t);padding:4px}.lv small{display:block;font:500 13px/1.3 var(--t);color:var(--li)}.lv .cur{background:var(--li);color:#2b1330}.lv .cur small{color:#6d3a10}
+.foot{display:flex;align-items:center;margin-top:4px}.foot p{flex:1;font-size:15px}
+#play{height:100vh;height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+.bar{display:flex;align-items:center;padding-left:16px}.bar p{flex:1;font-weight:700;font-size:18px}
+#wr{position:relative;min-height:0}#sv{position:absolute;inset:0;width:100%;height:100%}#sv text{font:700 26px var(--t)}.c{cursor:pointer}.pop{animation:pop .3s;transform-box:fill-box;transform-origin:center}@keyframes pop{from{transform:scale(.4)}}
+.pn{background:var(--n2);padding:8px 14px 14px}.pn>*{max-width:560px;margin:0 auto}#ms{min-height:34px;font-size:16px;text-align:center}.ac{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.ac .btn{padding:4px 6px}
+@media(min-aspect-ratio:1/1){#start{grid-template:1fr/1.1fr 1fr}.info{display:flex;flex-direction:column;justify-content:center}.info>*{width:100%;margin-left:0;margin-right:0}#play{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(300px,36%)}#wr{grid-row:1/3}.bar{background:var(--n2)}.pn{display:flex;flex-direction:column;justify-content:center;gap:12px}.pn>*{width:100%}}
+@media(max-height:430px){.hero h1{font-size:84px;top:6px}.hero h1 br{display:none}.info{padding:8px 16px}.lv button{min-height:52px}.lv{gap:6px;margin-top:8px}}
+dialog{border:0;border-radius:6px;padding:22px;background:var(--cr);color:#2b1330;width:min(93vw,410px);max-height:92vh;overflow:auto;border-top:12px solid var(--rd);border-bottom:12px solid var(--bl)}dialog::backdrop{background:rgba(25,10,30,.75)}
+dialog h2{font:400 54px/.9 var(--b);color:#8a2f5a;margin-bottom:10px}dialog p{margin-bottom:10px}dialog .btn.o{color:#2b1330;background:#e7cfd8}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<section id="start">
+  <div class="hero"><svg id="cover" viewBox="0 0 390 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><h1>골목 <br>등불</h1></div>
+  <div class="info"><p>등불은 담에 막힐 때까지 가로세로로 비춰요. 골목을 모두 밝히되 등불끼리 서로 비추면 안 돼요. 담의 숫자는 바로 옆에 붙은 등불 수예요.</p><div class="lv" id="lv"></div><div class="foot"><p id="rec"></p><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div></div>
+</section>
+<main id="play" hidden>
+  <header class="bar"><p id="ti"></p><button class="ic qm" id="help"></button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></header>
+  <div id="wr"><svg id="sv"></svg></div>
+  <div class="pn"><p id="ms" aria-live="polite"></p><div class="ac"><button class="btn o" id="un">되돌리기</button><button class="btn o" id="cl">모두 지우기</button><button class="btn o" id="hi">귀띔</button></div></div>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='alley-lamp-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='alley-lamp',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/* 등불 놓기. 판 b: -1 빈칸, 0~4 숫자 담, 9 민무늬 담 */
+const RNG=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function geo(n,w){const N=n*n,see=[],nb=[];for(let i=0;i<N;i++){const x=i%n,y=i/n|0,s=[],q=[];for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){let u=x+a,v=y+b,f=1;while(u>=0&&v>=0&&u<n&&v<n){const j=v*n+u;if(f){q.push(j);f=0}if(w[j])break;s.push(j);u+=a;v+=b}}see.push(s);nb.push(q)}return{see,nb}}
+/* 답이 몇 개인지 센다(2개면 멈춤). 헤맨 정도가 어려움 */
+function solve(n,b,lim=2,cap=4000){const N=n*n,w=b.map(x=>x>=0),{see,nb}=geo(n,w);let cnt=0,node=0,sol=null,deep=0;
+ const st0=new Int8Array(N);/* 0 모름 1 등 2 못 놓음 */
+ const lamp=(s,i)=>{if(s[i]===2)return false;if(s[i]===1)return true;s[i]=1;for(const j of see[i]){if(s[j]===1)return false;s[j]=2}return true};
+ const prop=s=>{let ch=true;while(ch){ch=false;for(let i=0;i<N;i++){if(w[i]){if(b[i]>4)continue;let a=0,u=[];for(const j of nb[i])if(!w[j]){if(s[j]===1)a++;else if(!s[j])u.push(j)}if(a>b[i]||a+u.length<b[i])return false;if(u.length){if(a===b[i]){u.forEach(j=>s[j]=2);ch=true}else if(a+u.length===b[i]){for(const j of u)if(!lamp(s,j))return false;ch=true}}}
+   else{if(s[i]===1)continue;let lit=false,c=[];if(!s[i])c.push(i);for(const j of see[i]){if(s[j]===1){lit=true;break}if(!s[j])c.push(j)}if(lit)continue;if(!c.length)return false;if(c.length===1){if(!lamp(s,c[0]))return false;ch=true}}}}return true};
+ const go=(s,d)=>{if(cnt>=lim||node++>cap)return;if(!prop(s))return;deep=Math.max(deep,d);let k=-1,m=99;for(let i=0;i<N;i++)if(!w[i]&&s[i]!==1){let lit=false,c=0;if(!s[i])c++;for(const j of see[i]){if(s[j]===1){lit=true;break}if(!s[j])c++}if(!lit&&c<m){m=c;k=i}}
+  if(k<0){cnt++;sol=[...s].map((x,i)=>x===1?i:-1).filter(x=>x>=0);return}const cs=[k,...see[k]].filter(j=>!s[j]),t=s.slice();for(const j of cs){const q=t.slice();if(lamp(q,j))go(q,d+1);t[j]=2;if(cnt>=lim)return}};go(st0,0);return{cnt:node>cap?9:cnt,node,sol,deep}}
+const SZ=[{n:6,w:.24,keep:.75,lo:0,hi:1,t:'산책길'},{n:7,w:.22,keep:.4,lo:1,hi:4,t:'뒷골목'},{n:8,w:.2,keep:.25,lo:2,hi:30,t:'야시장'}];
+function gen(k,seed){const S=SZ[k],n=S.n,N=n*n;let best=null;for(let z=0;z<400;z++){const R=RNG(seed+z*7919),b=Array(N).fill(-1);let c=Math.round(N*S.w/2);while(c>0){const i=R()*N|0;if(b[i]<0){b[i]=9;b[N-1-i]=9;c--}}const w=b.map(x=>x>=0),{see,nb}=geo(n,w);const L=new Int8Array(N),lit=new Int8Array(N),o=[...Array(N).keys()].sort(()=>R()-.5);for(const i of o)if(!w[i]&&!lit[i]){L[i]=1;lit[i]=1;for(const j of see[i])lit[j]=1}
+  const wl=o.filter(i=>w[i]);for(const i of wl)b[i]=nb[i].filter(j=>L[j]).length;if(nb.some((q,i)=>!w[i]&&q.length&&q.every(j=>w[j])&&0))continue;let r=solve(n,b);if(r.cnt!==1)continue;let left=wl.length,min=Math.ceil(left*S.keep);for(const i of wl){if(left<=min)break;const v=b[i];b[i]=9;const q=solve(n,b);if(q.cnt===1){r=q;left--}else b[i]=v}
+  const P={k,n,b,sol:r.sol,node:r.node,deep:r.deep,z};if(r.node-1>=S.lo&&r.node-1<=S.hi)return P;if(!best||Math.abs(r.node-S.lo)<Math.abs(best.node-S.lo))best=P}return best}
+const C=50,lamp=(bad)=>`<circle r="22" fill="${bad?'#ff6a5c':'#fff1c4'}" opacity=".55"/><path d="M0-22v5M0 18v5" stroke="#6d2a14" stroke-width="3" stroke-linecap="round"/><path d="M-12-13Q-15 1-12 1H12Q15 1 12-13z" fill="#e5483d"/><path d="M-12 1Q-15 2-12 15H12Q15 2 12 1z" fill="#3f7fd0"/><path d="M-10-16h20M-10 17h20" stroke="#ffcf6b" stroke-width="5" stroke-linecap="round"/><path d="M-5-13v27M5-13v27" stroke="#fff" stroke-width="1.500" opacity=".5"/>${bad?'<path d="M-20-20l40 40M20-20l-40 40" stroke="#c0201a" stroke-width="4" stroke-linecap="round"/>':''}`;
+let g=null,G=null,hist=[],busy=false,tk=0,t0=0,pop=-1;
+const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()},say=t=>$('#ms').textContent=t,clock=s=>s<60?`${s}초`:`${s/60|0}분 ${s%60}초`;
+const spent=()=>g.t+(t0?(Date.now()-t0)/1000:0),keep=()=>save(g.d?'dgame':'game',g.ok?null:{...g,t:Math.round(spent()),hist:hist.slice(-60)});
+function info(){const N=g.n*g.n,L=new Set(),bad=new Set();for(let i=0;i<N;i++)if(g.m[i]===1){L.add(i);for(const j of G.see[i]){L.add(j);if(g.m[j]===1)bad.add(i)}}const wb={};for(let i=0;i<N;i++)if(g.b[i]>=0&&g.b[i]<5){const a=G.nb[i].filter(j=>g.m[j]===1).length,f=G.nb[i].filter(j=>g.b[j]<0&&g.m[j]!==1&&!L.has(j)).length;wb[i]=a>g.b[i]||a+f<g.b[i]&&a!==g.b[i]&&a>g.b[i]?2:a===g.b[i]?1:0}return{L,bad,wb}}
+function draw(){const n=g.n,W=n*C+16,{L,bad,wb}=info();let h=`<rect x="3" y="3" width="${W-6}" height="${W-6}" rx="6" fill="#23112a"/>`,un=0;for(let i=0;i<n*n;i++){const x=8+i%n*C,y=8+(i/n|0)*C,v=g.b[i];if(v>=0){h+=`<g><rect x="${x+1}" y="${y+1}" width="${C-2}" height="${C-2}" fill="#8a8092"/><path d="M${x+1} ${y+17}h48M${x+1} ${y+33}h48M${x+17} ${y+1}v16M${x+34} ${y+17}v16M${x+17} ${y+33}v16" stroke="#5d5366" stroke-width="2.500"/>${v<5?`<circle cx="${x+25}" cy="${y+25}" r="17" fill="${wb[i]===1?'#ffcf6b':wb[i]===2?'#e5483d':'#fdeedd'}"/><text x="${x+25}" y="${y+34}" text-anchor="middle" fill="${wb[i]===2?'#fff':'#2b1330'}">${v}</text>`:''}</g>`;continue}
+  const lit=L.has(i),m=g.m[i];if(!lit)un++;h+=`<g class="c" data-i="${i}" role="button" aria-label="${(i/n|0)+1}줄 ${i%n+1}칸${m===1?', 등불':lit?', 밝음':', 어두움'}"><rect x="${x+1}" y="${y+1}" width="${C-2}" height="${C-2}" fill="${lit?'#ffcf6b':'#54305a'}"/>${m===1?`<g transform="translate(${x+25} ${y+25})"><g class="${pop===i?'pop':''}">${lamp(bad.has(i))}</g></g>`:m===2?`<circle cx="${x+25}" cy="${y+25}" r="4.500" fill="${lit?'#b07a1e':'#c39acb'}"/>`:''}${g.h.includes(i)?`<rect x="${x+4}" y="${y+4}" width="42" height="42" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/>`:''}</g>`}
+ pop=-1;$('#sv').setAttribute('viewBox',`0 0 ${W} ${W}`);$('#sv').innerHTML=h;$$('#sv .c').forEach(e=>e.onclick=()=>tap(+e.dataset.i));$('#ti').textContent=g.d?'오늘의 골목':SZ[g.k].t;$('#un').disabled=busy||!hist.length;$('#cl').disabled=busy||!g.m.some(Boolean);$('#hi').disabled=busy;return{un,bad:bad.size,wb:Object.values(wb).every(x=>x===1),L}}
+function tap(i){if(busy)return;hist.push([i,g.m[i]]);g.m[i]=(g.m[i]+1)%3;if(g.m[i]===1){pop=i;tone(523,0,.1,'triangle',.12);tone(784,.05,.16,'sine',.09)}else tone(330,0,.06,'triangle',.08);vib(5);after()}
+function after(){const r=draw();if(!r.un&&!r.bad&&r.wb)return won();say(r.bad?'서로 비추는 등불이 있어요.':r.un?`어두운 칸 ${r.un}곳`:'다 밝지만 숫자가 맞지 않는 담이 있어요.');keep()}
+$('#un').onclick=()=>{if(busy||!hist.length)return;const h=hist.pop();if(h[0]<0)g.m=h[1];else g.m[h[0]]=h[1];tone(300,0,.06,'triangle',.08);after()};
+$('#cl').onclick=()=>{if(busy)return;hist.push([-1,[...g.m]]);g.m=g.m.map(()=>0);after()};
+/* 귀띔: 틀린 등불이 있으면 치우고, 아니면 정답 등불 하나를 놓는다 */
+$('#hi').onclick=()=>{if(busy)return;const w=g.m.findIndex((x,i)=>x===1&&!g.sol.includes(i));g.hn++;if(w>=0){hist.push([w,1]);g.m[w]=2;after();say('어긋난 등불 하나를 치웠어요.');return}const c=g.sol.filter(i=>g.m[i]!==1);if(!c.length)return;const i=c.find(i=>G.nb[i].some(j=>g.b[j]>=0&&g.b[j]<5))??c[0];hist.push([i,g.m[i]]);g.m[i]=1;g.h.push(i);pop=i;tone(659,0,.2,'sine',.1);after();if(!g.ok)say('등불 하나를 놓아 드렸어요.')};
+function won(){busy=true;const s=Math.max(1,Math.round(spent()));t0=0;g.ok=1;keep();draw();say('골목이 모두 밝아졌어요!');const n=load('n',[0,0,0]),B=load('best',{}),D=load('day',{});if(g.d)save('day',{d:g.d,s});else{n[g.k]++;save('n',n)}const cl=!g.hn&&!g.d,nb=cl&&(!B[g.k]||s<B[g.k]);if(nb){B[g.k]=s;save('best',B)}vib('win');[523,659,784,988,1047].forEach((f,i)=>tone(f,.1+i*.11,.35,'sine',.13));const id=tk,d=g.d,k=g.k;setTimeout(()=>id===tk&&dlg(`<h2>환한 골목</h2><p>${clock(s)} 만에 밝혔어요.${g.hn?` 귀띔은 ${g.hn}번 받았어요.`:nb?' 가장 빠른 기록이에요!':B[k]&&!d?` 가장 빠른 기록은 ${clock(B[k])}예요.`:''}</p>${d?'<p>내일 새 골목이 열려요.</p>':''}<div class="row">${d?'':`<button class="btn" id="nx">다음 골목</button>${k<2?`<button class="btn o" id="up">${SZ[k+1].t}으로</button>`:''}`}<button class="btn o" id="ho">처음 화면</button></div>`,{...(d?{}:{nx:()=>begin(make(k)),...(k<2?{up:()=>begin(make(k+1))}:{})}),ho:home},1),RM?60:1200)}
+function make(k,d){const p=gen(k,d||rint(1e9));return{k,n:p.n,b:p.b,sol:p.sol,m:p.b.map(()=>0),h:[],hn:0,t:0,d:d||0}}
+function begin(x){g=x;hist=x.hist||[];delete g.hist;G=geo(g.n,g.b.map(v=>v>=0));tk++;busy=false;t0=Date.now();$('#start').hidden=true;$('#play').hidden=false;const r=draw();say(g.m.some(Boolean)?`어두운 칸 ${r.un}곳`:'칸을 누르면 등불, 한 번 더 누르면 없음 표시예요.');keep()}
+document.addEventListener('visibilitychange',()=>{if(!g||$('#play').hidden||g.ok)return;if(document.hidden){keep();g.t=Math.round(spent());t0=0}else t0=Date.now()});
+$('#help').onclick=()=>dlg(`<h2>놓는 법</h2><p>등불은 네 방향으로 담에 닿을 때까지 비춰요. 빈칸이 모두 밝아야 하고, 두 등불이 서로를 비추면 안 돼요.</p><p>숫자 담에는 그 수만큼 등불이 바로 옆에 붙어요. 숫자가 없는 담은 몇 개가 붙어도 괜찮아요.</p><p>0 옆에는 놓을 수 없으니 없음 점을 찍고, 붙을 자리가 숫자와 같은 담부터 채워 보세요. 답은 하나뿐이에요.</p><div class="row"><button class="btn" id="ok">알겠어요</button></div>`,{ok:0});
+$('#quit').onclick=()=>{g.t=Math.round(spent());t0=0;keep();home()};
+function home(){tk++;busy=false;$('#play').hidden=true;$('#start').hidden=false;const s=load('game',null),ds=load('dgame',null),n=load('n',[0,0,0]),B=load('best',{}),D=load('day',{}),t=today(),cur=s?s.k:n[0]?n[1]?2:1:0;$('#lv').innerHTML=SZ.map((S,i)=>`<button data-k="${i}" class="${i===cur?'cur':''}">${S.t}<small>${s&&s.k===i?'이어서 풀기':`${S.n}×${S.n}${B[i]?`, ${clock(B[i])}`:''}`}</small></button>`).join('')+`<button data-k="d">오늘의 골목<small>${D.d===t?`${clock(D.s)}에 밝힘`:ds&&ds.d===t?'이어서 풀기':'7×7, 날마다 하나'}</small></button>`;$$('#lv button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='d')begin(ds&&ds.d===t?ds:make(1,t));else begin(s&&s.k===+k?s:make(+k))});const a=n[0]+n[1]+n[2];$('#rec').textContent=a?`밝힌 골목 ${a}곳`:'산책길부터 밝혀 보세요'}
+$('#cover').innerHTML=`<path d="M0 0h390v440H0z" fill="#3b1f3f"/><path d="M0 250L120 300V440H0zM390 190L262 300V440H390z" fill="#23112a"/><path d="M120 300h142v140H120z" fill="#ffcf6b" opacity=".85"/><path d="M0 440L150 330h86L390 440z" fill="#ffe6a8"/><path d="M-10 236L132 296l-6 14L-10 262zM400 170L250 296l8 14L400 200z" fill="#6d4474"/><path d="M20 300h44v52H20zM320 270h44v60h-44z" fill="#ffcf6b"/><path d="M42 300v52M20 326h44M342 270v60M320 300h44" stroke="#23112a" stroke-width="4"/><path d="M60 214Q200 300 330 200" fill="none" stroke="#23112a" stroke-width="4"/>${[[100,262,1.5],[196,292,1.900],[292,254,1.5]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})">${lamp()}</g>`).join('')}`;
+home();
+</script>
+</body>
+</html>
