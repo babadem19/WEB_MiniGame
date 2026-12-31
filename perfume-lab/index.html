@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기억의 향수</title>
+<meta name="description" content="손님이 기억하는 향을 섞어 보며 알아맞히는 추리 게임">
+<meta name="theme-color" content="#d9e650">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d9e650'/%3E%3Cpath d='M12 4h8v6h-8z'/%3E%3Cpath d='M6 12h20v17H6z' fill='%23fff' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M7 20h18v8H7z' fill='%23e8447a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;800&family=Grandiflora+One&display=swap" rel="stylesheet">
+<style>
+/* 연둣빛 작업대 위 유리병. 가는 붓글씨 제목과 검은 선, 색은 향료에서만 나온다 */
+:root{--li:#d9e650;--li2:#c3d133;--bk:#16170f;--gl:#f7faea;--t:'Grandiflora One','Nanum Myeongjo',Batang,serif;--k:'Gothic A1','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--li);color:var(--bk);font:500 16px/1.5 var(--k)}
+button:focus-visible{outline:3px solid var(--bk);outline-offset:2px}
+.btn{min-height:52px;padding:6px 24px;border-radius:4px;background:var(--bk);color:var(--li);font-weight:800;font-size:18px}.btn.o{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}.btn:active:not(:disabled){transform:translateY(2px)}.btn:disabled{opacity:.35;cursor:default}
+#start{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto minmax(230px,1fr) auto}
+#start h1{font:400 clamp(70px,22vw,170px)/1.02 var(--t);padding:18px 20px 0;letter-spacing:-.08em}
+#cover{width:100%;height:0;min-height:100%}
+.info{background:var(--gl);padding:18px 22px 20px}.info>*{max-width:560px;margin-left:auto;margin-right:auto}.info p+p{margin-top:6px}.info i{font-style:normal;display:inline-block;vertical-align:-2px}
+.kk i{margin-right:3px}.foot{display:flex;align-items:center;gap:4px;margin-top:14px}
+#play{height:100vh;height:100dvh;min-height:690px;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);max-width:560px;margin:0 auto}
+.bar{display:flex;align-items:center;padding:2px 4px 0 14px}.bar p{flex:1;line-height:1.25;font-size:14px}.bar b{font-weight:800;font-size:18px}
+.cus{display:flex;gap:10px;align-items:flex-end;padding:0 14px}.cus svg{width:72px;height:72px;flex:none}.cus p{flex:1;background:var(--gl);border-radius:4px;padding:9px 12px;line-height:1.35;margin-bottom:8px;min-height:52px}
+#hs{background:var(--gl);padding:8px 14px;display:grid;grid-template-rows:repeat(8,minmax(0,1fr));min-height:0}
+.r{display:flex;align-items:center;gap:6px;border-bottom:1px solid rgba(22,23,15,.16);min-height:0}.r:last-child{border:0}.r em{font:800 14px var(--k);width:18px;opacity:.6}.r .d{width:min(36px,4.4dvh);height:min(36px,4.4dvh)}.r .d svg{width:100%;height:100%}
+.r .fb{margin-left:auto;display:flex;gap:4px;align-items:center}.fb i{width:15px;height:15px;border-radius:50%;background:var(--bk)}.fb i.h{background:none;box-shadow:inset 0 0 0 2.5px var(--bk)}.fb i.n{width:9px;height:2px;border-radius:0;opacity:.45}.r.dim{opacity:.35}
+.lab{padding:9px 12px 12px}
+.sl{display:flex;justify-content:center;gap:8px;margin-bottom:9px}.sl button{width:58px;height:58px;border-radius:50% 50% 46% 46%;background:rgba(247,250,234,.75);box-shadow:inset 0 0 0 2.5px var(--bk);display:grid;place-items:center;font-size:13px;line-height:1.1}.sl svg{width:46px;height:46px}.sl .on{border-style:none;box-shadow:inset 0 0 0 4px var(--bk)}
+.ing{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ing button{position:relative;min-height:62px;background:var(--li2);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:14px;line-height:1.15}.ing svg{width:34px;height:34px}.ing button:active{transform:translateY(2px)}
+.ing .x{opacity:.45}.ing .x::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:3px;background:var(--bk);transform:rotate(-24deg)}
+.ac{display:grid;grid-template-columns:1fr 1.7fr;gap:8px;margin-top:8px}.ac .btn{padding:4px 8px;font-size:16px}.ac [aria-pressed=true]{background:var(--gl)}
+@media(min-aspect-ratio:1/1){#start{grid-template:auto minmax(0,1fr)/1.15fr 1fr}#start h1{font-size:clamp(64px,11vw,170px)}.info{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;justify-content:center}.info>*{width:100%;margin-left:0}
+ #play{max-width:1080px;min-height:0;grid-template:auto minmax(0,1fr) auto/1fr 1fr}#hs{grid-column:1;grid-row:1/4}.bar,.cus,.lab{grid-column:2}.cus{align-self:center}.r .d{width:min(44px,9dvh);height:min(44px,9dvh)}}
+@media(min-width:1000px) and (min-height:600px){.sl button{width:74px;height:74px}.sl svg{width:58px;height:58px}.ing button{min-height:84px;font-size:16px}.ing svg{width:46px;height:46px}.cus svg{width:110px;height:110px}.cus p{font-size:18px}}
+@media(max-height:430px){#start h1{padding-top:4px}.cus svg{width:50px;height:50px}.cus p{padding:5px 10px;font-size:14px;min-height:0;margin-bottom:2px}.lab{padding:5px 8px 6px}.sl{margin-bottom:5px}.sl button{width:48px;height:48px}.sl svg{width:38px;height:38px}.ing{gap:4px}.ing button{min-height:48px;font-size:12px}.ing svg{width:26px;height:26px}.ac{margin-top:5px}.ac .btn{min-height:44px}}
+dialog{border:0;border-radius:4px;padding:24px;background:var(--gl);color:var(--bk);width:min(92vw,410px);max-height:92vh;overflow:auto}dialog::backdrop{background:rgba(22,23,15,.7)}
+dialog h2{font:400 44px/1.1 var(--t);letter-spacing:-.06em;margin-bottom:12px}dialog p{margin-bottom:10px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.ans{display:flex;gap:8px;margin:4px 0 12px}.ans span{display:grid;justify-items:center;font-size:13px;font-weight:800}.ans svg{width:44px;height:44px}
+</style>
+</head>
+<body>
+<section id="start">
+  <h1>기억의<br>향수</h1><svg id="cover" viewBox="0 0 400 270" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+  <div class="info"><p>손님이 기억하는 향을 똑같이 만들어 주세요. 향료를 순서대로 담아 섞어 보면 얼마나 비슷한지 알려 줘요.</p><p class="kk"><i style="width:14px;height:14px;border-radius:50%;background:var(--bk)"></i> 향료도 자리도 맞음 &nbsp; <i style="width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--bk)"></i> 향료는 맞고 자리는 다름</p>
+  <div class="foot"><button class="btn" id="bg">가게 열기</button><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div><p id="rec"></p></div>
+</section>
+<main id="play" hidden>
+  <header class="bar"><p id="st"></p><button class="ic qm" id="help"></button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></header>
+  <div class="cus"><div id="fc"></div><p id="say"></p></div>
+  <div id="hs"></div>
+  <section class="lab"><div class="sl" id="sl"></div><div class="ing" id="ing"></div><div class="ac"><button class="btn o" id="ex" aria-pressed="false">빼 두기</button><button class="btn" id="mix">섞어 보기</button></div></section>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='perfume-lab-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='perfume-lab',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/*엔진 시작*/
+const ING=[['장미','꽃'],['라벤더','꽃'],['레몬','상큼한'],['박하','상큼한'],['바닐라','달콤한'],['계피','달콤한'],['소나무','숲과 바다'],['바다','숲과 바다']];
+/* 손님마다 칸 수, 향료 가짓수, 같은 향료를 또 쓰는지, 시도 횟수, 단서 수 */
+const rule=n=>n<2?{s:3,k:6,dup:false,t:8,c:1}:n<5?{s:4,k:6,dup:false,t:8,c:1}:n<9?{s:4,k:8,dup:false,t:8,c:1}:n<14?{s:4,k:8,dup:true,t:8,c:1}:{s:5,k:8,dup:true,t:8,c:n<20?1:0};
+function make(n){const r=rule(n),c=[];while(c.length<r.s){const x=Math.random()*r.k|0;if(r.dup?c.filter(y=>y===x).length<2:!c.includes(x))c.push(x)}return c}
+function judge(c,g){let a=0,b=0;const m=Array(8).fill(0),q=Array(8).fill(0);c.forEach((x,i)=>{if(x===g[i])a++;else{m[x]++;q[g[i]]++}});for(let i=0;i<8;i++)b+=Math.min(m[i],q[i]);return[a,b]}
+/* 단서는 늘 참말이다 */
+function clue(c,k){const o=[],F=['꽃','상큼한','달콤한','숲과 바다'].slice(0,k/2);for(const f of F){const n=c.filter(x=>ING[x][1]===f).length;o.push(n?`${f} 향이 ${['','딱 하나','둘','셋','넷','다섯'][n]} 들어 있었어요.`:`${f} 향은 하나도 없었어요.`)}
+  o.push(`맨 처음 맡은 건 ${ING[c[0]][1]} 향이었어요.`,`마지막에 남은 건 ${ING[c[c.length-1]][1]} 향이었어요.`);if(new Set(c).size<c.length)o.push('같은 향료가 두 번 들어간 것 같아요.');return o}
+/*엔진 끝*/
+const sv=s=>`<svg viewBox="0 0 60 60" aria-hidden="true">${s}</svg>`,ds=(c,s)=>`<path d="M30 3q23 26 23 36a23 19 0 0 1-46 0Q7 29 30 3z" fill="${c}" stroke="#16170f" stroke-width="2.500"/>${s}`;
+const IC=[ds('#ff7fa6','<path d="M30 48q-12-4-12-14 6-8 12-2 6-6 12 2 0 10-12 14z" fill="#c4124c"/><path d="M24 34q6 6 12 0" fill="none" stroke="#ff7fa6" stroke-width="2.500"/>'),
+ds('#b99af0','<path d="M30 52V26" stroke="#2f6b3a" stroke-width="3"/><g fill="#5d2fb0"><circle cx="30" cy="22" r="4"/><circle cx="25" cy="29" r="4"/><circle cx="35" cy="29" r="4"/><circle cx="25" cy="38" r="4"/><circle cx="35" cy="38" r="4"/></g>'),
+ds('#ffe14a','<ellipse cx="30" cy="38" rx="14" ry="11" fill="#fffbe0" stroke="#c99a00" stroke-width="3"/><path d="M30 28v20M18 34l24 8M18 42l24-8" stroke="#c99a00" stroke-width="2"/>'),
+ds('#7fe3b4','<path d="M16 46q-2-22 26-24 2 22-20 22M18 44q8-12 18-16" fill="#138a55" stroke="#0a5a36" stroke-width="2"/>'),
+ds('#fff1cf','<path d="M22 50q-4-16 4-28M32 50q-2-14 6-26" stroke="#5a3515" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="24" cy="40" r="7" fill="#fff" stroke="#c9a45a" stroke-width="2"/><circle cx="24" cy="40" r="2" fill="#ffc83d"/>'),
+ds('#d98a4e','<path d="M18 46l20-22 6 5-20 22z" fill="#7a3a12" stroke="#4a1f06" stroke-width="2"/><path d="M38 24q6-2 6 5" fill="none" stroke="#f3c08c" stroke-width="2.500"/><path d="M22 46l19-20" stroke="#b5672f" stroke-width="2"/>'),
+ds('#3f9158','<path d="M30 16l10 13h-6l9 11H17l9-11h-6zM27 40h6v9h-6z" fill="#0d3d22"/>'),
+ds('#5ab4ff','<path d="M14 36q5-7 10 0t10 0 12 0M14 45q5-7 10 0t10 0 12 0" fill="none" stroke="#0b3f7a" stroke-width="3.500" stroke-linecap="round"/><path d="M26 24h8M30 20v8" stroke="#fff" stroke-width="3"/>')];
+const NOTE=['첫 향','둘째','셋째','넷째','끝 향'];
+/* 손님 얼굴 */
+function face(s){const sk=['#f3cda4','#dba272','#b97a4a','#f8ddc0'][s%4],h=['#1d1712','#7a4a22','#a9a9a4','#c4412f','#3a3f6b'][(s>>2)%5],t=(s>>4)%5,cl=['#e8447a','#2f6fd0','#16170f','#fff','#ff8a2e'][(s>>6)%5];return`<svg viewBox="0 0 80 80" aria-hidden="true">${t===1?`<path d="M18 74V34a22 22 0 0 1 44 0v40z" fill="${h}"/>`:''}<path d="M6 80q2-20 34-20t34 20z" fill="${cl}" stroke="#16170f" stroke-width="2"/><path d="M33 52h14v14q-7 6-14 0z" fill="${sk}"/><ellipse cx="40" cy="37" rx="18" ry="20" fill="${sk}"/>${[`<path d="M20 36q0-22 20-22t20 22q-6-10-20-10t-20 10z" fill="${h}"/>`,`<path d="M20 38q0-24 20-24t20 24q-4-12-16-15-10 12-24 15z" fill="${h}"/>`,`<path d="M22 30q2-14 18-14t18 14z" fill="${h}"/><path d="M12 30h56" stroke="${h}" stroke-width="5" stroke-linecap="round"/>`,`<g fill="${h}"><circle cx="24" cy="24" r="9"/><circle cx="34" cy="17" r="9"/><circle cx="46" cy="17" r="9"/><circle cx="56" cy="24" r="9"/><circle cx="60" cy="35" r="7"/><circle cx="20" cy="35" r="7"/></g>`,`<path d="M21 32q3-16 19-16t19 16q-20-7-38 0z" fill="${h}"/><circle cx="40" cy="12" r="7" fill="${h}"/>`][t]}<path d="M31 38q3-3 6 0M43 38q3-3 6 0" stroke="#16170f" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M40 40l-2 7h4" fill="none" stroke="#16170f" stroke-opacity=".5" stroke-width="2"/><path d="M34 51q6 4 12 0" stroke="#16170f" stroke-width="2.500" fill="none" stroke-linecap="round"/>${(s>>9)%3===0?'<g fill="none" stroke="#16170f" stroke-width="2.200"><circle cx="34" cy="38" r="7"/><circle cx="46" cy="38" r="7"/></g>':''}</svg>`}
+const STORY=['할머니 화장대에서 나던 향이에요.','첫 여행지 호텔에서 맡은 향이에요.','헤어진 사람이 쓰던 향수예요.','어릴 때 살던 집 마당 냄새예요.','졸업식 날 꽃다발 옆에서 맡았어요.','오래된 책방 문을 열면 나던 향이에요.','바닷가 카페에서 스친 사람의 향이에요.','겨울밤 난로 옆에서 나던 향이에요.','아버지 외투에 남아 있던 향이에요.','꿈에서 맡은 뒤로 잊을 수가 없어요.'];
+let G=null,cur=[],sel=0,ex=false;
+function begin(){G={n:0,pay:0,life:3,ok:0};guest()}
+function guest(){const r=rule(G.n);G.c=make(G.n);G.h=[];G.ex=[];G.f=rint(4096);G.say=`${pick(STORY)}${r.c?' '+pick(clue(G.c,r.k)):''}`;cur=Array(r.s).fill(-1);save('game',G);enter()}
+function enter(){cur=Array(rule(G.n).s).fill(-1);sel=0;ex=false;$('#start').hidden=true;$('#play').hidden=false;draw()}
+const pays=()=>Math.max(10,(20+rule(G.n).s*10+Math.min(40,G.n*2))-G.h.length*6);
+function draw(){const r=rule(G.n);$('#st').innerHTML=`<b>${G.pay}냥</b>, ${G.n+1}번째 손님<br>믿음 ${'♥'.repeat(G.life)}${'♡'.repeat(3-G.life)}, 지금 맞히면 ${pays()}냥`;$('#fc').innerHTML=face(G.f);$('#say').textContent=G.say;
+  $('#hs').innerHTML=[...Array(r.t)].map((_,i)=>{const h=G.h[i];return`<div class="r ${h?'':'dim'}"><em>${i+1}</em>${h?h.g.map(x=>`<span class="d">${sv(IC[x])}</span>`).join('')+`<span class="fb" role="img" aria-label="자리까지 맞음 ${h.a}, 자리만 다름 ${h.b}">${'<i></i>'.repeat(h.a)}${'<i class="h"></i>'.repeat(h.b)}${'<i class="n"></i>'.repeat(r.s-h.a-h.b)}</span>`:''}</div>`}).join('');
+  $('#sl').innerHTML=cur.map((x,i)=>`<button data-i="${i}" class="${i===sel?'on':''}" aria-label="${NOTE[i===r.s-1?4:i]} 칸, ${x<0?'비었음':ING[x][0]}">${x<0?NOTE[i===r.s-1?4:i]:sv(IC[x])}</button>`).join('');
+  $$('#sl button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(cur[i]>=0&&sel===i)cur[i]=-1;sel=i;tone(400,0,.05,'sine',.08);draw()});
+  $('#ing').innerHTML=ING.slice(0,r.k).map(([n],i)=>`<button data-k="${i}" class="${G.ex.includes(i)?'x':''}" aria-label="${n}${G.ex.includes(i)?', 빼 둠':''}">${sv(IC[i])}${n}</button>`).join('');
+  $$('#ing button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(ex){G.ex=G.ex.includes(k)?G.ex.filter(x=>x!==k):[...G.ex,k];tone(300,0,.06,'triangle',.08);save('game',G);return draw()}
+    if(!r.dup){const j=cur.indexOf(k);if(j>=0)cur[j]=-1}cur[sel]=k;const n=cur.findIndex((x,i)=>x<0&&i>sel);sel=n>=0?n:cur.indexOf(-1)>=0?cur.indexOf(-1):sel;tone(700+k*60,0,.12,'sine',.12,500+k*50);vib(9);draw()});
+  $('#ex').setAttribute('aria-pressed',ex);$('#ex').textContent=ex?'다 뺐어요':'빼 두기';$('#mix').disabled=cur.includes(-1)}
+$('#ex').onclick=()=>{ex=!ex;draw()};
+$('#mix').onclick=()=>{if(cur.includes(-1))return;const r=rule(G.n),[a,b]=judge(G.c,cur),p=pays();G.h.push({g:cur,a,b});hiss(.3,.25,900,0,2);
+  if(a===r.s){G.pay+=p;G.ok++;[523,659,784,988].forEach((f,i)=>tone(f,.1+i*.1,.5,'sine',.12));vib('yay');recs();const t=G.h.length;cur=Array(r.s).fill(-1);draw();$('#say').textContent='맞아요, 바로 이 향이에요!';next();dlg(`<h2>바로 이 향이에요</h2><div class="ans">${ans()}</div><p>${t}번 만에 맞혀서 ${p}냥을 받았어요. 모두 ${G.pay}냥이에요.</p>${lvl()}<button class="btn" id="ok">다음 손님</button>`,{ok:guest},1);G.n++}
+  else if(G.h.length>=r.t){G.life--;[330,277,220].forEach((f,i)=>tone(f,.1+i*.18,.4,'sine',.12));vib(G.life?'no':'lose');draw();const an=ans();if(G.life){next();dlg(`<h2>향을 못 찾았어요</h2><div class="ans">${an}</div><p>손님이 아쉬워하며 돌아갔어요. 믿음이 ${G.life} 남았어요.</p><button class="btn" id="ok">다음 손님</button>`,{ok:guest},1);G.n++}
+    else{save('game',null);const b=load('best',0);recs();dlg(`<h2>가게 문을 닫아요</h2><div class="ans">${an}</div><p>손님 <b>${G.ok}명</b>의 기억을 찾아 주고 <b>${G.pay}냥</b>을 벌었어요. 최고 기록은 ${b}냥이에요.</p><p>처음에는 서로 다른 향료를 골고루 섞어 들어 있는 것부터 가려내면 빨라요.</p><div class="row"><button class="btn" id="re">다시 하기</button><button class="btn o" id="ho">처음 화면</button></div>`,{re:begin,ho:home},1)}}
+  else{tone(a>1?520:380,.05,.2,'sine',.1);tone(b>1?460:340,.17,.2,'sine',.08);vib(14);cur=cur.map((x,i)=>-1);sel=0;save('game',G);draw()}};
+const ans=()=>G.c.map((x,i)=>`<span>${sv(IC[x])}${ING[x][0]}</span>`).join('');
+const next=()=>save('game',{...G,n:G.n+1,go:1});
+function lvl(){const a=rule(G.n),b=rule(G.n+1);return a.s!==b.s?`<p>다음부터는 향료를 ${b.s}방울 써요.</p>`:a.k!==b.k?'<p>새 향료 소나무와 바다가 들어왔어요.</p>':a.dup!==b.dup?'<p>다음부터는 같은 향료가 두 번 들어갈 수도 있어요.</p>':''}
+function recs(){if(G.pay>load('best',0))save('best',G.pay);if(G.ok>load('ok',0))save('ok',G.ok)}
+$('#help').onclick=()=>dlg(`<h2>향 만드는 법</h2><p>향료를 눌러 칸을 채우고 섞어 보세요. 칸을 누르면 그 자리를 고르고, 한 번 더 누르면 비워요.</p><p>검은 동그라미는 향료와 자리가 모두 맞은 수, 빈 동그라미는 향료만 맞은 수예요. 어느 칸인지는 알려 주지 않아요.</p><p>아닌 것 같은 향료는 ‘빼 두기’를 누른 뒤 골라 지워 둘 수 있어요. 손님의 말은 늘 참말이에요.</p><p>${rule(G.n).dup?'지금은 같은 향료가 두 번 들어갈 수 있어요.':'지금은 같은 향료가 두 번 들어가지 않아요.'}</p><button class="btn" id="ok">알겠어요</button>`,{ok:0});
+$('#quit').onclick=home;
+function home(){$('#play').hidden=true;$('#start').hidden=false;const s=load('game',null),b=load('best',0);$('#bg').textContent=s?`${s.n+1}번째 손님 이어 받기`:'가게 열기';$('#rec').textContent=b?`최고 기록 ${b}냥, 가장 많이 찾은 기억 ${load('ok',0)}개`:'손님이 늘수록 향이 복잡해져요.'}
+$('#bg').onclick=()=>{const s=load('game',null);if(!s||!s.c)return begin();G=s;if(s.go){delete G.go;guest()}else enter()};
+$('#cover').innerHTML=`<path d="M0 238h400v32H0z" fill="#c3d133"/><g stroke="#16170f" stroke-width="3"><path d="M58 96h34v22H58zM40 122h70v116H40z" fill="#f7faea"/><path d="M42 170h66v66H42z" fill="#ff7fa6" stroke="none"/><path d="M42 170h66" stroke-width="2"/><path d="M178 48h44v28h-44zM150 80h100v158H150z" fill="#f7faea"/><path d="M152 206h96v30h-96z" fill="#3f9158" stroke="none"/><path d="M152 172h96v34h-96z" fill="#b99af0" stroke="none"/><path d="M152 138h96v34h-96z" fill="#ffe14a" stroke="none"/><path d="M166 100h68v24h-68z" fill="#f7faea"/><path d="M308 112h28v20h-28z" fill="#16170f"/><circle cx="322" cy="186" r="51" fill="#f7faea"/></g><path d="M273 190a49 49 0 0 0 98 0z" fill="#5ab4ff"/><path d="M308 112V96h-40" fill="none" stroke="#16170f" stroke-width="4"/><circle cx="262" cy="96" r="10" fill="#e8447a" stroke="#16170f" stroke-width="3"/><path d="M52 132v28M162 92v36M288 168q4-16 18-22" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+home();
+</script>
+</body>
+</html>
