@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>윷판 한마당</title>
+<meta name="description" content="업고 잡고 지름길로, 마을 사람 여섯과 차례로 겨루는 윷놀이">
+<meta name="theme-color" content="#7a1735">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237a1735'/%3E%3Cg stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M7 7v18M14 7v18M25 7v18' stroke='%23f0bf62'/%3E%3Cpath d='M19.500 7v18' stroke='%23a5602a'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Nanum+Gothic:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* 자주 치마 바탕에 노란 멍석, 쪽빛 말과 다홍 말 */
+:root{--mg:#7a1735;--dk:#510b20;--mt:#f0bf62;--m2:#dfa646;--me:#1c4fb0;--op:#df3526;--wh:#fff7e8;--b:'Song Myung','Nanum Myeongjo',serif;--t:'Nanum Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--mg);color:var(--wh);font:700 16px/1.5 var(--t)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn{min-height:54px;padding:4px 24px;background:var(--mt);color:var(--dk);font:400 22px/1.2 var(--b);border-radius:8px}.btn.o{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}.btn:active{transform:translateY(2px)}.btn:disabled{opacity:.4;cursor:default}
+#start{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:minmax(280px,1fr) auto}
+.hero{position:relative;overflow:hidden}.hero svg{position:absolute;inset:0;width:100%;height:100%}.hero h1{position:absolute;left:18px;top:14px;font:400 clamp(72px,22vw,160px)/.92 var(--b);letter-spacing:-.05em;color:var(--wh)}
+.info{background:var(--dk);padding:14px 16px}.info>*{max-width:600px;margin-left:auto;margin-right:auto}
+.fo{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}.fo button{min-height:64px;border-radius:8px;background:var(--mg);font:400 18px/1.2 var(--b);padding:4px}.fo small{display:block;font:700 13px/1.3 var(--t);color:#ffd894}.fo button:disabled{background:#3d0817;color:#b98a96;cursor:default}.fo button:disabled small{color:inherit}.fo .cur{background:var(--mt);color:var(--dk)}.fo .cur small{color:#7a3a00}
+.foot{display:flex;align-items:center;margin-top:6px}.foot span{flex:1;font-size:15px}
+#play{height:100vh;height:100dvh;min-height:370px;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+.bar{display:flex;align-items:center;padding:0 4px 0 14px;background:var(--dk)}.bar p{flex:1;font:400 19px/1.2 var(--b)}
+#wr{position:relative;min-height:0}#sv{position:absolute;inset:0;width:100%;height:100%}#sv text{font-family:var(--t);font-weight:800}
+.go{cursor:pointer}.tg{animation:tg .7s infinite alternate}@keyframes tg{to{opacity:.4}}
+.pn{background:var(--dk);padding:8px 12px 12px;display:grid;gap:7px}.pn>*{max-width:560px;width:100%;margin:0 auto}
+#sk{height:86px;display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}#sk svg{width:150px;height:86px;overflow:visible}#ms{font:400 25px/1.2 var(--b)}#ms small{display:block;font:700 14px/1.35 var(--t);color:#ffd894}
+.tw #kg{animation:tw .5s}@keyframes tw{0%{transform:translateY(0) rotate(0)}45%{transform:translateY(-46px) rotate(190deg)}100%{transform:none}}#kg{transform-origin:75px 43px}
+#ch{display:flex;gap:8px;min-height:50px;align-items:center}#ch button{min-width:62px;height:48px;border-radius:24px;background:var(--mg);font:400 21px/1 var(--b);padding:0 12px}#ch button.on{background:var(--wh);color:var(--dk)}#ch span{font-size:14px;color:#ffd894}
+@media(min-aspect-ratio:1/1){#start{grid-template:1fr/1.1fr 1fr}.info{display:flex;flex-direction:column;justify-content:center}.info>*{width:100%;margin-left:0;margin-right:0}.hero h1{font-size:clamp(72px,12vw,180px)}#play{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(300px,34%)}#wr{grid-row:1/3}.pn{align-content:center}}
+@media(max-height:430px){.info{padding:8px 14px}.fo{gap:5px;margin-top:6px}.fo button{min-height:54px}.pn{gap:4px;padding:4px 10px 8px}#ms{font-size:21px}}
+dialog{border:0;border-radius:12px;padding:22px;background:var(--wh);color:var(--dk);width:min(93vw,410px);max-height:92vh;overflow:auto;box-shadow:inset 0 0 0 6px var(--wh),inset 0 0 0 8px var(--mt)}dialog::backdrop{background:rgba(50,5,20,.75)}
+dialog h2{font:400 34px/1.2 var(--b);margin-bottom:10px;color:var(--mg)}dialog p{margin-bottom:10px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<section id="start">
+  <div class="hero"><svg id="cover" viewBox="0 0 390 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><h1>윷판<br>한마당</h1></div>
+  <div class="info"><p>말 넷을 먼저 내면 이겨요. 상대를 잡으면 한 번 더 던지고, 같은 자리에 모이면 업고 가요.</p><div class="fo" id="fo"></div><div class="foot"><span id="rec"></span><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div></div>
+</section>
+<main id="play" hidden>
+  <header class="bar"><p id="st"></p><button class="ic qm" id="help"></button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></header>
+  <div id="wr"><svg id="sv" viewBox="0 0 400 480" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div class="pn"><div id="sk"><svg viewBox="0 0 150 86" aria-hidden="true"><g id="kg"></g></svg><div id="ms" aria-live="polite"></div></div><div id="ch"></div><button class="btn" id="tb">윷 던지기</button></div>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='yut-match-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='yut-match',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/* 윷판: 바깥 0(참먹이)부터 19까지 시계 반대로, 지름길 20~28, 한가운데 22 */
+const YN={'-1':'빽도',1:'도',2:'개',3:'걸',4:'윷',5:'모'},PF=.56;
+const PR={'-1':.0477,1:.1431,2:.3643,3:.3091,4:.0983,5:.0375};
+function step(pos,first,prev){if(pos===-1)return 1;if(pos===0)return 99;if(first){if(pos===5)return 20;if(pos===10)return 25;if(pos===22)return 27}if(pos===22)return prev===21?23:27;if(pos===24)return 15;if(pos===26)return 22;if(pos===28||pos===19)return 0;return pos+1}
+/* 말 하나를 n만큼 옮긴 길. 끝이 99면 났다 */
+function road(p,n){if(p.pos===99)return null;if(n<0){if(p.pos===-1)return null;const h=p.h;return[h.length>1?h[h.length-2]:0]}const o=[];let c=p.pos,v=p.h[p.h.length-1-1];for(let i=0;i<n;i++){const x=step(c,i===0,v);v=c;c=x;o.push(c);if(c===99)break}return o}
+function newYut(k){return{k,t:0,th:[],need:1,P:[0,1].map(()=>[0,1,2,3].map(()=>({pos:-1,h:[]}))),win:-1,cut:[0,0]}}
+function cast(R=Math.random){const s=[0,1,2,3].map(()=>R()<PF),n=s.filter(Boolean).length;return{s,v:n===0?5:n===1&&s[0]?-1:n}}
+/* 고를 수 있는 수: 업힌 말은 한 덩어리로 */
+function moves(g,s=g.t){const o=[],seen=new Set();g.th.forEach((n,ti)=>{if(g.th.indexOf(n)!==ti)return;g.P[s].forEach((p,i)=>{if(p.pos===99)return;const k=n+':'+(p.pos<0?-1:p.pos);if(seen.has(k))return;const r=road(p,n);if(!r)return;seen.add(k);o.push({n,ti,i,r,to:r[r.length-1]})})});return o}
+function move(g,m,s=g.t){const P=g.P[s],p=P[m.i],from=p.pos,grp=from<0?[p]:P.filter(q=>q.pos===from);g.th.splice(m.ti,1);const o={from,to:m.to,n:grp.length,cut:0,join:0,road:m.r};for(const q of grp){if(m.n<0){q.h.length>1?q.h.pop():q.h=[0];q.pos=m.to}else{q.h=[...q.h,...m.r.filter(x=>x!==99)];q.pos=m.to}}
+  if(m.to!==99){o.join=P.filter(q=>!grp.includes(q)&&q.pos===m.to).length;for(const e of g.P[1-s])if(e.pos===m.to){e.pos=-1;e.h=[];o.cut++}if(o.cut){g.need++;g.cut[s]+=o.cut}}
+  if(P.every(q=>q.pos===99))g.win=s;return o}
+const LEFT=(()=>{const d={99:0},f=(c,first,v)=>{const x=step(c,first,v);return x===99?1:1+f(x,false,c)};for(let i=-1;i<29;i++)d[i]=Math.min(f(i,true,i===22?26:-9),40);d[-1]=1+f(1,false,0);return d})();
+/* 그 자리에 있을 때 상대가 바로 잡을 확률 */
+function danger(g,pos,s){if(pos===99||pos<0)return 0;let z=0;for(const n of[-1,1,2,3,4,5]){let hit=false;for(const e of g.P[1-s]){const r=road(e,n);if(r&&r[r.length-1]===pos)hit=true}if(hit)z+=PR[n]}return Math.min(.95,z)}
+const FOE=[{n:'손주',e:9,cut:3,d:0},{n:'옆집 삼촌',e:5,cut:7,d:.3},{n:'떡집 사장님',e:3,cut:9,d:.6},{n:'이장님',e:1.6,cut:11,d:.8},{n:'당숙 어른',e:.7,cut:12,d:1},{n:'마을 으뜸 할머니',e:0,cut:12,d:1}];
+function think(g,s=1,f=FOE[g.k],R=Math.random){let b=null;for(const m of moves(g,s)){const p=g.P[s][m.i],grp=p.pos<0?1:g.P[s].filter(q=>q.pos===p.pos).length;let v=(LEFT[p.pos]-LEFT[m.to])*grp;const foes=g.P[1-s].filter(e=>e.pos===m.to&&m.to!==99);if(foes.length)v+=f.cut+foes.reduce((a,e)=>a+(LEFT[-1]-LEFT[e.pos]),0);if(m.to===99)v+=4*grp+(g.P[s].filter(q=>q.pos!==99).length===grp?99:0);const jn=m.to!==99?g.P[s].filter(q=>q!==p&&q.pos===m.to&&q.pos!==p.pos).length:0;v+=jn*2;
+  v-=f.d*danger(g,m.to,s)*(LEFT[-1]-LEFT[m.to]+3)*(grp+jn);v+=f.d*(p.pos>=0?danger(g,p.pos,s)*(LEFT[-1]-LEFT[p.pos]+3)*grp:0);v+=(R()-.5)*2*f.e;if(!b||v>b.v)b={...m,v}}return b}
+/* 자리 좌표. 판은 400 x 400, 위아래 40은 말집 */
+const XY=(()=>{const o={},a=44,b=356,y=v=>v+40,s=i=>a+(b-a)*i/5;for(let i=0;i<=5;i++){o[i]=[b,y(b-(b-a)*i/5)];o[5+i]=[b-(b-a)*i/5,y(a)];o[10+i]=[a,y(s(i))];if(i<5)o[15+i]=[s(i),y(b)]}const m=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],c=[200,240];o[22]=c;o[20]=m(o[5],c,.36);o[21]=m(o[5],c,.68);o[23]=m(c,o[15],.32);o[24]=m(c,o[15],.64);o[25]=m(o[10],c,.36);o[26]=m(o[10],c,.68);o[27]=m(c,o[0],.32);o[28]=m(c,o[0],.64);return o})(),CL=['#1c4fb0','#df3526'];
+const mal=(x,y,s,n,r=17,ex='')=>`<g transform="translate(${x} ${y})" ${ex}><ellipse cy="${r*.5}" rx="${r}" ry="${r*.62}" fill="#51240a" opacity=".3"/>${[...Array(n)].map((_,i)=>`<g transform="translate(0 ${-i*7})"><ellipse cy="4" rx="${r}" ry="${r*.72}" fill="${s?'#9c1a10':'#0e2f70'}"/><ellipse rx="${r}" ry="${r*.72}" fill="${CL[s]}" stroke="#fff7e8" stroke-width="2.500"/></g>`).join('')}<text y="${-(n-1)*7+5}" text-anchor="middle" font-size="15" fill="#fff7e8">${n>1?n:s?'적':'청'}</text></g>`;
+let g=null,sel=0,busy=false,tk=0,msg=['',''];
+const say=(a,b='')=>{msg=[a,b];$('#ms').innerHTML=a+(b?`<small>${b}</small>`:'')},wait=(ms,f)=>{const id=tk;setTimeout(()=>id===tk&&f(),RM?Math.min(ms,50):ms)};
+function groups(s){const m={};g.P[s].forEach((p,i)=>{if(p.pos>=0&&p.pos<99)(m[p.pos]=m[p.pos]||[]).push(i)});return m}
+function board(an){const mv=g.t===0&&!busy&&!g.need&&g.th.length?moves(g).filter(m=>m.n===g.th[sel]):[];
+  let h=`<rect x="6" y="46" width="388" height="388" rx="14" fill="#f0bf62"/><g stroke="#dfa646" stroke-width="5">${[...Array(27)].map((_,i)=>`<path d="M12 ${60+i*14}H388"/>`).join('')}</g><rect x="6" y="46" width="388" height="388" rx="14" fill="none" stroke="#a5602a" stroke-width="7"/><path d="M356 396V84H44v312zM356 84L44 396M44 84l312 312" fill="none" stroke="#7a3f14" stroke-width="3"/>`;
+  for(const i in XY){const[x,y]=XY[i],k=[0,5,10,15,22].includes(+i);h+=`<circle cx="${x}" cy="${y}" r="${k?25:14}" fill="#fff7e8" stroke="#7a3f14" stroke-width="3"/>${k?`<circle cx="${x}" cy="${y}" r="18" fill="none" stroke="#7a3f14" stroke-width="2"/>`:''}`}h+=`<text x="356" y="402" text-anchor="middle" font-size="13" fill="#7a3f14">참</text>`;
+  /* 말집: 위는 상대, 아래는 나 */
+  [0,1].forEach(s=>{const y=s?20:458,w=g.P[s].filter(p=>p.pos<0).length,f=g.P[s].filter(p=>p.pos===99).length;h+=`<text x="10" y="${y+6}" font-size="15" fill="#fff7e8">${s?FOE[g.k].n:'나'}</text>`;for(let i=0;i<w;i++)h+=mal(150+i*36,y,s,1,14);h+=`<text x="390" y="${y+6}" text-anchor="end" font-size="15" fill="#ffd894">난 말 ${f}</text>`});
+  [1,0].forEach(s=>{const G=groups(s);for(const p in G){if(an&&an.s===s&&G[p].includes(an.i))continue;h+=mal(...XY[p],s,G[p].length)}});if(an)h+=mal(...an.xy,an.s,an.n);
+  /* 갈 수 있는 곳 */
+  mv.forEach((m,j)=>{const p=g.P[0][m.i],[x,y]=p.pos<0?[150+(g.P[0].filter(q=>q.pos<0).length-1)*36,458]:XY[p.pos],[u,v]=m.to===99?[356,434]:XY[m.to];h+=`<g class="go" data-j="${j}" role="button" tabindex="0" aria-label="${p.pos<0?'새 말':'이 말'} ${YN[m.n]}"><circle cx="${u}" cy="${v}" r="19" fill="#ffffff" fill-opacity=".55" stroke="${CL[0]}" stroke-width="4" stroke-dasharray="6 5" class="tg"/><circle cx="${u}" cy="${v}" r="28" fill="transparent"/>${m.to===99?`<text x="${u}" y="${v+5}" text-anchor="middle" font-size="13" fill="#1c4fb0">나기</text>`:''}</g>`});
+  mv.forEach((m,j)=>{const p=g.P[0][m.i],[x,y]=p.pos<0?[150+(g.P[0].filter(q=>q.pos<0).length-1)*36,458]:XY[p.pos];h+=`<g class="go" data-j="${j}"><circle cx="${x}" cy="${y}" r="26" fill="none" stroke="#fff" stroke-width="4" class="tg"/><circle cx="${x}" cy="${y}" r="30" fill="transparent"/></g>`});
+  $('#sv').innerHTML=h;$$('#sv .go').forEach(e=>e.onclick=()=>doMove(mv[+e.dataset.j]))}
+function sticks(s=[1,0,1,0]){$('#kg').innerHTML=s.map((f,i)=>`<g transform="translate(${20+i*36} 43)"><rect x="-12" y="-37" width="24" height="74" rx="11" fill="${f?'#ffe2a6':'#a5602a'}" stroke="#510b20" stroke-width="2.500"/>${f?(i?'':`<circle r="6" fill="#df3526"/>`):'<path d="M-6-22L6-10M6-22L-6-10M-6-6L6 6M6-6L-6 6M-6 10L6 22M6 10L-6 22" stroke="#ffe2a6" stroke-width="3" stroke-linecap="round"/>'}</g>`).join('')}
+function ui(){$('#st').textContent=`${FOE[g.k].n}와 한판`.replace(/^(.+)와/,(_,w)=>josa(w,'과','와'));const my=g.t===0&&!busy;$('#tb').disabled=!(my&&g.need>0);$('#tb').textContent=g.t?'상대 차례':g.need>1?`윷 던지기 (${g.need}번)`:'윷 던지기';if(sel>=g.th.length)sel=0;$('#ch').innerHTML=g.th.length?g.th.map((n,i)=>`<button data-i="${i}" class="${i===sel&&!g.need?'on':''}" ${my&&!g.need?'':'disabled'}>${YN[n]}</button>`).join('')+(my&&!g.need?'<span>옮길 말을 누르세요</span>':''):'';$$('#ch button').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;tone(500,0,.05,'sine',.08);ui()});board()}
+const keep=()=>save('game',g.win<0?g:null);
+function toss(){const c=cast();g.need--;g.th.push(c.v);if(c.v>3)g.need++;$('#sk').classList.remove('tw');void $('#sk').offsetWidth;$('#sk').classList.add('tw');hiss(.12,.4,1600);wait(260,()=>sticks(c.s));wait(430,()=>{[0,.05,.09,.15].forEach((t,i)=>tone(700+i*90,t,.05,'square',.05));say(`${YN[c.v]}!`,c.v>3?'한 번 더 던져요':c.v<0?'뒤로 한 칸 가요':'');if(c.v>3){tone(784,.15,.2,'triangle',.12);tone(1046,.27,.3,'triangle',.12)}if(!g.t)vib(c.v>3?[20,30,30]:12)});return c}
+$('#tb').onclick=()=>{if(busy||g.t||g.need<1)return;busy=true;$('#tb').disabled=true;toss();wait(700,()=>{busy=false;keep();sel=0;if(!g.need&&!moves(g).length)return pass();ui()})};
+function pass(){busy=true;g.th=[];say('옮길 말이 없어요','차례를 넘겨요');ui();wait(1100,turn)}
+function doMove(m){if(busy)return;busy=true;const s=g.t,p=g.P[s][m.i],n=p.pos<0?1:g.P[s].filter(q=>q.pos===p.pos).length,i=m.i;let k=0;const r=m.r;$('#ch').querySelectorAll('button').forEach(b=>b.disabled=true);
+  const hop=()=>{if(k<r.length){const c=r[k++];board({s,i,n,xy:c===99?[356,434]:XY[c]});tone(s?330:440+k*45,0,.07,'triangle',.11);wait(170,hop)}else fin()};hop();
+  function fin(){const o=move(g,m,s),W=s?FOE[g.k].n:'내';if(o.cut){tone(160,0,.2,'square',.1,70);hiss(.2,.5,700);vib(s?'no':'ok');say(s?'잡혔어요':'잡았다!',s?'상대가 한 번 더 던져요':'한 번 더 던지세요')}else if(m.to===99){[659,784,1046].forEach((f,i)=>tone(f,i*.08,.2,'triangle',.12));vib(s?10:20);say(s?`${josa(W,'이','가')} 냈어요`:'말이 났어요',o.n>1?`한꺼번에 ${o.n}개`:'')}else if(o.join){tone(587,0,.1,'triangle',.1);tone(740,.08,.14,'triangle',.1);say('업었어요','함께 움직여요')}board();keep();if(g.win>=0)return over();wait(o.cut?800:380,()=>{busy=false;sel=0;if(g.need>0||g.th.length){if(!g.need&&!moves(g).length)return pass();ui();if(s)ai()}else turn()})}}
+function turn(){g.t=1-g.t;g.need=1;g.th=[];busy=false;keep();ui();if(g.t){say(`${FOE[g.k].n} 차례`);busy=true;wait(500,()=>{busy=false;ai()})}else say('내 차례예요','윷을 던지세요')}
+function ai(){if(g.win>=0||!g.t)return;if(g.need>0){busy=true;toss();ui();wait(950,()=>{busy=false;keep();ai()});return}ui();const m=think(g);if(!m)return pass();sel=m.ti;busy=true;ui();wait(420,()=>{busy=false;doMove(m)})}
+function over(){busy=true;const w=g.win===0,k=g.k,W=load('win',{}),S=load('run',{now:0,best:0});if(w){W[k]=(W[k]||0)+1;save('win',W);save('top',Math.max(load('top',0),Math.min(5,k+1)));S.now++;S.best=Math.max(S.best,S.now)}else S.now=0;save('run',S);save('game',null);vib(w?'win':'lose');(w?[523,659,784,1047,1319]:[392,330,262]).forEach((f,i)=>tone(f,.2+i*.13,.35,'triangle',.12));const left=g.P[w?1:0].filter(p=>p.pos!==99).length;wait(900,()=>dlg(`<h2>${w?'이겼어요!':'졌어요'}</h2><p>${w?`${josa(FOE[k].n,'이','가')} 말을 ${left}개 남겼을 때 다 냈어요.`:`말 ${left}개를 남기고 졌어요. 업은 말은 상대 말 다섯 칸 앞을 비켜 두는 게 좋아요.`}</p><p>상대를 ${g.cut[0]}번 잡았고, 지금 ${S.now}판 내리 이기고 있어요. 가장 길었던 것은 ${S.best}판이에요.</p>${w&&k<5&&W[k]===1?`<p>${josa(FOE[k+1].n,'이','가')} 자리에 앉았어요.</p>`:''}<div class="row">${w&&k<5?'<button class="btn" id="nx">다음 상대</button>':''}<button class="btn ${w&&k<5?'o':''}" id="re">다시 한판</button><button class="btn o" id="ho">처음 화면</button></div>`,{...(w&&k<5?{nx:()=>begin(newYut(k+1))}:{}),re:()=>begin(newYut(k)),ho:home},1))}
+function begin(x){g=x;tk++;busy=false;sel=0;$('#start').hidden=true;$('#play').hidden=false;sticks();if(g.t){say(`${FOE[g.k].n} 차례`);ui();wait(500,ai)}else{say('내 차례예요',g.need?'윷을 던지세요':'옮길 말을 고르세요');ui()}keep()}
+$('#help').onclick=()=>dlg(`<h2>윷놀이 규칙</h2><p>도 한 칸, 개 두 칸, 걸 세 칸, 윷 네 칸, 모 다섯 칸이에요. 윷과 모는 한 번 더 던져요. 빨간 점 난 가락만 뒤집히면 빽도로 한 칸 물러나요.</p><p>모서리와 한가운데에 딱 멈추면 다음에 지름길로 가요. 내 말과 같은 자리에 서면 업고, 상대 말 자리에 서면 잡아서 처음으로 돌려보내요.</p><p>참 자리를 지나야 말이 나요. 참에 딱 멈춘 말은 다음 차례에 나갈 수 있어요.</p><div class="row"><button class="btn" id="ok">알겠어요</button></div>`,{ok:0});
+$('#quit').onclick=()=>{home()};
+function home(){tk++;busy=false;$('#play').hidden=true;$('#start').hidden=false;const s=load('game',null),t=load('top',0),W=load('win',{}),S=load('run',{now:0,best:0});$('#fo').innerHTML=FOE.map((f,i)=>`<button data-k="${i}" class="${(s?s.k:t)===i?'cur':''}" ${i>t?'disabled':''}>${f.n}<small>${s&&s.k===i?'이어서':W[i]?`${W[i]}번 이김`:i>t?'앞사람부터':'붙어 보기'}</small></button>`).join('');$$('#fo button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;begin(s&&s.k===k?s:newYut(k))});$('#rec').textContent=S.best?`내리 이긴 기록 ${S.best}판`:'손주부터 이겨 보세요'}
+{const st=(x,y,r,f)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(2.1)"><rect x="-12" y="-42" width="24" height="84" rx="11" fill="${f?'#ffe2a6':'#a5602a'}" stroke="#510b20" stroke-width="2.500"/>${f?'':'<path d="M-6-24L6-12M6-24L-6-12M-6-6L6 6M6-6L-6 6M-6 12L6 24M6 12L-6 24" stroke="#ffe2a6" stroke-width="3" stroke-linecap="round"/>'}</g>`;$('#cover').innerHTML=`<path d="M-500 440L-60 268h510L900 440z" fill="#f0bf62"/><path d="M-60 268h510M-180 316h750M-320 372h1030" stroke="#dfa646" stroke-width="10"/>${st(70,300,-38,1)}${st(176,262,12,0)}${st(262,316,64,1)}${st(330,232,-14,0)}${mal(110,392,0,2,30)}${mal(316,390,1,1,30)}`}
+home();
+</script>
+</body>
+</html>
