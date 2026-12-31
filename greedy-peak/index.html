@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>욕심쟁이 등반대</title>
+<meta name="description" content="더 오를까 야영할까, 주사위로 세 봉우리를 먼저 오르는 배짱 대결">
+<meta name="theme-color" content="#7b2747">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffb27a'/%3E%3Cpath d='M2 28L16 7l14 21z' fill='%237b2747'/%3E%3Cpath d='M16 7V1l7 3-7 3' fill='%231f8a8a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gugi&family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 해 질 녘 산: 자두색 능선, 살구색 하늘 */
+:root{--pl:#7b2747;--dk:#4d1430;--ap:#ffb27a;--cr:#ffeeda;--te:#1f8a8a;--f:'Gothic A1','Apple SD Gothic Neo',sans-serif;--h:'Gugi',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--dk);color:var(--cr);font:500 17px/1.45 var(--f);overflow:hidden;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid var(--cr);outline-offset:2px}
+#start,#play{height:100vh;height:100dvh}#start{position:relative;overflow:hidden}#cv{position:absolute;inset:0;width:100%;height:100%}
+.tp{position:absolute;left:24px;top:28px;color:var(--dk)}h1{font:400 clamp(54px,16vw,104px)/1.08 var(--h);letter-spacing:-.05em}h1+p{margin-top:10px;font-size:18px;font-weight:700;max-width:15em}
+.bt{position:absolute;left:20px;right:20px;bottom:12px;max-width:420px}.op{display:grid;grid-template-columns:1fr 1fr;gap:8px}.op button{min-height:58px;background:var(--cr);color:var(--dk);border-radius:6px;padding:6px 10px;text-align:left;font-weight:700}.op span{display:block;font-size:14px;font-weight:500}.go{display:block;width:100%;height:56px;border-radius:6px;background:var(--ap);color:var(--dk);font:700 18px var(--f)}#rs{margin-bottom:8px;background:var(--te);color:#fff}
+.sub{display:flex;align-items:center;margin-top:4px}#rc{margin-right:auto;font-size:15px}
+#play{display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);background:var(--ap)}
+.bar{display:flex;align-items:center;padding:4px 4px 0 14px;color:var(--dk)}#sc{flex:1;display:flex;gap:9px;font-weight:700;font-size:15px;white-space:nowrap}#sc span{display:flex;align-items:center;gap:2px;padding:4px 0;border-bottom:4px solid transparent}#sc .on{border-color:var(--dk)}#sc svg{width:13px;height:19px}
+#ms{color:var(--dk);padding:2px 14px;min-height:28px;font-weight:700;text-align:center}
+#bd{width:100%;height:100%;min-height:0;display:block}#bd text{font-family:var(--h);text-anchor:middle}
+.pn{background:var(--dk);padding:10px 14px 16px}#dc{display:flex;gap:8px;justify-content:center;height:50px}#dc svg{width:48px;height:48px}#rk{font-size:15px;text-align:center;min-height:24px;margin:4px 0}
+#ac{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;min-height:62px;max-width:560px;margin:auto}#ac button{height:62px;border-radius:6px;background:var(--cr);color:var(--dk);font:400 23px var(--h)}#ac .r{background:var(--ap);font:700 18px var(--f)}#ac .c{background:var(--te);color:#fff;font:700 18px var(--f)}#ac button:disabled{opacity:.3}
+.sh{animation:sh .32s}@keyframes sh{0%{transform:translateY(-14px) rotate(-30deg)}60%{transform:translateY(3px) rotate(10deg)}}
+.cb{animation:cb .3s ease-out;transform-box:fill-box}@keyframes cb{from{transform:translateY(24px)}}
+@media(min-aspect-ratio:1/1){#play{grid-template:auto auto 1fr/minmax(0,1fr) 300px}#bd{grid-area:1/1/4/2}.bar,#ms{background:var(--dk);color:var(--cr);grid-column:2}.bar{flex-wrap:wrap;justify-content:flex-end}#sc{flex:1 0 100%;order:9;padding:0 6px 4px 0}#sc .on{border-color:var(--ap)}#ms{text-align:left;min-height:52px}.pn{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end}#ac{width:100%;margin:0}.tp{left:5vw;top:9vh}.bt{left:auto;right:5vw;width:min(42vw,420px)}h1{font-size:clamp(54px,7.5vw,104px)}}
+@media(max-height:430px){.pn{padding:4px 14px 10px}#ac button{height:50px}#ac{min-height:50px}#dc,#dc svg{height:44px}.op button{min-height:54px}.tp{top:16px}}
+dialog{border:0;border-radius:8px;padding:20px;background:var(--cr);color:var(--dk);width:min(92vw,430px);max-height:94vh;overflow:auto}dialog::backdrop{background:rgba(77,20,48,.72)}dialog h2{font:400 28px/1.25 var(--h);letter-spacing:-.03em;margin-bottom:8px}dialog p{margin-bottom:9px}dialog .go{margin-top:8px}.tx{height:48px;padding:0 6px;text-decoration:underline;text-underline-offset:5px}
+</style>
+</head>
+<body>
+<section id="start"><svg id="cv" aria-hidden="true" preserveAspectRatio="xMidYMax slice"></svg><div class="tp"><h1>욕심쟁이<br>등반대</h1><p>더 오를까, 야영할까. 세 봉우리를 먼저 밟으세요.</p></div><div class="bt"><button class="go" id="rs" hidden></button><div class="op" id="op"></div><div class="sub"><span id="rc"></span><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic qm" id="q1"></button></div></div></section>
+<main id="play" hidden><header class="bar"><div id="sc"></div><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic qm" id="q2"></button><button class="ic hm" id="quit"></button></header><p id="ms" aria-live="polite"></p><svg id="bd" viewBox="0 0 390 400" role="img"></svg><div class="pn"><div id="dc" aria-hidden="true"></div><p id="rk"></p><div id="ac"></div></div></main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='greedy-peak-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='greedy-peak',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/* 합이 2~12 인 열한 갈래 길, 가운데가 가장 높다 */
+const HI=[3,4,5,6,7,8,7,6,5,4,3];
+const fresh=()=>({p:[Array(11).fill(0),Array(11).fill(0)],own:Array(11).fill(-1),t:0,tmp:{}});
+const can=(s,c,tmp)=>s.own[c]<0&&(c in tmp?tmp[c]<HI[c]:Object.keys(tmp).length<3);
+const go1=(s,c,tmp)=>{tmp[c]=(c in tmp?tmp[c]:s.p[s.t][c])+1};
+/* 주사위 넷으로 고를 수 있는 길들 */
+function opts(s,d,tmp=s.tmp){const o=[],k=new Set();for(const[a,b,c,e]of[[0,1,2,3],[0,2,1,3],[0,3,1,2]]){const x=d[a]+d[b]-2,y=d[c]+d[e]-2,u=can(s,x,tmp),v=can(s,y,tmp);const add=l=>{const q=l.slice().sort((p,r)=>p-r).join();if(!k.has(q)){k.add(q);o.push(l)}};if(u&&v){const t={...tmp};go1(s,x,t);if(can(s,y,t))add([x,y]);else{add([x]);if(y!==x)add([y])}}else if(u)add([x]);else if(v)add([y])}return o}
+const ok4=(s,d,tmp)=>{for(const[a,b,c,e]of[[0,1,2,3],[0,2,1,3],[0,3,1,2]])if(can(s,d[a]+d[b]-2,tmp)||can(s,d[c]+d[e]-2,tmp))return true;return false};
+function risk(s,tmp=s.tmp){let n=0;for(let a=1;a<7;a++)for(let b=1;b<7;b++)for(let c=1;c<7;c++)for(let e=1;e<7;e++)if(!ok4(s,[a,b,c,e],tmp))n++;return n/1296}
+const gain=(s,tmp=s.tmp)=>Object.keys(tmp).reduce((a,c)=>a+(tmp[c]-s.p[s.t][c])/HI[c]*(tmp[c]>=HI[c]?1.5:1),0);
+const tops=(s,t)=>s.own.filter(v=>v===t).length;
+function camp(s){for(const c in s.tmp){s.p[s.t][c]=s.tmp[c];if(s.tmp[c]>=HI[c])s.own[c]=s.t}s.tmp={};s.t=1-s.t}
+function slip(s){s.tmp={};s.t=1-s.t}
+/* 상대: 0 겁쟁이 1 욕심쟁이 2 꼼꼼이 3 도사 */
+function choose(s,o,l,rnd=Math.random){if(l===0)return o[rnd()*o.length|0];let b=o[0],bv=-9;for(const m of o){const t={...s.tmp};m.forEach(c=>go1(s,c,t));let v=gain(s,t)+rnd()*(l===1?.4:.02);if(l>1){v-=Object.keys(t).length*.12;v-=risk(s,t)*(l>2?.9:.4);for(const c in t)v+=t[c]/HI[c]*.12+(t[c]>=HI[c]?.35:0)}if(v>bv){bv=v;b=m}}return b}
+function more(s,l,n,rnd=Math.random){const me=s.t,k=Object.keys(s.tmp),done=k.filter(c=>s.tmp[c]>=HI[c]).length;if(tops(s,me)+done>=3)return false;if(l===0)return n<2;if(l===1)return n<7&&rnd()<.86;const r=risk(s),g=gain(s);if(k.length<3)return true;const need=tops(s,1-me)>=2;if(l===2)return r*g<(1-r)*.2;return(1-r)*(need?.36:.25)>r*(g+.12)}
+
+const OP=[['조심이','조금만 오르고 야영해요'],['서두름','갈 데까지 가 봐요'],['꼼꼼 대장','확률을 셈해요'],['백전 도사','좋은 길만 골라요']],CO=['#ff5a36','#1f8a8a'],CW=34,CH=36,BY=352;
+let s=null,op=0,dice=null,ol=[],ph='roll',over=true,run=0,tn=0,mx=0,st=0;
+const cxx=c=>25+c*CW,cy=h=>BY-18-(h-1)*CH*.98,say=t=>$('#ms').textContent=t,keep=()=>save('now',over||s.t?null:{s,op,dice,ph,tn,mx,st}),wait=ms=>new Promise(r=>setTimeout(r,RM?Math.min(80,ms):ms));
+const tent=(c,x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-9 8L0-9 9 8z" fill="${c}" stroke="#4d1430" stroke-width="1.800" stroke-linejoin="round"/><path d="M-3 8L0 0l3 8z" fill="#4d1430"/></g>`;
+const flag=(c,x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 12V-20" stroke="#4d1430" stroke-width="3" stroke-linecap="round"/><path d="M1-20L20-13 1-6z" fill="${c}" stroke="#4d1430" stroke-width="1.800" stroke-linejoin="round"/></g>`;
+function draw(mv=[]){let h=`<circle cx="306" cy="66" r="34" fill="#ffd9a8"/><path d="M-400 352V250L-300 150-200 260-90 140 0 262 40 190 70 214 195 6 320 214 350 186 390 262 480 150 590 260 700 160 800 250V352z" fill="#e9825f" opacity=".55"/><path d="M-400 400V330L-10 330 195 34 400 330H800V1200H-400z" fill="#7b2747"/>`;
+ for(let c=0;c<11;c++){const x=cxx(c),H=HI[c],own=s.own[c],t=s.tmp[c];h+=`<path d="M${x} ${cy(1)}V${cy(H)}" stroke="${own<0?'#b05570':CO[own]}" stroke-width="${own<0?4:9}" stroke-linecap="round"/>`;if(own<0)for(let i=1;i<=H;i++)h+=`<circle cx="${x}" cy="${cy(i)}" r="${i===H?10:6}" fill="${i===H?'#ffd9a8':'#c87288'}"/>`;
+  if(own<0){const a=s.p[0][c],b=s.p[1][c];if(a)h+=tent(CO[0],x-(a===b?7:0),cy(a),a===b?.85:1.05);if(b)h+=tent(CO[1],x+(a===b?7:0),cy(b),a===b?.85:1.05)}else h+=flag(CO[own],x-4,cy(H));
+  if(t)h+=`<g class="${mv.includes(c)?'cb':''}"><circle cx="${x}" cy="${cy(t)}" r="13" fill="${CO[s.t]}" stroke="#ffeeda" stroke-width="3"/><path d="M${x-7} ${cy(t)-1}a7 7 0 0 1 14 0z" fill="#ffeeda"/><path d="M${x-9} ${cy(t)}h18" stroke="#ffeeda" stroke-width="2.600" stroke-linecap="round"/></g>`;
+  h+=`<text x="${x}" y="380" font-size="19" fill="${own<0?'#ffeeda':'#b05570'}">${c+2}</text>`}$('#bd').innerHTML=h;$('#bd').setAttribute('aria-label',`내 봉우리 ${tops(s,0)}, 상대 봉우리 ${tops(s,1)}`);
+ $('#sc').innerHTML=[['나',0],[OP[op][0],1]].map(([n,t])=>`<span class="${s.t===t&&!over?'on':''}">${n}${[0,1,2].map(i=>`<svg viewBox="-4 -24 28 38" aria-hidden="true" opacity="${i<tops(s,t)?1:.25}">${flag(CO[t],0,0)}</svg>`).join('')}</span>`).join('')}
+const PIP=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+function dd(roll){$('#dc').innerHTML=(dice||[0,0,0,0]).map((v,i)=>`<svg viewBox="0 0 48 48" class="${roll&&!RM?'sh':''}" style="animation-delay:${i*40}ms"><rect x="2" y="2" width="44" height="44" rx="10" fill="${v?'#ffeeda':'#7b2747'}"/>${PIP[v].map(p=>`<circle cx="${12+p%3*12}" cy="${12+(p/3|0)*12}" r="4.600" fill="#4d1430"/>`).join('')}</svg>`).join('')}
+const rk=()=>{const k=Object.keys(s.tmp).length;$('#rk').textContent=k?`다음에 미끄러질 확률 ${Math.round(risk(s)*100)}%`:''};
+const lab=m=>m.length>1?m[0]===m[1]?`${m[0]+2} 두 칸`:`${m[0]+2}, ${m[1]+2}`:`${m[0]+2}`;
+function menu(){const a=$('#ac');if(over||s.t){a.innerHTML='<button class="r" disabled>상대 차례</button>';return}if(ph==='pick'){a.innerHTML=ol.map((m,i)=>`<button data-i="${i}" aria-label="${m.map(c=>c+2).join(', ')} 길 오르기">${lab(m)}</button>`).join('');$$('button',a).forEach(b=>b.onclick=()=>pickm(ol[+b.dataset.i]))}else{const k=Object.keys(s.tmp).length;a.innerHTML=`<button class="r" id="ro">${k?'더 오르기':'주사위 굴리기'}</button>${k?'<button class="c" id="ca">야영하기</button>':''}`;$('#ro').onclick=roll;if(k)$('#ca').onclick=rest}}
+const rnd=()=>dice=[0,0,0,0].map(()=>1+rint(6)),clack=()=>{for(let i=0;i<4;i++)hiss(.05,.25,1300+i*200,i*.05)};
+async function roll(){if(over||s.t||ph!=='roll')return;ph='wait';rnd();dd(1);clack();vib(10);ol=opts(s,dice);$('#rk').textContent='';const id=run;$$('#ac button').forEach(b=>b.disabled=true);await wait(420);if(id!==run)return;if(!ol.length){tumble();await wait(1250);if(id!==run)return;slip(s);tn++;st=0;return foe()}ph='pick';say('어느 길로 오를까요?');menu();keep()}
+function tumble(){say(s.t?`${josa(OP[op][0],'이','가')} 미끄러졌습니다!`:'갈 길이 없습니다. 미끄러졌습니다!');tone(300,0,.5,'sawtooth',.08,70);hiss(.4,.25,500,.1);vib(40);$$('#bd .cb').forEach(e=>e.remove())}
+function pickm(m){if(over||s.t||ph!=='pick')return;m.forEach(c=>go1(s,c,s.tmp));st++;mx=Math.max(mx,st);m.forEach((c,i)=>tone(330+s.tmp[c]*45,i*.08,.14,'triangle',.17));vib(8);ph='roll';draw(m);rk();const d=Object.keys(s.tmp).filter(c=>s.tmp[c]>=HI[c]).length;say(d&&tops(s,0)+d>=3?'세 봉우리입니다! 야영하면 이깁니다.':d?'꼭대기입니다. 야영해야 깃발이 꽂힙니다.':'더 오를까요, 야영할까요?');menu();keep()}
+async function rest(){if(over||s.t||ph!=='roll'||!Object.keys(s.tmp).length)return;const b=tops(s,0);camp(s);st=0;tn++;tone(392,0,.2,'triangle',.15);tone(523,.12,.25,'triangle',.15);if(tops(s,0)>b){vib('ok');tone(784,.26,.3,'triangle',.15)}draw();if(tops(s,0)>=3)return end(0);foe()}
+/* 상대 차례 */
+async function foe(){const id=run,ok=()=>id===run;ph='foe';save('now',{s,op,dice:null,ph:'foe',tn,mx,st:0});dice=null;dd();draw();menu();$('#rk').textContent='';say(`${OP[op][0]} 차례입니다.`);await wait(650);let n=0;for(;;){if(!ok())return;rnd();dd(1);clack();const o=opts(s,dice);await wait(620);if(!ok())return;if(!o.length){tumble();await wait(1200);if(!ok())return;slip(s);break}const m=choose(s,o,op);m.forEach(c=>go1(s,c,s.tmp));n++;m.forEach((c,i)=>tone(220+s.tmp[c]*30,i*.08,.12,'triangle',.13));draw(m);say(`${josa(OP[op][0],'이','가')} ${m.map(c=>c+2).join(', ')} 길을 오릅니다.`);await wait(780);if(!ok())return;if(!more(s,op,n)){camp(s);tone(330,0,.2,'triangle',.12);if(tops(s,1)>=3){draw();return end(1)}say(`${josa(OP[op][0],'이','가')} 야영했습니다. 내 차례입니다.`);break}}
+ ph='roll';dice=null;dd();draw();menu();keep();if(!$('#ms').textContent.includes('내 차례'))say('상대가 미끄러졌습니다. 내 차례입니다.')}
+function end(w){over=true;save('now',null);menu();$('#ac').innerHTML='';const R=load('rec',{}),r=R[op]||{w:0,l:0,b:0},t=tn;w?r.l++:(r.w++,r.b=r.b?Math.min(r.b,t):t);R[op]=r;const ob=load('mx',0);if(mx>ob)save('mx',mx);save('rec',R);if(w)[330,277,220].forEach((f,i)=>tone(f,i*.18,.3,'triangle',.13));else{vib('win');[392,523,659,784].forEach((f,i)=>tone(f,i*.12,.3,'triangle',.16))}say(w?'상대가 세 봉우리를 밟았습니다.':'세 봉우리에 깃발을 꽂았습니다!');const id=run;setTimeout(()=>{if(id!==run||$('#play').hidden)return;const nx=!w&&op<3;dlg(`<h2>${w?`${josa(OP[op][0],'이','가')} 먼저 올랐습니다`:'세 봉우리를 밟았습니다'}</h2><p>${w?`내가 밟은 봉우리는 ${tops(s,0)}개입니다.`:`${t}번 차례 만에 올랐습니다. 가장 빠른 기록은 ${r.b}번입니다.`} 이번에 가장 길게 쉬지 않고 오른 것은 ${mx}번${mx>ob&&ob?', 새 기록입니다':''}.</p><p>${josa(OP[op][0],'과','와')} 맞대결 ${r.w}승 ${r.l}패입니다.</p><button class="go" id="nx">${nx?`${josa(OP[op+1][0],'과','와')} 겨루기`:'다시 겨루기'}</button>${nx?'<button class="tx" id="ag">다시 겨루기</button>':''}<button class="tx" id="ho">처음 화면</button>`,{nx:()=>begin(nx?op+1:op),...(nx?{ag:()=>begin(op)}:{}),ho:home},1)},RM?120:1100)}
+function begin(o,v){run++;over=false;op=o;if(v){s=v.s;dice=v.dice;ph=v.ph;tn=v.tn;mx=v.mx;st=v.st;ol=ph==='pick'?opts(s,dice):[]}else{s=fresh();dice=null;ph='roll';tn=mx=st=0}$('#start').hidden=true;$('#play').hidden=false;dd();draw();rk();if(ph==='foe')return foe();menu();say(v?'이어서 오릅니다.':'주사위를 굴려 길을 고르세요.');keep()}
+function home(){run++;over=true;$('#play').hidden=true;$('#start').hidden=false;const n=load('now',null),R=load('rec',{}),m=load('mx',0);$('#rs').hidden=!n;if(n){$('#rs').textContent=`${josa(OP[n.op][0],'과','와')} 하던 등반 이어서`;$('#rs').onclick=()=>begin(n.op,load('now',null)||undefined)}$('#op').innerHTML=OP.map((o,i)=>`<button data-i="${i}">${o[0]}<span>${R[i]?`${R[i].w}승 ${R[i].l}패`:o[1]}</span></button>`).join('');$$('#op button').forEach(b=>b.onclick=()=>begin(+b.dataset.i));$('#rc').textContent=m?`쉬지 않고 ${m}번이 최고`:'';cover()}
+const help=()=>dlg(`<h2>오르는 법</h2><p>주사위 넷을 둘씩 묶어 더하면 길 두 개가 나옵니다. 그 길을 한 칸씩 오릅니다.</p><p>한 차례에 길은 셋까지입니다. 셋이 정해진 뒤 그 길이 하나도 나오지 않으면 미끄러져, 이번에 오른 만큼을 모두 잃습니다.</p><p>야영하면 지금 자리가 남고 차례가 넘어갑니다. 꼭대기에서 야영하면 그 길은 내 것이 되고 아무도 쓸 수 없습니다. 세 봉우리를 먼저 밟으면 이깁니다.</p><p>7은 자주 나오지만 높고, 2와 12는 드물지만 낮습니다.</p><button class="go" id="x">알겠습니다</button>`,{x:0});
+$('#q1').onclick=$('#q2').onclick=help;$('#quit').onclick=()=>home();
+function cover(){const l=innerWidth>innerHeight,W=l?900:390,H=W*innerHeight/innerWidth,px=l?(H<480?400:330):210,py=l?H*.36:H*.4;$('#cv').setAttribute('viewBox',`0 0 ${W} ${H}`);const k=l?1:.85;$('#cv').innerHTML=`<rect width="${W}" height="${H}" fill="#ffb27a"/><circle cx="${l?560:306}" cy="${py+10}" r="${l?70:58}" fill="#ffd9a8"/><path d="M0 ${H}V${py+190*k}L${px-190} ${py+110*k} ${px-120} ${py+170*k} ${px+90} ${py+50} ${px+190} ${py+170*k} ${px+270} ${py+90*k} ${W} ${py+200*k}V${H}z" fill="#e9825f"/><path d="M0 ${H}V${py+270*k}L${px} ${py+30} ${W} ${py+(l?330:250)*k}V${H}z" fill="#7b2747"/><path d="M${px} ${py+30}l-34 ${l?46:52} 22-6 14 18 16-22 24 8z" fill="#ffeeda"/><path d="M0 ${H}V${l?Math.min(py+300,H*.88):py+330*k}Q${W*.4} ${l?Math.min(py+250,H*.76):py+250*k} ${W} ${l?Math.min(py+250,H*.78):py+300*k}V${H}z" fill="#4d1430"/>`+`<g transform="translate(${px} ${py+20}) scale(1.900)">${flag('#ff5a36',0,0)}</g>`+[[px-62,py+110,0],[px+66,py+122,1]].map(([x,y,t])=>`<g transform="translate(${x} ${y}) scale(1.500)"><path d="M-3 12L-8 24M3 12L9 22" stroke="#4d1430" stroke-width="5" stroke-linecap="round"/><rect x="-8" y="-3" width="16" height="17" rx="6" fill="${CO[t]}"/><rect x="${t?6:-14}" y="-2" width="8" height="14" rx="3" fill="#ffd9a8"/><circle cy="-10" r="8" fill="#ffd9a8"/><path d="M-9-11a9 9 0 0 1 18 0z" fill="#ffeeda"/><path d="M${t?-7:7} 2l${t?-13:13}-12" stroke="${CO[t]}" stroke-width="5" stroke-linecap="round"/></g>`).join('')}
+addEventListener('resize',cover);home();
+</script>
+</body>
+</html>
