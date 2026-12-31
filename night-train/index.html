@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ko" data-phase="lobby">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>덜컹! 밤열차</title>
+<meta name="description" content="밤사이 열린 문소리를 단서로 가짜 승차권을 가진 밤도둑을 찾는 QR 정체 추리 게임">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--sky1:#16263f;--sky2:#37507a;--on:#fff4dc;--paper:#f8edd4;--paper2:#ecdcb8;--ink:#2a211b;--mut:#6b5a48;--car:#7d2230;--card:#571420;--brass:#d9a441;--red:#b3261e;--ok:#1d6b4f;--line:#cdb98f}
+[data-phase=day]{--sky1:#f6c79b;--sky2:#fbe6c4;--on:#3a1d1a}
+[data-phase=vote]{--sky1:#e98f6a;--sky2:#f8cf9a;--on:#3a1410}
+[data-phase=end]{--sky1:#8fc6dc;--sky2:#e6f1e4;--on:#12303c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--sky2)}
+body{margin:0;min-height:100vh;color:var(--on);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip;background:linear-gradient(var(--sky1),var(--sky2)) fixed}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1,h2,h3,.d{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-weight:400;line-height:1.2}
+button,select,input{font:inherit;color:inherit}
+.view{display:none}
+[data-mode=host] #hostView,[data-mode=player] #playView,[data-mode=remote] #remoteView{display:block}
+.wrap{max-width:1320px;margin:0 auto;padding:clamp(14px,2.2vw,28px)}
+.narrow{max-width:580px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.top h1{font-size:clamp(28px,3.4vw,44px);margin-right:auto}
+.btn{min-height:48px;padding:8px 18px;border:0;border-radius:8px;background:var(--car);color:#fff;font-weight:700;cursor:pointer;touch-action:manipulation}
+.btn:active{transform:translateY(2px)}
+.btn.big{min-height:60px;font:400 24px/1.1 'Do Hyeon','Noto Sans KR',sans-serif}
+.btn.sub{background:var(--paper2);color:var(--ink)}
+.btn.warn{background:#fff;color:var(--red);box-shadow:inset 0 0 0 3px var(--red)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+:is(button,select,input,summary,a):focus-visible{outline:3px solid #1463c9;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+.net{font-size:14px;padding:5px 12px;border-radius:6px;background:var(--paper);color:var(--ink)}
+.net:empty{display:none}
+.p{background:var(--paper);color:var(--ink);border-radius:10px;padding:clamp(14px,1.8vw,22px);margin-bottom:14px}
+.p h2{font-size:25px;margin-bottom:8px}
+.mut{color:var(--mut)}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select{min-height:48px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:0 8px}
+/* 알림판 */
+.sign{display:flex;align-items:center;gap:20px;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.sign h2{font-size:clamp(30px,4.4vw,58px)}
+.sign p{font-size:clamp(16px,1.5vw,21px);margin-top:4px}
+.clock{font:400 clamp(44px,7vw,92px)/1 'Do Hyeon',sans-serif;font-variant-numeric:tabular-nums}
+.clock:empty{display:none}
+/* 객차 */
+.car{position:relative;background:var(--car);border-radius:18px 18px 6px 6px;padding:14px 14px 20px;margin-bottom:44px;box-shadow:inset 0 8px 0 var(--card),inset 0 -8px 0 var(--brass)}
+.car::after{content:'';position:absolute;left:4%;right:4%;bottom:-28px;height:28px;background:radial-gradient(circle at 50% 50%,var(--brass) 0 5px,#241c1c 6px 14px,transparent 15px) 0 0/76px 28px repeat-x}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;padding-top:8px}
+.room{background:var(--card);border-radius:12px 12px 6px 6px;color:#fff4dc;padding:10px;display:flex;flex-direction:column;gap:6px}
+.win{height:62px;border-radius:9px;background:#ffd98a;display:flex;align-items:center;justify-content:center;gap:6px;color:#3a1d1a;box-shadow:inset 0 0 0 3px var(--brass);position:relative;overflow:hidden}
+.win::before,.win::after{content:'';position:absolute;top:0;bottom:0;width:17%;background:repeating-linear-gradient(90deg,#a63c46 0 6px,#8a2c37 6px 12px);transition:width .8s}
+.win::before{left:0}.win::after{right:0}
+[data-phase=night] .win::before,[data-phase=night] .win::after{width:51%}
+.win b{font:400 30px/1 'Do Hyeon',sans-serif}
+.room .nm{font-weight:700;font-size:18px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.room.got{background:#fff4dc;color:var(--ink)}
+.room small{font-size:14px;line-height:1.45;display:block}
+.doors{display:inline-flex;gap:3px;align-items:center;font:400 24px/1 'Do Hyeon',sans-serif}
+.doors svg{width:16px;height:24px}
+.doors .bell{width:24px;margin-left:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#4cc38a;margin-right:6px}
+.dot.off{background:none;box-shadow:inset 0 0 0 2px currentColor}
+.link{background:none;border:0;text-decoration:underline;min-height:44px;padding:0 8px;cursor:pointer}
+.say{background:#fff4dc;color:var(--ink);border-radius:6px;padding:7px 9px;font-size:15px;line-height:1.4}
+.say b{display:block}
+/* 추천 구성 */
+.cols{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(260px,1fr);gap:14px;align-items:start}
+.comps{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.comp{text-align:left;border:3px solid var(--line);border-radius:10px;background:#fffaf0;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:7px;color:var(--ink)}
+.comp[aria-pressed=true]{border-color:var(--car);background:#fff;box-shadow:inset 0 0 0 2px var(--car)}
+.comp .hd{display:flex;justify-content:space-between;gap:8px;align-items:center;font:400 24px/1.1 'Do Hyeon',sans-serif}
+.lv{font:700 14px/1 'Noto Sans KR',sans-serif;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--paper2);border-radius:6px;padding:3px 8px 3px 4px;font-size:14px;font-weight:700}
+.chip svg{width:24px;height:24px}
+.chip.t{background:var(--ink);color:#ffe3b0}
+.join{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.qr{background:#fff;padding:12px;border-radius:8px;line-height:0;max-width:100%}
+.qr img,.qr canvas{width:min(240px,58vw)!important;height:auto!important}
+.code b{font:400 38px/1 'Do Hyeon',sans-serif;letter-spacing:.1em;margin-left:8px}
+.warnbox{background:var(--red);color:#fff;border-radius:8px;padding:10px;font-size:14px}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 18px}
+.guide li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45}
+.guide svg{width:42px;height:42px;flex:none}
+.guide b{display:block}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:400 22px/1.2 'Do Hyeon',sans-serif}
+.rules>p{margin:6px 0;max-width:68ch}
+.rules h3{font-size:20px;margin:14px 0 8px}
+/* 승차권 */
+.tk{position:relative;background:var(--paper);color:var(--ink);border-radius:8px;margin-bottom:14px;padding:16px 18px 16px 32px;-webkit-mask:radial-gradient(circle at 0 12px,transparent 7px,#000 8px) 0 0/100% 24px;mask:radial-gradient(circle at 0 12px,transparent 7px,#000 8px) 0 0/100% 24px}
+.tk .in{display:flex;gap:14px;align-items:center}
+.tk .in>svg{width:88px;height:88px;flex:none}
+.tk h2{font-size:30px}
+.stamp{display:inline-block;border:3px solid currentColor;border-radius:6px;padding:1px 9px;font:400 18px/1.4 'Do Hyeon',sans-serif;transform:rotate(-3deg);margin-bottom:4px}
+.note{margin-top:12px;padding-top:12px;border-top:2px dashed currentColor}
+.note b{font-size:19px;display:block}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin:10px 0}
+.pk{min-height:54px;border:2px solid var(--line);border-radius:8px;background:#fffaf0;color:var(--ink);padding:6px 10px;text-align:left;cursor:pointer;font-weight:700;line-height:1.3}
+.pk[aria-pressed=true]{background:var(--car);color:#fff;border-color:var(--card)}
+.pk[aria-pressed=true]::before{content:'✓ '}
+.p>.btn.big,.stack{width:100%}
+.stack{display:flex;flex-direction:column;gap:10px}
+.bd li{padding:10px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.bd li:last-child{border:0}
+.bd .say{grid-column:1/-1;background:#fffaf0}
+.bd .doors{color:var(--car)}
+input[type=text]{width:100%;min-height:56px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:0 14px;font-weight:700;font-size:18px}
+.modal{position:fixed;inset:0;background:rgba(20,14,14,.8);display:none;place-items:center;padding:16px;z-index:9}
+.modal.open{display:grid}
+.modal .p{max-width:380px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,250%);background:#241c1c;color:#fff;padding:12px 18px;border-radius:8px;font-weight:700;visibility:hidden;transition:transform .25s,visibility .25s;z-index:10;width:max-content;max-width:90vw;text-align:center}
+.toast.on{visibility:visible;transform:translate(-50%,0)}
+.rb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rb .big{grid-column:1/-1}
+#manP{grid-column:1/-1}
+@media(min-width:1000px){.rooms.two{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.cols>.join{order:-1}.rooms{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<section id="hostView" class="view wrap">
+  <header class="top"><h1>덜컹! 밤열차</h1><span id="net" class="net">서버 연결 중</span>
+    <button class="btn sub" id="bSnd" aria-pressed="true">소리 켜짐</button><button class="btn sub" id="bJoinQR">참가 QR</button><button class="btn sub" id="bHostQR">진행자 QR</button></header>
+  <div class="sign"><div role="status"><h2 id="hT"></h2><p id="hS"></p></div><div id="hC" class="clock"></div></div>
+  <div class="ctrls" style="margin-bottom:14px"><button class="btn big" id="bStart">밤열차 출발</button><button class="btn big" id="bSkip"></button>
+    <button class="btn sub" id="bBot">연습 봇 추가</button><button class="btn sub" id="bUnbot">봇 모두 빼기</button>
+    <label id="lT">토론 시간 <select id="mins"><option value="2">2분</option><option value="3">3분</option><option value="5">5분</option><option value="7">7분</option><option value="10">10분</option></select></label></div>
+  <div class="car"><div id="rooms" class="rooms"></div></div>
+  <div class="cols">
+    <div class="p" id="compP"><h2 id="cT"></h2><p class="mut" id="cS" style="margin-bottom:12px"></p><div id="comps" class="comps"></div></div>
+    <div class="p" id="manP"></div>
+    <div class="p join" id="joinP"><h2>폰으로 찍고 타세요</h2><div id="qrJoin" class="qr"></div><p class="code">방 코드<b id="hCode"></b></p>
+      <a id="selfJoin" target="_blank" rel="noopener" style="padding:10px;color:inherit">이 기기에서 새 탭으로 참가하기</a>
+      <p id="fileWarn" class="warnbox" hidden>내 기기의 파일로 열려 있어서 다른 폰이 들어올 수 없어요. 웹 주소로 열어 주세요.</p></div>
+  </div>
+  <details class="p rules"><summary>규칙과 직업 모두 보기</summary><div class="rulesBody"></div></details>
+  <div class="ctrls" style="justify-content:space-between"><button class="btn sub" id="bRound">새 게임</button><button class="btn sub" id="bNew">방 새로 만들기</button></div>
+</section>
+<div id="mQR" class="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="p"><h2 id="mT"></h2><p id="mP"></p><div id="qrBig" class="qr"></div><button class="btn" id="mClose">닫기</button></div></div>
+
+<section id="playView" class="view wrap narrow">
+  <header class="top"><h1>덜컹! 밤열차</h1><span>방 <b id="pRoom"></b></span></header>
+  <form id="joinBox" class="p stack"><h2>이름을 적고 열차에 타세요</h2><input type="text" id="pName" maxlength="10" placeholder="이름 (10자까지)" aria-label="이름" autocomplete="nickname" required><button class="btn big">타기</button></form>
+  <div id="game" hidden><p style="margin-bottom:10px"><span id="pNet" class="net"></span></p>
+    <div class="sign"><div role="status"><h2 id="pT" style="font-size:30px"></h2><p id="pS"></p></div><div id="pC" class="clock" style="font-size:46px"></div></div>
+    <div id="tk"></div><div id="do"></div><div id="bd"></div><div id="pMan"></div>
+    <details class="p rules"><summary>규칙과 직업 모두 보기</summary><div class="rulesBody"></div></details></div>
+</section>
+<section id="remoteView" class="view wrap narrow">
+  <header class="top"><h1>진행자 리모컨</h1><span>방 <b id="rRoom"></b></span></header><p style="margin-bottom:10px"><span id="rNet" class="net"></span></p>
+  <div class="p"><h2 id="rT"></h2><p id="rS"></p><p id="rC" class="clock" style="font-size:46px"></p></div>
+  <div class="rb"><button class="btn big" id="rStart">밤열차 출발</button><button class="btn big" id="rSkip"></button><button class="btn sub" id="rBot">연습 봇 추가</button><button class="btn sub" id="rRound">새 게임</button></div>
+  <div id="rComps" class="comps" style="margin-top:12px"></div>
+</section>
+<div id="toast" class="toast" role="status"></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const Q = new URLSearchParams(location.search);
+const ROOM = (Q.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const KEY = Q.get('key') || '';
+const MODE = ROOM ? (KEY ? 'remote' : 'player') : 'host';
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const rid = (n, a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789') => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => a[b % a.length]).join('');
+const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+/* 내용이 바뀔 때만 다시 그리고, 키보드 초점은 같은 단추로 되돌린다 */
+function put(el, h){
+  if (el._h === h) return; el._h = h;
+  const f = el.contains(document.activeElement) && document.activeElement.dataset.f;
+  el.innerHTML = h;
+  if (f) { const b = [...el.querySelectorAll('[data-f]')].find(x => x.dataset.f === f); if (b) b.focus({preventScroll:true}); }
+}
+
+/*ENGINE 시작: 화면과 상관없는 규칙. 시험 코드가 이 부분만 떼어 검사한다 */
+const MINP = 4, MAXP = 10;
+/* pick: 밤에 고를 객실 수(adj는 나란한 두 칸), cp: 밤 기록을 말할 때 적는 객실 수, open: 문을 여는지 */
+const JOBS = {
+  inspect:{n:'검표원', pick:'adj', cp:2, open:1, d:'나란히 붙은 두 객실을 찾아가 가짜 승차권이 모두 몇 장인지 세요.'},
+  scale:{n:'저울 상인', pick:2, cp:2, open:1, d:'두 객실의 승차권을 저울에 올려요. 둘 다 진짜거나 둘 다 가짜면 같음, 아니면 다름이에요.'},
+  perfume:{n:'조향사', pick:1, cp:1, open:1, d:'한 객실에 들어가 밤도둑이 다녀간 냄새가 나는지 맡아요.'},
+  watch:{n:'커튼 구경꾼', pick:1, cp:1, open:0, d:'커튼 틈으로 한 객실을 지켜보고 누가 문을 열었는지 봐요. 살금 도둑은 못 봐요.'},
+  track:{n:'발자국 화가', pick:1, cp:1, open:0, d:'한 사람의 발자국을 따라 그려 그 사람이 간 객실을 알아내요.'},
+  granny:{n:'잠귀 할머니', pick:0, cp:0, open:0, d:'방에 누워 내 방에 온 밤도둑이 몇 명인지 들어요. 살금 도둑도 들려요.'},
+  lunch:{n:'도시락 장수', pick:1, cp:1, open:1, d:'한 객실에 도시락을 두고 와요. 받은 사람은 아침에 도시락이 왔다는 것을 알아요.'},
+  bell:{n:'방울 장수', pick:1, cp:1, open:1, d:'한 사람에게 방울을 달아요. 그 사람이 연 문에는 아침 기록에 방울 표시가 남아요.'},
+  walk:{n:'몽유병 신사', pick:0, cp:1, open:1, d:'자다가 아무 객실 문이나 하나 열어요. 어디였는지는 아침에 기억나요.'},
+  bet:{n:'내기꾼', pick:1, cp:1, open:1, d:'한 객실에 몰래 내기 쪽지를 둬요. 그 사람이 붙잡히면 혼자 따로 이겨요. 승객 편이 아니에요.'}
+};
+/* noise: 아침 기록에 더해지는 문소리 */
+const THIEF = {
+  lock:{n:'자물쇠 도둑', noise:1, d:'찾아간 객실을 잠가요. 그 방 승객은 밤에 아무 일도 못 해요. 동료 도둑은 잠기지 않아요.'},
+  ink:{n:'잉크 도둑', noise:1, d:'찾아간 사람의 승차권에 잉크를 발라요. 검표원과 저울 상인에게 진짜와 가짜가 거꾸로 보여요.'},
+  doll:{n:'태엽 도둑', noise:3, d:'태엽 인형을 두고 와요. 그 객실의 문소리가 1번이 아니라 3번으로 남아요.'},
+  cat:{n:'살금 도둑', noise:0, d:'소리 없이 들어가 그 사람의 정체를 엿봐요. 문소리가 남지 않아요.'}
+};
+const C = (id, name, lv, mood, jobs, th) => ({id, name, lv, mood, jobs:jobs.split(' '), th:th.split(' ')});
+const COMPS = {
+  4:[
+    C('4a','첫 밤차',1,'처음 하는 사람끼리 규칙을 익히기 좋아요','inspect perfume lunch walk','doll'),
+    C('4b','방울 소동',2,'문소리와 방울 소리로 차근차근 맞춰 가요','bell watch scale lunch','ink'),
+    C('4c','잠긴 복도',2,'한 명은 밤새 갇혀요. 그 말이 진짜일까요?','inspect granny track walk','lock'),
+    C('4d','내기 한 판',3,'내기꾼까지 끼어 서로 다른 속셈이 엇갈려요','inspect watch perfume bet','ink')],
+  5:[
+    C('5a','정겨운 침대칸',1,'확인할 단서가 많아 말문이 쉽게 트여요','inspect watch lunch track walk','doll'),
+    C('5b','코와 귀',2,'냄새와 소리를 믿는 감각파 밤이에요','perfume granny bell scale lunch','ink'),
+    C('5c','열쇠 소리',2,'갇혔다는 사람의 말을 믿을지 정해야 해요','inspect track watch bell walk','lock'),
+    C('5d','번진 잉크',3,'검표 결과도 그대로 믿을 수 없어요','inspect scale track lunch bet','ink')],
+  6:[
+    C('6a','두 그림자',1,'도둑은 둘, 단서는 넉넉한 기본 구성이에요','inspect scale watch track lunch perfume','doll cat'),
+    C('6b','시끌벅적 6호차',2,'문소리가 잔뜩 나서 하나씩 지워 가야 해요','inspect bell walk lunch watch scale','doll lock'),
+    C('6c','발소리 없는 밤',2,'조용한 도둑을 방울과 발자국으로 쫓아요','bell track granny perfume inspect lunch','cat lock'),
+    C('6d','거꾸로 승차권',3,'잉크와 내기가 섞여 끝까지 헷갈려요','inspect scale watch track walk bet','ink cat')],
+  7:[
+    C('7a','일곱 개의 창문',1,'골고루 섞여 누구나 할 말이 있어요','inspect scale watch track lunch perfume granny','doll lock'),
+    C('7b','방울과 도시락',2,'주고받은 물건으로 믿을 사람을 찾아요','lunch lunch bell watch inspect track walk','lock cat'),
+    C('7c','엇갈린 증언',2,'보고 들은 말이 서로 부딪혀요','watch watch track perfume granny inspect bell','lock ink'),
+    C('7d','큰 내기',3,'내기꾼이 여론을 흔드는 밤이에요','inspect scale track bell walk perfume bet','ink cat')],
+  8:[
+    C('8a','만원 침대칸',1,'직업 여덟 가지를 두루 만나요','inspect scale watch track lunch perfume granny bell','doll cat'),
+    C('8b','문이 쾅쾅',2,'문소리가 가장 많은 떠들썩한 구성이에요','inspect scale bell lunch lunch walk walk watch','doll lock'),
+    C('8c','커튼 뒤 눈동자',2,'지켜본 사람이 많아 거짓말이 어려워요','watch watch track track inspect lunch perfume bell','lock cat'),
+    C('8d','안갯속 저울',3,'믿었던 저울이 거꾸로 기울 수 있어요','inspect scale scale track granny walk perfume bet','ink cat')],
+  9:[
+    C('9a','아홉 칸 추리',1,'셋을 다 찾지 않고 한 명만 잡으면 돼요','inspect inspect scale watch track lunch perfume granny bell','doll cat lock'),
+    C('9b','장터 열차',2,'장수들이 바삐 오가서 문이 쉴 틈이 없어요','inspect scale lunch lunch bell bell watch track walk','doll ink lock'),
+    C('9c','숨죽인 복도',2,'움직이지 않는 사람이 많아 문소리 하나가 귀해요','watch watch track track granny inspect perfume scale lunch','cat lock ink'),
+    C('9d','속셈 셋',3,'승객, 도둑, 내기꾼이 저마다 다른 곳을 가리켜요','inspect scale watch track walk perfume lunch granny bet','ink cat lock')],
+  10:[
+    C('10a','특급 대소동',1,'모든 승객 직업이 고르게 나오는 잔치 같은 구성이에요','inspect inspect scale watch track lunch perfume granny bell walk','doll cat lock'),
+    C('10b','도시락 파티',2,'서로 챙겨 준 사람끼리 편이 갈려요','lunch lunch lunch inspect scale watch track bell perfume walk','doll ink cat'),
+    C('10c','눈과 발자국',2,'증언이 촘촘해서 말 한마디가 무거워요','watch watch track track inspect scale bell perfume granny lunch','lock ink doll'),
+    C('10d','마지막 특급',3,'가장 어지러운 밤, 큰 목소리에 속지 마세요','inspect scale scale watch track bell walk walk perfume bet','ink cat lock')]
+};
+const LV = ['', '쉬움', '보통', '어려움'];
+const TC = n => n < 6 ? 1 : n < 9 ? 2 : 3;
+const compFor = (n, id) => { const l = COMPS[Math.max(MINP, Math.min(MAXP, n))]; return l.find(c => c.id === id) || l[0]; };
+const has = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
+function deal(comp, rnd){
+  const mix = a => { for (let i = a.length - 1; i > 0; i--) { const r = rnd(i + 1); [a[i], a[r]] = [a[r], a[i]]; } return a; };
+  const jobs = mix([...comp.jobs]), th = mix([...comp.th, ...Array(jobs.length - comp.th.length).fill(null)]);
+  return jobs.map((job, i) => ({job, th:th[i]}));
+}
+const need = r => r.th ? 1 : JOBS[r.job].pick;
+function okPick(n, me, pick, a){
+  const k = pick === 'adj' ? 2 : pick;
+  if (!Array.isArray(a) || a.length !== k || new Set(a).size !== k || !a.every(x => Number.isInteger(x) && x >= 0 && x < n && x !== me)) return false;
+  return pick !== 'adj' || a[1] === (a[0] + 1) % n;
+}
+function options(n, me, pick){
+  const o = [...Array(n).keys()].filter(i => i !== me);
+  if (pick === 0) return [[]];
+  if (pick === 'adj') return o.filter(i => (i + 1) % n !== me).map(i => [i, (i + 1) % n]);
+  return pick === 1 ? o.map(i => [i]) : o.flatMap(i => o.filter(j => j > i).map(j => [i, j]));
+}
+/* 밤에 고른 것을 한꺼번에 처리: 자물쇠, 이동, 문소리, 방울, 잉크, 알아낸 것 차례 */
+function night(R, A, rnd){
+  const n = R.length, locked = Array(n).fill(false), ink = Array(n).fill(false), doors = Array(n).fill(0), bells = Array(n).fill(0), food = Array(n).fill(0);
+  R.forEach((r, i) => { if (r.th === 'lock' && !R[A[i][0]].th) locked[A[i][0]] = true; });
+  const tg = R.map((r, i) => locked[i] ? [] : !r.th && r.job === 'walk' ? [(i + 1 + rnd(n - 1)) % n] : A[i]);
+  const go = R.map((r, i) => r.th || JOBS[r.job].open ? tg[i] : []);
+  R.forEach((r, i) => {
+    for (const c of go[i]) doors[c] += r.th ? THIEF[r.th].noise : 1;
+    if (r.th === 'ink') ink[tg[i][0]] = !ink[tg[i][0]];
+    if (r.th || locked[i]) return;
+    if (r.job === 'bell') for (const c of go[tg[i][0]]) bells[c]++;
+    if (r.job === 'lunch') food[tg[i][0]]++;
+  });
+  const fake = i => !!R[i].th !== ink[i], came = c => R.map((_, i) => i).filter(i => go[i].includes(c));
+  const notes = R.map((r, i) => {
+    const t = tg[i], x = {job:r.job, tg:t, res:null};
+    if (r.th) return {th:r.th, tg:t, res:r.th === 'cat' ? (R[t[0]].th || R[t[0]].job) : null};
+    if (locked[i]) x.res = 'lock';
+    else if (r.job === 'inspect') x.res = t.filter(fake).length;
+    else if (r.job === 'scale') x.res = fake(t[0]) === fake(t[1]) ? 1 : 0;
+    else if (r.job === 'perfume') x.res = came(t[0]).some(j => R[j].th) ? 1 : 0;
+    else if (r.job === 'granny') x.res = came(i).filter(j => R[j].th).length;
+    else if (r.job === 'watch') x.res = came(t[0]).filter(j => j !== i && R[j].th !== 'cat');
+    else if (r.job === 'track') x.res = [...go[t[0]]].sort((a, b) => a - b);
+    return x;
+  });
+  return {doors, bells, food, notes, go, locked};
+}
+/* 표 세기: 최다 득표가 여럿이면 그 사람들을 돌려준다 */
+function count(n, votes){
+  const t = Array(n).fill(0); votes.forEach(v => { if (v != null) t[v]++; });
+  const m = Math.max(...t); return {t, top:m ? t.map((v, i) => v === m ? i : -1).filter(i => i >= 0) : []};
+}
+/* 붙잡힌 사람(없으면 null)으로 승패 정하기 */
+function judge(R, res, det){
+  const good = det != null && !!R[det].th;
+  return {good, win:R.map((r, i) => r.th ? !good : r.job === 'bet' && !res.locked[i] ? res.notes[i].tg[0] === det : good)};
+}
+/* 밤 기록 주장이 형식에 맞는지 */
+function okClaim(n, me, comp, c){
+  if (!c || typeof c !== 'object' || !has(JOBS, c.job) || !comp.jobs.includes(c.job)) return false;
+  const J = JOBS[c.job], rooms = a => Array.isArray(a) && a.length <= n && new Set(a).size === a.length && a.every(x => Number.isInteger(x) && x >= 0 && x < n);
+  if (c.res === 'lock') return comp.th.includes('lock') && Array.isArray(c.tg) && !c.tg.length;
+  if (!okPick(n, me, c.job === 'inspect' ? 'adj' : J.cp, c.tg)) return false;
+  switch (c.job) {
+    case 'inspect': return [0,1,2].includes(c.res);
+    case 'scale': case 'perfume': return [0,1].includes(c.res);
+    case 'granny': return [0,1,2,3].includes(c.res);
+    case 'watch': return rooms(c.res) && !c.res.includes(me) && !c.res.includes(c.tg[0]);
+    case 'track': return rooms(c.res) && c.res.length <= 2 && !c.res.includes(c.tg[0]);
+  }
+  return c.res === null;
+}
+/* 봇의 추리: 공개된 문소리와 주장, 자기 비밀만 써서 사람마다 도둑일 가능성을 매긴다 */
+function suspect(n, comp, doors, claims, me, food){
+  const T = comp.th.length, out = Array(n).fill(0), noise = comp.th.reduce((s, t) => s + THIEF[t].noise, 0), H = t => comp.th.includes(t);
+  let sum = 0;
+  const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  const world = W => {
+    let w = 1, all = true; const left = [...doors], good = i => !W.includes(i);
+    const said = i => claims[i] && claims[i].job !== 'bet' && claims[i].res !== 'lock' ? (JOBS[claims[i].job].open ? claims[i].tg : []) : null;
+    let locks = 0;
+    for (let i = 0; i < n; i++) {
+      const c = claims[i]; if (!good(i)) continue;
+      if (!c) { all = false; continue; }
+      if (c.res === 'lock') { locks++; continue; }
+      if (c.job === 'bet') { all = false; continue; }
+      for (const x of said(i)) left[x]--;
+      const f = c.tg.filter(x => !good(x)).length, bad = H('ink') ? .2 : .01;
+      if (c.job === 'inspect' && f !== c.res) w *= bad;
+      if (c.job === 'scale' && (f !== 1 ? 1 : 0) !== c.res) w *= bad;
+      if (c.job === 'watch') for (let j = 0; j < n; j++) if (j !== i && good(j) && said(j) && said(j).includes(c.tg[0]) !== c.res.includes(j)) w *= .02;
+      if (c.job === 'track' && good(c.tg[0]) && said(c.tg[0]) && !same(said(c.tg[0]), c.res)) w *= .02;
+      if (c.job === 'lunch' && c.tg[0] === me && !food) w *= .01;
+    }
+    if (locks > comp.th.filter(t => t === 'lock').length) w *= .02;
+    for (const x of left) if (x < 0) w *= .02;
+    if (all && left.reduce((a, b) => a + b, 0) !== noise) w *= .05;
+    if (H('doll') && !left.some(x => x >= 3)) w *= .05;
+    for (let i = 0; i < n; i++) {
+      const c = claims[i]; if (!c || !good(i) || c.res === 'lock' || H('cat')) continue;
+      if (c.job === 'perfume' && c.res && left[c.tg[0]] < 1) w *= .05;
+      if (c.job === 'granny' && c.res && left[i] < 1) w *= .05;
+    }
+    sum += w; for (const i of W) out[i] += w;
+  };
+  const rec = (s, W) => { if (W.length === T) return world(W); for (let i = s; i < n; i++) if (i !== me) rec(i + 1, [...W, i]); };
+  rec(0, []);
+  return out.map(x => x / sum);
+}
+function botClaim(R, res, comp, claims, me, rnd){
+  const n = R.length, r = R[me];
+  if (!r.th) {
+    const c = res.notes[me];
+    return r.job === 'bet' && c.res !== 'lock' ? {job:'bet', tg:[(me + 1 + rnd(n - 1)) % n], res:null} : {job:c.job, tg:c.tg, res:c.res};
+  }
+  /* 도둑 봇: 가짜 승차권 직업으로 거짓말을 몇 개 떠올려 가장 덜 수상한 것을 고른다 */
+  let best = null, bs = 9;
+  for (let k = 0; k < 14; k++) {
+    const J = JOBS[r.job], o = options(n, me, r.job === 'inspect' ? 'adj' : J.cp), tg = o[rnd(o.length)], c = {job:r.job, tg, res:null};
+    if (r.job === 'inspect') c.res = rnd(3) ? 0 : 1;
+    else if (r.job === 'scale' || r.job === 'perfume') c.res = rnd(2);
+    else if (r.job === 'granny') c.res = rnd(3) ? 0 : 1;
+    else if (r.job === 'watch') c.res = [...Array(n).keys()].filter(j => j !== me && j !== tg[0] && claims[j] && JOBS[claims[j].job].open && claims[j].tg.includes(tg[0]));
+    else if (r.job === 'track') { const q = claims[tg[0]]; c.res = q ? (JOBS[q.job].open ? [...q.tg] : []) : [(tg[0] + 1 + rnd(n - 1)) % n]; }
+    if (comp.th.includes('lock') && k === 13 && !claims.some(q => q && q.res === 'lock')) { c.tg = []; c.res = 'lock'; }
+    const all = [...claims]; all[me] = c;
+    const s = suspect(n, comp, res.doors, all, -1, 0)[me] + rnd(100) / 1000;
+    if (s < bs) { bs = s; best = c; }
+  }
+  return best;
+}
+function botVote(R, res, comp, claims, me, cand, rnd){
+  const n = R.length, r = R[me], ok = [...Array(n).keys()].filter(i => i !== me && (!cand || cand.includes(i)));
+  if (!ok.length) return null;
+  if (!r.th && r.job === 'bet' && !res.locked[me] && ok.includes(res.notes[me].tg[0])) return res.notes[me].tg[0];
+  const s = suspect(n, comp, res.doors, claims, r.th ? -1 : me, res.food[me]).map((v, i) => (r.th && R[i].th ? v - 2 : v) + rnd(100) / 1000);
+  return ok.sort((a, b) => s[b] - s[a])[0];
+}
+/*ENGINE 끝*/
+
+/* ---------------- 그림 (직접 그림) ---------------- */
+const ART = {
+  inspect:'<path d="M8 20h34v26H8z" fill="#fff" stroke="#2a211b" stroke-width="3"/><path d="M14 28h16M14 36h10" stroke="#b3261e" stroke-width="3"/><path d="M34 44l22-18M34 30l22 20" stroke="#41627e" stroke-width="7" stroke-linecap="round"/><circle cx="45" cy="38" r="4" fill="#d9a441"/>',
+  scale:'<path d="M32 10v42M18 54h28M10 20h44" stroke="#2a211b" stroke-width="4" stroke-linecap="round"/><path d="M4 38h20l-10-18zM40 38h20L50 20z" fill="none" stroke="#2a211b" stroke-width="2"/><path d="M3 37h22q-2 9-11 9T3 37zM39 37h22q-2 9-11 9t-11-9z" fill="#d9a441"/>',
+  perfume:'<path d="M18 28h28l6 28H12z" fill="#d98ab0"/><path d="M15 42h34l3 14H12z" fill="#a8447a"/><path d="M26 16h12v12H26z" fill="#d9a441"/><circle cx="50" cy="16" r="8" fill="#b3261e"/><path d="M38 21l6-2" stroke="#2a211b" stroke-width="3"/><g fill="#7d5ea8"><circle cx="17" cy="12" r="3"/><circle cx="9" cy="19" r="2.5"/><circle cx="9" cy="8" r="2"/></g>',
+  watch:'<path d="M6 8h52v48H6z" fill="#2a211b"/><path d="M6 8h20q2 26-12 48H6zM58 8H38q-2 26 12 48h8z" fill="#b8434e"/><path d="M20 33q12-13 24 0-12 13-24 0z" fill="#fff"/><circle cx="32" cy="33" r="5" fill="#1d6b4f"/><path d="M4 7h56" stroke="#d9a441" stroke-width="5"/>',
+  track:'<path d="M9 40q-4-17 6-19t10 11-3 13q-9 6-13-5zM11 50q8 5 13-1l1 8q-7 5-13 0z" fill="#41627e"/><path d="M38 22q-4-17 6-17t10 13-3 11q-10 4-13-7zM40 33q8 4 13-1l1 8q-7 5-13 0z" fill="#41627e"/><path d="M36 58l18-12" stroke="#d9a441" stroke-width="5" stroke-linecap="round"/>',
+  granny:'<circle cx="32" cy="36" r="20" fill="#f3c9a5"/><path d="M12 34q0-24 20-24t20 24q-9-10-20-10t-20 10z" fill="#d6d3dd"/><circle cx="32" cy="9" r="7" fill="#d6d3dd"/><path d="M20 38q4 4 8 0M36 38q4 4 8 0M27 47q5 4 10 0" fill="none" stroke="#2a211b" stroke-width="2.6" stroke-linecap="round"/><path d="M56 26q6 10 0 20M8 26q-6 10 0 20" fill="none" stroke="#b3261e" stroke-width="3"/>',
+  lunch:'<rect x="6" y="20" width="52" height="34" rx="5" fill="#7d2230"/><rect x="11" y="25" width="25" height="24" rx="2" fill="#fff"/><circle cx="23" cy="37" r="5" fill="#b3261e"/><path d="M40 25h13v10H40z" fill="#5d9b4a"/><path d="M40 38h13v11H40z" fill="#eebb42"/><path d="M10 13h44M10 8h44" stroke="#b07a3f" stroke-width="3" stroke-linecap="round"/>',
+  bell:'<path d="M12 14q20-14 40 0" fill="none" stroke="#b3261e" stroke-width="5"/><circle cx="32" cy="35" r="20" fill="#e0ab3f"/><path d="M12 34h40" stroke="#8a5f13" stroke-width="4"/><path d="M32 40v14" stroke="#8a5f13" stroke-width="4"/><circle cx="32" cy="42" r="5" fill="#8a5f13"/>',
+  walk:'<path d="M18 28q2-20 32-15l-6 6q4 4 3 9z" fill="#41627e"/><circle cx="52" cy="13" r="5" fill="#d9a441"/><circle cx="32" cy="33" r="13" fill="#f3c9a5"/><path d="M25 33h5M35 33h5M29 41h6" stroke="#2a211b" stroke-width="2.6" stroke-linecap="round"/><path d="M18 46h28l5 14H13z" fill="#8fb4cf"/><path d="M44 48h15" stroke="#8fb4cf" stroke-width="7" stroke-linecap="round"/><path d="M4 8h9L4 19h9" fill="none" stroke="currentColor" stroke-width="3"/>',
+  bet:'<circle cx="32" cy="32" r="25" fill="#d9a441" stroke="#8a5f13" stroke-width="4"/><path d="M32 15l4 11h12l-10 7 4 12-10-7-10 7 4-12-10-7h12z" fill="#7d2230"/>',
+  lock:'<path d="M20 30V20a12 12 0 0 1 24 0v10" fill="none" stroke="#9aa7b0" stroke-width="6"/><rect x="11" y="28" width="42" height="30" rx="5" fill="#d9a441"/><path d="M32 38v11" stroke="#2a211b" stroke-width="6" stroke-linecap="round"/>',
+  ink:'<path d="M14 30h36v26H14z" fill="#4f6fc0"/><path d="M22 18h20v12H22z" fill="#8fa6de"/><path d="M19 10h26v9H19z" fill="#d9a441"/><path d="M20 38h24v11H20z" fill="#fff"/><path d="M50 40q9 10 5 16-5 5-9 0-3-6 4-16z" fill="#6f8fe0"/>',
+  doll:'<circle cx="28" cy="20" r="13" fill="#f3c9a5"/><path d="M14 34h28l4 24H10z" fill="#b3261e"/><circle cx="23" cy="19" r="2.4" fill="#2a211b"/><circle cx="33" cy="19" r="2.4" fill="#2a211b"/><path d="M23 26h10v6H23z" fill="#fff" stroke="#2a211b" stroke-width="2"/><path d="M42 44h8" stroke="#d9a441" stroke-width="4"/><circle cx="55" cy="38" r="5" fill="none" stroke="#d9a441" stroke-width="4"/><circle cx="55" cy="50" r="5" fill="none" stroke="#d9a441" stroke-width="4"/>',
+  cat:'<ellipse cx="32" cy="42" rx="16" ry="14" fill="#8a7bb0"/><ellipse cx="13" cy="28" rx="6" ry="8" fill="#8a7bb0"/><ellipse cx="25" cy="15" rx="6" ry="9" fill="#8a7bb0"/><ellipse cx="40" cy="15" rx="6" ry="9" fill="#8a7bb0"/><ellipse cx="52" cy="28" rx="6" ry="8" fill="#8a7bb0"/><ellipse cx="32" cy="43" rx="8" ry="6" fill="#f0b8c4"/>'
+};
+const art = k => `<svg viewBox="0 0 64 64" aria-hidden="true">${ART[k]}</svg>`;
+const DOOR = '<svg viewBox="0 0 16 24" aria-hidden="true"><path d="M1 1h14v22H1z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 3l8 3v17l-8-2z" fill="currentColor"/></svg>';
+const doorsHTML = (d, b) => `<span class="doors" role="img" aria-label="문소리 ${d}번${b ? ', 방울 소리 남' : ''}">${DOOR}${d}번${b ? `<svg class="bell" viewBox="0 0 64 64" aria-hidden="true">${ART.bell}</svg>` : ''}</span>`;
+const chip = (k, t) => `<span class="chip ${t ? 't' : ''}">${art(k)}${(t ? THIEF : JOBS)[k].n}</span>`;
+const opens = j => ['문소리 없음', '문소리 1번', '문소리 2번'][JOBS[j].open ? JOBS[j].cp : 0];
+const jobLi = j => `<li>${art(j)}<span><b>${JOBS[j].n} <small class="mut">${opens(j)}</small></b>${JOBS[j].d}</span></li>`;
+const thLi = t => `<li>${art(t)}<span><b>${THIEF[t].n} <small class="mut">문소리 ${THIEF[t].noise ? THIEF[t].noise + '번' : '없음'}</small></b>${THIEF[t].d}</span></li>`;
+document.querySelectorAll('.rulesBody').forEach(e => e.innerHTML = `
+  <p><b>이야기</b> 침대열차 기관차의 별 램프가 사라졌어요. 가짜 승차권을 가진 밤도둑이 타고 있어요. 종착역에 닿기 전에 한 명을 붙잡아야 해요.</p>
+  <p><b>승차권</b> 모두 직업이 적힌 승차권을 받아요. 밤도둑의 승차권은 가짜라서 적힌 직업의 일을 할 수 없어요. 그 직업인 척 둘러대는 데 써요.</p>
+  <p><b>밤</b> 모두 동시에 폰으로 할 일을 골라요. 찾아간 방의 문소리가 남아요.</p>
+  <p><b>아침</b> 방마다 문이 몇 번 열렸는지 모두에게 공개돼요. 내가 알아낸 것은 내 폰에만 보여요. 말로 이야기하고, 폰으로 밤 기록을 올려 문소리와 맞춰 보세요. 거짓말도 괜찮아요.</p>
+  <p><b>투표</b> 가장 많이 지목된 한 명을 붙잡아요. 표가 같으면 그 사람들만 두고 한 번 더 투표하고, 또 같으면 아무도 못 붙잡아요.</p>
+  <p><b>승리</b> 붙잡힌 사람이 밤도둑이면 승객이, 아니면 밤도둑이 이겨요. 내기꾼은 내기한 사람이 붙잡히면 따로 이겨요. 방이 잠겨 내기를 못 했다면 승객 편이 돼요.</p>
+  <p><b>인원</b> 4~10명. 밤도둑은 4~5명이면 1명, 6~8명이면 2명, 9~10명이면 3명이에요. 객실은 둥글게 이어져 마지막 방과 1호실도 나란한 방이에요.</p>
+  <h3>승객 직업</h3><ul class="guide">${Object.keys(JOBS).map(jobLi).join('')}</ul><h3>밤도둑</h3><ul class="guide">${Object.keys(THIEF).map(thLi).join('')}</ul>`);
+
+const rooms = a => a.length ? a.map(i => i + 1).join('·') + '호실' : '없음';
+/* 밤 기록을 문장으로 */
+function tell(c){
+  const t = rooms(c.tg);
+  if (c.res === 'lock') return '방이 잠겨서 아무것도 못 했어요';
+  return {
+    inspect:() => `${t}에 가짜 승차권 ${c.res}장`, scale:() => `${t}의 승차권은 서로 ${c.res ? '같음' : '다름'}`,
+    perfume:() => `${t}에서 도둑 냄새가 ${c.res ? '났어요' : '안 났어요'}`, watch:() => `${t} 문을 연 사람: ${rooms(c.res)}`,
+    track:() => `${t} 사람이 간 곳: ${c.res.length ? rooms(c.res) : '방에 머묾'}`, granny:() => `내 방에 온 밤도둑 ${c.res}명`,
+    lunch:() => `${t}에 도시락을 뒀어요`, bell:() => `${t} 사람에게 방울을 달았어요`, walk:() => `${t} 문을 열었어요`, bet:() => `${t}에 내기 쪽지를 뒀어요`
+  }[c.job]();
+}
+const tellThief = c => ({lock:`${rooms(c.tg)}을 잠갔어요`, ink:`${rooms(c.tg)} 승차권에 잉크를 발랐어요`, doll:`${rooms(c.tg)}에 태엽 인형을 뒀어요`,
+  cat:`${rooms(c.tg)} 사람의 정체는 ${c.res ? (THIEF[c.res] || JOBS[c.res]).n : ''}`})[c.th];
+const claimHTML = c => c ? `<div class="say"><b>“${JOBS[c.job].n}”</b>${tell(c)}</div>` : '';
+function head(g){
+  const N = i => `${i + 1}호실 ${g.players[i].name}`;
+  if (g.phase === 'lobby') return ['승객을 기다리는 중', `${MINP}명부터 ${MAXP}명까지 탈 수 있어요`];
+  if (g.phase === 'night') return ['밤이 깊었어요', `폰에서 할 일을 고르세요. ${g.done} / ${g.players.length}명이 마쳤어요`];
+  if (g.phase === 'day') return ['아침이에요. 누가 문을 열었을까요?', `문소리를 보고 이야기하세요. 투표 준비 ${g.done} / ${g.players.length}명`];
+  if (g.phase === 'vote') return [g.cand ? '표가 같아요. 한 번 더!' : '누구를 붙잡을까요?', `${g.cand ? '후보: ' + g.cand.map(N).join(', ') + '. ' : ''}${g.done} / ${g.players.length}명이 투표했어요`];
+  const e = g.end, w = g.players.filter((_, i) => e.win[i]).map(p => p.name).join(', ');
+  return [e.good ? '승객의 승리!' : '밤도둑의 승리!', `${e.det == null ? '아무도 붙잡지 못했어요.' : N(e.det) + '님을 붙잡았더니 ' + (e.good ? '밤도둑이었어요.' : '밤도둑이 아니었어요.')} 이긴 사람: ${w}`];
+}
+const NEXT = {night:'기다리지 않고 아침으로', day:'토론 끝내고 투표', vote:'투표 마감', end:'한 판 더 준비'};
+let endAt = 0;
+const setRem = g => { endAt = g.rem == null ? 0 : Date.now() + g.rem; };
+const clockText = () => { if (!endAt) return ''; const s = Math.max(0, Math.ceil((endAt - Date.now()) / 1000)); return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s); };
+const manifest = g => { const c = compFor(g.players.length, g.comp); return `<h2>승객 명부 <small class="mut">${c.name}</small></h2><p>아래 승차권 ${c.jobs.length}장 가운데 <b>${c.th.length}장이 가짜</b>예요.</p><div class="chips" style="margin:10px 0">${c.jobs.map(j => chip(j)).join('')}</div><p>숨어 있는 밤도둑</p><div class="chips" style="margin-top:8px">${c.th.map(t => chip(t, 1)).join('')}</div>`; };
+/* 끝난 뒤 정체 공개 */
+const reveal = (g, i) => { const r = g.end.roles[i], x = g.end.notes[i], v = g.end.votes[i]; return `<div class="say"><b>${r.th ? '밤도둑 · ' + THIEF[r.th].n : JOBS[r.job].n}${g.end.win[i] ? ' · 승리' : ''}</b>${r.th ? tellThief(x) + `<br>가짜 승차권: ${JOBS[r.job].n}` : tell(x)}<br>투표: ${v == null ? '안 함' : v + 1 + '호실'} · 받은 표 ${g.end.votes.filter(q => q === i).length}</div>`; };
+const compCard = (c, on, dis) => `<button class="comp" data-comp="${c.id}" data-f="${c.id}" aria-pressed="${on}" ${dis ? 'disabled' : ''}><span class="hd">${on ? '✓ ' : ''}${c.name}<span class="lv">${'●'.repeat(c.lv)}${'○'.repeat(3 - c.lv)} ${LV[c.lv]}</span></span><span>${c.mood}</span><span class="chips">${c.jobs.map(j => chip(j)).join('')}${c.th.map(t => chip(t, 1)).join('')}</span></button>`;
+
+function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2800); }
+function twice(btn, fn){
+  let old = '', tm; const off = () => { delete btn.dataset.arm; btn.textContent = old; btn.classList.remove('warn'); clearTimeout(tm); };
+  btn.addEventListener('click', () => {
+    if (btn.dataset.arm) { off(); fn(); return; }
+    old = btn.textContent; btn.dataset.arm = 1; btn.textContent = '한 번 더 누르면 실행'; btn.classList.add('warn'); tm = setTimeout(off, 3000);
+  });
+  btn.label = t => { if (btn.dataset.arm) { if (old === t) return; off(); } btn.textContent = t; };
+}
+
+/* ---------------- 소리: 첫 터치 뒤에만 ---------------- */
+const snd = {on:store.get('night-train-sound') !== false, ac:null, wake(){ try { if (!this.ac) this.ac = new (window.AudioContext || window.webkitAudioContext)(); if (this.ac.state === 'suspended') this.ac.resume(); } catch(e){} },
+  tone(f, at, len, v = .12, type = 'sine', to){ const a = this.ac; if (!a || !this.on || a.state !== 'running') return; const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(a.destination); o.start(t); o.stop(t + len + .05); },
+  rail(){ this.tone(95, 0, .13, .1, 'triangle', 55); this.tone(80, .17, .13, .08, 'triangle', 50); },
+  play(p){ if (p === 'night') [0, .5].forEach(t => { this.tone(311, t, .4, .07, 'triangle'); this.tone(392, t, .4, .07, 'triangle'); });
+    if (p === 'day') [523, 659, 784].forEach((f, i) => this.tone(f, i * .16, .6)); if (p === 'vote') [0, .25, .5].forEach(t => this.tone(880, t, .18, .1, 'triangle'));
+    if (p === 'good') [392, 523, 659, 784].forEach((f, i) => this.tone(f, i * .13, .5, .12, 'triangle')); if (p === 'bad') [392, 330, 262, 196].forEach((f, i) => this.tone(f, i * .2, .5, .12, 'triangle')); }
+};
+addEventListener('pointerdown', () => { if (MODE === 'host') snd.wake(); });
+addEventListener('keydown', () => { if (MODE === 'host') snd.wake(); });
+
+/* ---------------- 통신: 다른 QR 게임과 같은 MQTT 중계 ---------------- */
+const BROKER = 'wss://broker.emqx.io:8084/mqtt';
+const TOP = 'hamgame/nighttrain-v1/';
+const ALIVE = 12000;
+const mqOpts = () => ({clientId:'nt_' + rid(12), keepalive:30, reconnectPeriod:2000, connectTimeout:10000, clean:true});
+const parse = b => { try { const d = JSON.parse(b.toString()); return d && typeof d === 'object' ? d : null; } catch(e){ return null; } };
+function link(hello, onMsg, status){
+  const cid = rid(12), inT = TOP + ROOM + '/c/' + cid, outT = TOP + ROOM + '/h';
+  let last = Date.now(), got = false;
+  const c = mqtt.connect(BROKER, mqOpts());
+  const pub = m => c.publish(outT, JSON.stringify(Object.assign({}, m, {f:cid})), {qos:1});
+  status('서버에 연결하는 중…');
+  c.on('connect', () => {
+    status(got ? '' : '진행자 화면을 찾는 중…');
+    c.subscribe(inT, {qos:1}, err => { if (!err) { last = Date.now(); pub(hello()); } });
+  });
+  c.on('message', (t, b) => {
+    const d = parse(b); if (!d) return;
+    last = Date.now(); got = true; status('');
+    if (d.t === 'who') return pub(hello());
+    if (d.t !== 'pong') onMsg(d);
+  });
+  c.on('reconnect', () => status('서버에 다시 연결하는 중…'));
+  c.on('offline', () => status('인터넷 연결이 끊겼어요. 다시 연결하는 중…'));
+  setInterval(() => {
+    if (!c.connected) return;
+    if (Date.now() - last > ALIVE) {
+      status(got ? '진행자와 연결이 끊겼어요. 다시 연결하는 중…' : '방을 찾을 수 없어요. 진행자 화면이 켜져 있는지, QR이 맞는지 확인해 주세요');
+      pub(hello());
+    } else pub({t:'ping'});
+  }, 4000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && c.connected) pub(hello()); });
+  return { send(m){ if (c.connected) { pub(m); return true; } toast('연결 중이에요. 잠시 후 다시 눌러 주세요'); return false; } };
+}
+
+/* ---------------- 진행자 ---------------- */
+const BOTS = ['기적봇','침목봇','석탄봇','베개봇','손수레봇','굴뚝봇','철교봇','간이역봇','담요봇'];
+function host(){
+  let S = store.get('night-train-host');
+  if (!S || !S.code) S = {code:rid(5), key:rid(10), players:{}, order:[], phase:'lobby', n:0, dl:0, mins:3, comp:null, G:null};
+  const conns = new Map(); let mc, lastOn = '', cur;
+  const base = () => location.href.split('#')[0].split('?')[0], joinURL = () => base() + '?room=' + S.code;
+  const fresh = c => Date.now() - c.seen < ALIVE;
+  const send = (c, m) => { try { if (mc && mc.connected) mc.publish(TOP + S.code + '/c/' + c.cid, JSON.stringify(m), {qos:1}); } catch(e){} };
+  const ids = () => Object.keys(S.players), bots = () => ids().filter(id => S.players[id].bot);
+  const online = () => new Set([...conns.values()].filter(c => fresh(c) && c.pid).map(c => c.pid).concat(bots()));
+  const setNet = t => { $('#net').textContent = t; };
+  const seats = () => S.phase === 'lobby' ? ids() : S.order;
+  const size = () => S.phase === 'lobby' ? Math.min(MAXP, ids().length) : S.order.length;
+  const comp = () => compFor(size(), S.comp);
+  const isBot = i => { const p = S.players[S.order[i]]; return !!(p && p.bot); };
+  if (location.protocol === 'file:') $('#fileWarn').hidden = false;
+
+  /* --- 진행: 밤 → 아침 → 투표(→ 재투표) → 결과. 모두 저장해 새로고침해도 이어진다 --- */
+  function phase(p, sec){ S.phase = p; S.n++; S.dl = sec ? Date.now() + sec * 1000 : 0; snd.play(p === 'end' ? (S.G.end.good ? 'good' : 'bad') : p); }
+  function begin(){
+    if (S.phase !== 'lobby') return;
+    if (ids().length < MINP) return toast(`${MINP}명 이상 모여야 출발할 수 있어요`);
+    const c = comp(); S.comp = c.id;
+    /* 사람 먼저 태우고 남는 자리에 봇. 방 번호는 섞는다 */
+    const a = [...ids().filter(id => !S.players[id].bot), ...bots()].slice(0, MAXP);
+    for (let i = a.length - 1; i > 0; i--) { const r = rnd(i + 1); [a[i], a[r]] = [a[r], a[i]]; }
+    S.order = a; const e = () => Array(a.length).fill(null);
+    S.G = {R:deal(c, rnd), A:e(), res:null, claims:e(), ready:e(), votes:e(), cand:null, end:null};
+    phase('night', 75); sync();
+  }
+  function dawn(){
+    const G = S.G, n = S.order.length;
+    G.R.forEach((r, i) => { if (!G.A[i]) { const o = options(n, i, need(r)); G.A[i] = o[rnd(o.length)]; } });
+    G.res = night(G.R, G.A, rnd); phase('day', S.mins * 60);
+  }
+  function toVote(cand){ S.G.cand = cand; S.G.votes = S.G.votes.map(() => null); phase('vote', 45); }
+  function tally(){
+    const G = S.G, q = count(S.order.length, G.votes);
+    if (q.top.length > 1 && !G.cand) return toVote(q.top);
+    const det = q.top.length === 1 ? q.top[0] : null, j = judge(G.R, G.res, det);
+    G.end = {det, good:j.good, win:j.win};
+    j.win.forEach((w, i) => { const p = S.players[S.order[i]]; if (w && p) p.wins = (p.wins || 0) + 1; });
+    phase('end');
+  }
+  function skip(){ if (S.phase === 'night') dawn(); else if (S.phase === 'day') toVote(null); else if (S.phase === 'vote') tally(); else if (S.phase === 'end') return newGame(); else return; sync(); }
+  const LIST = {night:'A', day:'ready', vote:'votes'};
+  /* 재투표 후보가 한 명뿐인 경우는 없으므로 누구나 투표할 수 있다 */
+  function check(){ const k = LIST[S.phase]; if (k && S.G[k].every(x => x != null)) skip(); }
+  function answer(id, d){
+    const i = S.order.indexOf(id), G = S.G, n = S.order.length;
+    if (i < 0 || !G || d.n !== S.n) return;
+    if (d.x === 'act' && S.phase === 'night' && !G.A[i] && okPick(n, i, need(G.R[i]), d.a)) G.A[i] = d.a;
+    else if (d.x === 'claim' && S.phase === 'day' && okClaim(n, i, comp(), d.c)) G.claims[i] = {job:d.c.job, tg:d.c.tg, res:d.c.res};
+    else if (d.x === 'ready' && S.phase === 'day') G.ready[i] = d.v ? 1 : null;
+    else if (d.x === 'vote' && S.phase === 'vote' && G.votes[i] == null && okPick(n, i, 1, [d.to]) && (!G.cand || G.cand.includes(d.to))) G.votes[i] = d.to;
+    check();
+  }
+  function newGame(){ S.order = []; S.G = null; S.phase = 'lobby'; S.dl = 0; S.n++; sync(); toast('직업 구성을 고르고 출발하세요'); }
+  function pick(id){ if (S.phase !== 'lobby' || !COMPS[Math.max(MINP, size())].some(c => c.id === id)) return; S.comp = id; sync(); }
+  function cmd(d){ const x = d.c; if (x === 'start') begin(); else if (x === 'skip') skip(); else if (x === 'bot') addBot(); else if (x === 'round') newGame(); else if (x === 'comp') pick(d.id); }
+
+  /* --- 연습 봇: 자기 비밀과 공개된 것만 보고 판단 --- */
+  let botN = -1, botAt = {};
+  function botTick(){
+    const k = LIST[S.phase]; if (!k) return;
+    const now = Date.now(), G = S.G, n = S.order.length;
+    if (botN !== S.n) { botN = S.n; botAt = {}; let t = S.phase === 'day' ? 3500 : 900; for (let i = 0; i < n; i++) if (isBot(i) && G[k][i] == null) { t += S.phase === 'day' ? 1500 + rnd(2500) : 0; botAt[i] = t + now + rnd(2500); } }
+    for (const q in botAt) {
+      const i = +q; if (now < botAt[q]) continue; delete botAt[q];
+      if (S.phase === 'night') { const o = options(n, i, need(G.R[i])); if (!G.A[i]) G.A[i] = o[rnd(o.length)]; }
+      else if (S.phase === 'day') { G.claims[i] = botClaim(G.R, G.res, comp(), G.claims, i, rnd); G.ready[i] = 1; }
+      else G.votes[i] = botVote(G.R, G.res, comp(), G.claims, i, G.cand, rnd);
+      check(); sync(); return;
+    }
+  }
+  function addBot(){
+    if (S.phase !== 'lobby') return;
+    const used = Object.values(S.players).map(p => p.name), name = BOTS.find(n => !used.includes(n));
+    if (!name || ids().length >= MAXP) return toast('봇을 더 태울 수 없어요');
+    S.players['bot' + rid(9)] = {name, bot:true, wins:0}; sync();
+  }
+
+  /* --- 상태 배포: 정체, 밤 행동, 알아낸 것, 표는 끝나기 전에는 본인에게만 --- */
+  function pub(){
+    const on = online(), G = S.G, k = LIST[S.phase], o = seats();
+    return {phase:S.phase, n:S.n, comp:size() ? comp().id : null, rem:S.dl ? Math.max(0, S.dl - Date.now()) : null, done:k ? G[k].filter(x => x != null).length : 0,
+      players:o.map((id, i) => { const p = S.players[id] || {name:'빈자리'}; return {name:p.name, bot:!!p.bot, on:on.has(id), wins:p.wins || 0, claim:G ? G.claims[i] : null}; }),
+      doors:G && G.res ? G.res.doors : null, bells:G && G.res ? G.res.bells.map(b => b ? 1 : 0) : null, cand:S.phase === 'vote' ? G.cand : null,
+      end:S.phase === 'end' ? Object.assign({roles:G.R, notes:G.res.notes, votes:G.votes}, G.end) : null};
+  }
+  function view(id, g){
+    const i = seats().indexOf(id), G = S.G, v = {t:'state', me:i};
+    if (G && i >= 0) {
+      const r = G.R[i], k = LIST[S.phase];
+      v.my = {job:r.job, th:r.th, mates:r.th ? G.R.map((q, j) => q.th && j !== i ? [j, q.th] : null).filter(Boolean) : [], act:G.A[i],
+        note:G.res ? G.res.notes[i] : null, food:G.res ? G.res.food[i] : 0, done:k ? G[k][i] != null : false, vote:G.votes[i]};
+    }
+    return Object.assign(v, g);
+  }
+  function push(c, g){ if (!fresh(c)) return; if (c.remote) send(c, Object.assign({t:'r'}, g)); else if (c.pid && S.players[c.pid]) send(c, view(c.pid, g)); }
+  function sync(){ store.set('night-train-host', S); const g = pub(); for (const c of conns.values()) push(c, g); render(g); }
+  function tick(){ if (S.dl && LIST[S.phase] && Date.now() > S.dl) skip(); botTick(); }
+  function start(){
+    mc = mqtt.connect(BROKER, mqOpts());
+    mc.on('connect', () => mc.subscribe(TOP + S.code + '/h', {qos:1}, err => setNet(err ? '방 여는 중…' : '방 열림')));
+    mc.on('reconnect', () => setNet('서버 재연결 중')); mc.on('offline', () => setNet('인터넷 연결 끊김, 다시 시도 중'));
+    mc.on('message', (t, b) => {
+      const d = parse(b); if (!d) return;
+      const cid = String(d.f || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 20); if (!cid) return;
+      let c = conns.get(cid); if (!c) conns.set(cid, c = {cid});
+      c.seen = Date.now(); onData(c, d); tick(); /* 진행자 탭이 가려져도 참가자 신호로 계속 진행 */
+    });
+    setInterval(() => { for (const [k, c] of conns) if (Date.now() - c.seen > 60000) conns.delete(k); const s = [...online()].sort().join(); if (s !== lastOn) { lastOn = s; sync(); } }, 3000);
+    setInterval(() => { tick(); $('#hC').textContent = clockText(); }, 400);
+    setInterval(() => { if (S.phase === 'night' && !document.hidden) snd.rail(); }, 1500);
+  }
+  function onData(c, d){
+    if (d.t === 'ping') return send(c, c.remote || (c.pid && S.players[c.pid]) ? {t:'pong'} : {t:c.pid ? 'gone' : 'who'});
+    if (d.t === 'join') {
+      const pid = String(d.pid || '').replace(/[^A-Z0-9]/g, '').slice(0, 20); if (pid.length < 8) return;
+      if (!S.players[pid]) {
+        if (ids().length >= 30) return send(c, {t:'full'});
+        const nm = String(d.name || '').trim().slice(0, 10) || '승객'; let name = nm, k = 2;
+        while (Object.values(S.players).some(p => p.name === name)) name = nm + k++;
+        if (S.phase === 'lobby' && ids().length >= MAXP && bots().length) delete S.players[bots().pop()];
+        S.players[pid] = {name, wins:0}; toast(name + '님이 탔어요');
+      }
+      c.pid = pid; sync();
+    } else if (d.t === 'do' && (c.pid = c.pid || String(d.pid || '')) && S.players[c.pid]) { answer(c.pid, d); sync(); }
+    else if (d.t === 'remote') { if (d.key === S.key) { c.remote = true; push(c, pub()); } else send(c, {t:'denied'}); }
+    else if (d.t === 'cmd' && c.remote) cmd(d);
+  }
+
+  let shownN = null;
+  function render(g){
+    cur = g; setRem(g); document.documentElement.dataset.phase = document.body.dataset.phase = g.phase;
+    const lobby = g.phase === 'lobby', h = head(g), n = ids().length;
+    $('#hT').textContent = h[0]; $('#hS').textContent = h[1]; $('#hC').textContent = clockText();
+    $('#bStart').hidden = !lobby; $('#bStart').disabled = n < MINP; $('#bSkip').hidden = !NEXT[g.phase]; if (NEXT[g.phase]) $('#bSkip').label(NEXT[g.phase]);
+    $('#bBot').hidden = !lobby; $('#bBot').disabled = n >= MAXP; $('#bUnbot').hidden = !lobby || !bots().length;
+    $('#lT').hidden = !lobby; $('#mins').value = S.mins; $('#bJoinQR').hidden = lobby; $('#joinP').hidden = !lobby; $('#compP').hidden = !lobby; $('#manP').hidden = lobby;
+    $('#rooms').classList.toggle('two', g.players.length > 6);
+    put($('#rooms'), g.players.length ? g.players.map((p, i) => {
+      const got = g.end && g.end.det === i, out = lobby && i >= MAXP;
+      return `<div class="room ${got ? 'got' : ''}"><div class="win">${lobby ? '<b>탑승</b>' : g.doors ? doorsHTML(g.doors[i], g.bells[i]) : `<b>${i + 1}</b>`}</div><div class="nm"><span><i class="dot ${p.on ? '' : 'off'}" role="img" aria-label="${p.on ? '접속 중' : '연결 끊김'}"></i>${lobby ? '' : i + 1 + '호실 '}${esc(p.name)}</span>${lobby ? `<button class="link" data-kick="${i}" data-f="k${i}" aria-label="${esc(p.name)} 내보내기">빼기</button>` : ''}</div>${got ? '<small><b>붙잡힘</b></small>' : ''}${out ? '<small>자리가 차서 구경해요</small>' : ''}${p.wins ? `<small>${p.wins}승</small>` : ''}${g.end ? reveal(g, i) : claimHTML(p.claim)}</div>`;
+    }).join('') : '<p style="color:#fff4dc;padding:18px">QR을 찍고 타면 여기에 객실이 하나씩 생겨요</p>');
+    if (lobby) {
+      const m = Math.max(MINP, size()), c = comp();
+      $('#cT').textContent = `${m}명 추천 직업 구성`;
+      $('#cS').textContent = n < MINP ? `지금 ${n}명이에요. ${MINP}명이 되면 출발할 수 있어요. 인원이 바뀌면 추천도 바뀌어요.` : n > MAXP ? `${n}명이 모여 ${MAXP}명만 하고 나머지는 구경해요.` : '하나를 고르고 출발하세요. 인원이 바뀌면 추천도 바뀌어요. 어두운 이름표가 밤도둑이에요.';
+      put($('#comps'), COMPS[m].map(x => compCard(x, x.id === c.id)).join(''));
+      if (shownN && shownN !== m) toast(`${m}명에게 맞는 추천으로 바꿨어요`);
+      shownN = m;
+    } else { put($('#manP'), manifest(g)); shownN = null; }
+  }
+  function qr(el, text){ el.innerHTML = ''; if (typeof QRCode === 'undefined') { el.style.cssText = 'line-height:1.4;color:#222'; el.textContent = text; return; } new QRCode(el, {text, width:512, height:512, colorDark:'#2a211b', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M}); }
+  const modal = (t, p, u) => { $('#mT').textContent = t; $('#mP').textContent = p; qr($('#qrBig'), u); $('#mQR').classList.add('open'); $('#mClose').focus(); };
+  const shut = () => $('#mQR').classList.remove('open');
+  $('#rooms').onclick = e => { const b = e.target.closest('[data-kick]'); if (!b || S.phase !== 'lobby') return; delete S.players[ids()[+b.dataset.kick]]; sync(); };
+  $('#comps').onclick = e => { const b = e.target.closest('[data-comp]'); if (b) pick(b.dataset.comp); };
+  $('#bStart').onclick = begin; $('#bBot').onclick = addBot; $('#bUnbot').onclick = () => { if (S.phase !== 'lobby') return; for (const id of bots()) delete S.players[id]; sync(); };
+  twice($('#bSkip'), skip); twice($('#bRound'), newGame); twice($('#bNew'), () => { store.set('night-train-host', null); location.reload(); });
+  $('#mins').onchange = e => { S.mins = +e.target.value; sync(); };
+  const sl = () => { $('#bSnd').textContent = snd.on ? '소리 켜짐' : '소리 꺼짐'; $('#bSnd').setAttribute('aria-pressed', snd.on); };
+  $('#bSnd').onclick = () => { snd.on = !snd.on; store.set('night-train-sound', snd.on); sl(); }; sl();
+  $('#bJoinQR').onclick = () => modal('참가 QR', '연결이 끊긴 사람은 같은 폰으로 다시 찍으면 이어져요. 새로 온 사람은 다음 게임부터 함께해요.', joinURL());
+  $('#bHostQR').onclick = () => modal('진행자 리모컨', '진행자 폰으로 찍으면 폰에서 진행할 수 있어요. 참가자에게는 보여주지 마세요.', joinURL() + '&key=' + S.key);
+  $('#mClose').onclick = shut; $('#mQR').onclick = e => { if (e.target.id === 'mQR') shut(); }; addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+  $('#selfJoin').href = joinURL(); $('#hCode').textContent = S.code; qr($('#qrJoin'), joinURL()); render(pub()); start();
+}
+
+/* ---------------- 참가자 ---------------- */
+function player(){
+  const kP = 'night-train-p-' + ROOM, me = store.get(kP) || {pid:rid(16), name:''};
+  let st = null, net = null, open = false, sel = [], cl = null, form = false, sent = '', tries = 0;
+  $('#pRoom').textContent = ROOM;
+  function enter(){
+    $('#joinBox').hidden = true; $('#game').hidden = false; $('#pT').textContent = '열차에 타는 중…';
+    if (!net) net = link(() => ({t:'join', pid:me.pid, name:me.name}), onMsg, s => { $('#pNet').textContent = s; });
+    else net.send({t:'join', pid:me.pid, name:me.name});
+  }
+  $('#joinBox').onsubmit = e => { e.preventDefault(); const n = $('#pName').value.trim(); if (!n) return; me.name = n.slice(0, 10); store.set(kP, me); enter(); };
+  function onMsg(d){
+    if (d.t === 'full') { $('#pNet').textContent = '방이 가득 찼어요'; return; }
+    if (d.t === 'gone') { $('#game').hidden = true; $('#joinBox').hidden = false; toast('방에서 나왔어요. 다시 탈 수 있어요'); return; }
+    if (d.t !== 'state' || !Array.isArray(d.players)) return;
+    if (!st || st.n !== d.n) { sel = []; form = false; if (d.phase === 'night' || d.phase === 'lobby') { open = false; cl = null; } if (st && navigator.vibrate) { try { navigator.vibrate(60); } catch(e){} } }
+    st = d; sent = ''; setRem(d); render();
+  }
+  const roomBtn = (i, on, x) => `<button class="pk" data-${x}="${i}" data-f="${x}${i}" aria-pressed="${on}">${i + 1}호실<br>${esc(st.players[i].name)}</button>`;
+  const btn = (x, label, cls = '', dis) => `<button class="btn ${cls}" data-x="${x}" data-f="x${x}" ${dis || sent === x ? 'disabled' : ''}>${sent === x ? '보내는 중…' : label}</button>`;
+  /* 객실 고르기 단추: adj면 나란한 두 칸을 한 단추로 */
+  function picker(pick, val, x){
+    const n = st.players.length;
+    if (pick === 'adj') return `<div class="g">${options(n, st.me, 'adj').map(p => `<button class="pk" data-${x}="${p}" data-f="${x}${p}" aria-pressed="${val.join() === p.join()}">${rooms(p)}<br>${p.map(i => esc(st.players[i].name)).join(', ')}</button>`).join('')}</div>`;
+    return `<div class="g">${st.players.map((_, i) => i === st.me ? '' : roomBtn(i, val.includes(i), x)).join('')}</div>`;
+  }
+  const want = p => p === 'adj' ? 2 : p;
+  const toggle = (a, v, k) => a.includes(v) ? a.filter(x => x !== v) : [...a, v].slice(-k);
+  function ticket(){
+    const m = st.my; if (!m) return '';
+    if (!open) return `<div class="tk"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="14" width="52" height="38" rx="4" fill="#7d2230"/><path d="M32 20l4 9h9l-7 6 3 10-9-6-9 6 3-10-7-6h9z" fill="#d9a441"/></svg><div class="stack"><h2>${st.me + 1}호실 승차권</h2>${btn('open', '나만 보기')}</div></div></div>`;
+    const x = m.th ? THIEF[m.th] : JOBS[m.job], note = m.note;
+    return `<div class="tk"><div class="in">${art(m.th || m.job)}<div><span class="stamp">${m.th ? '밤도둑' : m.job === 'bet' ? '혼자 이기기' : '승객'}</span><h2>${x.n}</h2><p>${x.d}</p></div></div>
+      ${m.th ? `<div class="note"><b>가짜 승차권: ${JOBS[m.job].n}</b>${JOBS[m.job].d} 들키지 않게 이 직업인 척하세요.${m.mates.length ? `<p style="margin-top:6px"><b>동료: ${m.mates.map(([i, t]) => `${i + 1}호실 ${esc(st.players[i].name)} (${THIEF[t].n})`).join(', ')}</b></p>` : ''}</div>` : ''}
+      ${note ? `<div class="note"><span class="mut">어젯밤 나는</span><b>${m.th ? tellThief(note) : tell(note)}</b>${m.food ? `<p>문 앞에 도시락이 ${m.food}개 놓여 있었어요.</p>` : ''}</div>` : ''}
+      <div style="margin-top:12px">${btn('open', '가리기', 'sub')}</div></div>`;
+  }
+  function act(){
+    const m = st.my, L = st.phase;
+    if (!m || L === 'lobby' || L === 'end') return '';
+    if (L === 'night') {
+      if (m.done) return `<div class="p"><h2>할 일을 마쳤어요</h2><p>모두 마치면 아침이 돼요.</p></div>`;
+      if (!open) return `<div class="p"><h2>먼저 승차권을 확인하세요</h2><p>옆 사람에게 보이지 않게 폰을 돌리고 위의 '나만 보기'를 누르세요.</p></div>`;
+      const pick = m.th ? 1 : JOBS[m.job].pick;
+      if (!pick) return `<div class="p stack"><h2>오늘 밤 할 일</h2><p>${m.job === 'walk' ? '잠들면 어느 문을 열지 아무도 몰라요.' : '누워서 가만히 귀를 기울여요.'}</p>${btn('act', '잠들기', 'big')}</div>`;
+      return `<div class="p"><h2>${pick === 1 ? '객실 하나를 고르세요' : pick === 2 ? '객실 두 곳을 고르세요' : '나란한 두 칸을 고르세요'}</h2>${picker(pick, sel, 'r')}${btn('act', sel.length === want(pick) ? rooms(sel) + '로 정하기' : '객실을 고르세요', 'big', sel.length !== want(pick))}</div>`;
+    }
+    if (L === 'vote') {
+      if (m.done) return `<div class="p"><h2>${m.vote + 1}호실에 투표했어요</h2><p>다른 사람을 기다리는 중이에요.</p></div>`;
+      const c = st.players.map((_, i) => i).filter(i => i !== st.me && (!st.cand || st.cand.includes(i)));
+      return `<div class="p"><h2>밤도둑은 누구일까요?</h2><div class="g">${c.map(i => roomBtn(i, sel[0] === i, 'v')).join('')}</div>${btn('vote', sel.length ? `${sel[0] + 1}호실 지목하기` : '한 명을 고르세요', 'big', !sel.length)}</div>`;
+    }
+    const mine = st.players[st.me].claim;
+    return `<div class="p stack"><h2>모두에게 밤 기록 알리기</h2><p>진행 화면과 모든 폰에 보여요. 진짜로 말해도, 꾸며 말해도 돼요.</p>${mine ? claimHTML(mine) : ''}
+      ${form ? claimForm() : `${btn('form', mine ? '기록 고쳐 쓰기' : '기록 쓰기', 'big')}`}${btn('ready', m.done ? '투표 준비 취소' : '투표할 준비 됐어요', m.done ? 'sub' : '')}</div>`;
+  }
+  function claimForm(){
+    const c = cl, comp = compFor(st.players.length, st.comp), J = c.job && JOBS[c.job], P = c.job === 'inspect' ? 'adj' : J && J.cp, lock = c.res === 'lock';
+    const opt = (v, t) => `<button class="pk" data-s='${v}' data-f="s${v}" aria-pressed="${c.res === v}">${t}</button>`, list = [...new Set(comp.jobs)];
+    const nums = [0,1,2,3], R = !J ? '' : c.job === 'inspect' ? nums.slice(0, 3).map(v => opt(v, `가짜 ${v}장`)).join('') : c.job === 'scale' ? opt(1, '서로 같음') + opt(0, '서로 다름')
+      : c.job === 'perfume' ? opt(1, '도둑 냄새가 남') + opt(0, '냄새가 안 남') : c.job === 'granny' ? nums.slice(0, comp.th.length + 1).map(v => opt(v, `도둑 ${v}명 옴`)).join('') : '';
+    const multi = c.job === 'watch' || c.job === 'track';
+    return `<div><h3>내 직업은</h3><div class="g">${list.map(j => `<button class="pk" data-j="${j}" data-f="j${j}" aria-pressed="${c.job === j}">${JOBS[j].n}</button>`).join('')}</div>
+      ${J && comp.th.includes('lock') ? `<div class="g">${`<button class="pk" data-l="1" data-f="l1" aria-pressed="${lock}">방이 잠겼어요</button>`}</div>` : ''}
+      ${J && P && !lock ? `<h3>${{watch:'지켜본 객실', track:'따라간 사람', bell:'방울을 단 사람', walk:'문을 연 객실'}[c.job] || '찾아간 객실'}</h3>${picker(P, c.tg, 'c')}` : ''}
+      ${R && !lock ? `<h3>알아낸 것</h3><div class="g">${R}</div>` : ''}
+      ${multi && !lock && c.tg.length ? `<h3>${c.job === 'watch' ? '그 문을 연 사람 (없으면 비워 두세요)' : '그 사람이 간 곳 (방에 머물렀으면 비워 두세요)'}</h3><div class="g">${st.players.map((_, i) => i === c.tg[0] || (c.job === 'watch' && i === st.me) ? '' : roomBtn(i, (c.res || []).includes(i), 'm')).join('')}</div>` : ''}
+      ${btn('claim', '모두에게 알리기', 'big', !ready())}</div>`;
+  }
+  const full = () => ({job:cl.job, tg:cl.tg, res:cl.res === undefined ? (cl.job === 'watch' || cl.job === 'track' ? [] : null) : cl.res});
+  const ready = () => cl.job && okClaim(st.players.length, st.me, compFor(st.players.length, st.comp), full());
+  function board(){
+    if (st.phase === 'lobby') return `<div class="p"><h2>함께 탄 승객 ${st.players.length}명</h2><p>${st.players.map(p => esc(p.name)).join(', ')}</p></div>`;
+    if (!st.doors) return '';
+    return `<div class="p bd"><h2>${st.end ? '모두의 정체' : '밤사이 문소리'}</h2><ul>${st.players.map((p, i) => `<li><b>${i + 1}호실 ${esc(p.name)}${i === st.me ? ' (나)' : ''}${st.end && st.end.det === i ? ' · 붙잡힘' : ''}</b>${doorsHTML(st.doors[i], st.bells[i])}${st.end ? reveal(st, i) : claimHTML(p.claim)}</li>`).join('')}</ul></div>`;
+  }
+  function render(){
+    document.documentElement.dataset.phase = document.body.dataset.phase = st.phase;
+    const h = head(st);
+    if (st.phase === 'lobby') { h[0] = '열차에 탔어요!'; h[1] = st.me >= MAXP ? '자리가 꽉 차서 이번에는 구경해요' : '진행자가 출발시킬 때까지 기다려 주세요'; }
+    else if (st.me < 0) h[1] += ' 다음 게임부터 함께해요.';
+    else if (st.end) h[0] = st.end.win[st.me] ? '이겼어요!' : '아쉽게 졌어요';
+    $('#pT').textContent = h[0]; $('#pS').textContent = h[1]; $('#pC').textContent = clockText();
+    put($('#tk'), st.phase === 'end' ? '' : ticket()); put($('#do'), act()); put($('#bd'), board()); put($('#pMan'), st.phase === 'lobby' ? '' : `<div class="p">${manifest(st)}</div>`);
+  }
+  setInterval(() => { if (st) $('#pC').textContent = clockText(); }, 400);
+  $('#game').onclick = e => {
+    const b = e.target.closest('button'); if (!b || b.disabled || !st) return;
+    const d = b.dataset, m = st.my; let msg = null;
+    if (d.r) { const p = m.th ? 1 : JOBS[m.job].pick; sel = p === 'adj' ? d.r.split(',').map(Number) : toggle(sel, +d.r, p).sort((a, b) => a - b); }
+    else if (d.v) sel = [+d.v];
+    else if (d.j) cl = {job:d.j, tg:[], res:undefined};
+    else if (d.l) cl = cl.res === 'lock' ? {job:cl.job, tg:[], res:undefined} : {job:cl.job, tg:[], res:'lock'};
+    else if (d.c) { const p = cl.job === 'inspect' ? 'adj' : JOBS[cl.job].cp; cl.tg = p === 'adj' ? d.c.split(',').map(Number) : toggle(cl.tg, +d.c, p).sort((a, b) => a - b); if (Array.isArray(cl.res)) cl.res = undefined; }
+    else if (d.s) cl.res = +d.s;
+    else if (d.m) cl.res = toggle(cl.res || [], +d.m, cl.job === 'track' ? 2 : 9);
+    else if (d.x === 'open') open = !open;
+    else if (d.x === 'form') { form = true; if (!cl) cl = {job:m.job, tg:m.th ? [] : [...m.note.tg], res:m.th || m.note.res === null ? undefined : m.note.res}; }
+    else if (d.x === 'act') msg = {x:'act', a:[...sel]};
+    else if (d.x === 'vote') msg = {x:'vote', to:sel[0]};
+    else if (d.x === 'ready') msg = {x:'ready', v:m.done ? 0 : 1};
+    else if (d.x === 'claim') { msg = {x:'claim', c:full()}; form = false; }
+    if (msg) {
+      /* 진행자 화면이 잠깐 끊겨도 답이 사라지지 않게, 새 상태가 올 때까지 몇 번 다시 보낸다 */
+      const out = Object.assign({t:'do', pid:me.pid, n:st.n}, msg), k = ++tries; let left = 4;
+      const go = () => { if (k !== tries || sent !== d.x) return; if (!left-- || !net.send(out)) { sent = ''; render(); return; } setTimeout(go, 2500); };
+      sent = d.x; go();
+    }
+    render();
+  };
+  if (me.name) { $('#pName').value = me.name; enter(); }
+}
+
+/* ---------------- 진행자 리모컨 ---------------- */
+function remote(){
+  let st = null; $('#rRoom').textContent = ROOM;
+  const net = link(() => ({t:'remote', key:KEY}), d => {
+    if (d.t === 'denied') { $('#rNet').textContent = '리모컨 QR이 맞지 않아요. 진행자 화면에서 다시 찍어 주세요'; return; }
+    if (d.t !== 'r') return;
+    st = d; setRem(d); document.documentElement.dataset.phase = document.body.dataset.phase = d.phase; const h = head(d), n = d.players.length, lobby = d.phase === 'lobby', m = Math.max(MINP, Math.min(MAXP, n));
+    $('#rT').textContent = h[0]; $('#rS').textContent = lobby ? `${n}명 모였어요` : h[1]; $('#rC').textContent = clockText();
+    $('#rStart').hidden = $('#rBot').hidden = !lobby; $('#rStart').disabled = n < MINP; $('#rBot').disabled = n >= MAXP; $('#rSkip').hidden = !NEXT[d.phase]; if (NEXT[d.phase]) $('#rSkip').label(NEXT[d.phase]);
+    put($('#rComps'), lobby ? COMPS[m].map(c => compCard(c, c.id === (d.comp || COMPS[m][0].id))).join('') : '');
+  }, s => { $('#rNet').textContent = s; });
+  setInterval(() => { if (st) $('#rC').textContent = clockText(); }, 400);
+  $('#rComps').onclick = e => { const b = e.target.closest('[data-comp]'); if (b) net.send({t:'cmd', c:'comp', id:b.dataset.comp}); };
+  $('#rStart').onclick = () => net.send({t:'cmd', c:'start'}); $('#rBot').onclick = () => net.send({t:'cmd', c:'bot'});
+  twice($('#rSkip'), () => net.send({t:'cmd', c:'skip'})); twice($('#rRound'), () => net.send({t:'cmd', c:'round'}));
+}
+
+document.body.dataset.mode = MODE;
+if (typeof mqtt === 'undefined') document.body.innerHTML = '<div class="wrap"><h1>연결 도구를 불러오지 못했어요</h1><p>인터넷 연결을 확인하고 새로고침해 주세요.</p></div>';
+else if (MODE === 'host') host(); else if (MODE === 'player') player(); else remote();
+}
+</script>
+</body>
+</html>
