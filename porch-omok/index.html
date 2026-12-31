@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평상 오목</title>
+<meta name="description" content="여름 평상에서 동네 고수 여섯 명을 차례로 이기는 오목 게임">
+<meta name="theme-color" content="#2f7d3b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23dfa15a'/%3E%3Cpath d='M0 11h32M0 22h32M11 0v32M22 0v32' stroke='%237a4a1c' stroke-width='2'/%3E%3Ccircle cx='11' cy='22' r='7'/%3E%3Ccircle cx='22' cy='11' r='7' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Yeon+Sung&display=swap" rel="stylesheet">
+<style>
+/* 느티나무 그늘 아래 나무 평상. 초록 그늘, 나무 결, 수박 한 쪽 */
+:root{--gr:#2f7d3b;--gr2:#1d5a2b;--wd:#dfa15a;--wd2:#c4833c;--ln:#6b3f16;--rd:#e23d3d;--cr:#fff8e4;--t:'Yeon Sung','Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--k:'Hi Melody','Yeon Sung','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--gr);color:var(--cr);font:400 21px/1.35 var(--k)}
+button:focus-visible{outline:3px solid var(--rd);outline-offset:2px}
+.btn{min-height:54px;padding:4px 24px;border-radius:14px 10px 16px 9px;background:var(--rd);color:#fff;font:400 24px/1.1 var(--t)}.btn.o{background:none;color:inherit;box-shadow:inset 0 0 0 2.5px currentColor}.btn:active:not(:disabled){transform:translateY(2px)}.btn:disabled{opacity:.4;cursor:default}
+#start{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:minmax(250px,1fr) auto}
+.hero{position:relative;overflow:hidden}.hero svg{position:absolute;inset:0;width:100%;height:100%}.hero h1{position:absolute;left:0;right:0;top:20px;text-align:center;font:400 clamp(84px,25vw,170px)/.92 var(--t);color:var(--cr)}
+.info{background:var(--wd);color:#3b210a;padding:14px 16px 18px;box-shadow:inset 0 8px 0 var(--wd2)}.info>*{max-width:620px;margin-left:auto;margin-right:auto}.info p{margin:6px 0 10px}
+.rv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rv button{background:var(--cr);border-radius:12px;min-height:104px;padding:6px 2px 6px;display:flex;flex-direction:column;align-items:center;line-height:1.1}.rv svg{width:60px;height:60px}.rv b{font:400 19px/1.1 var(--t)}.rv small{font-size:16px}.rv button:disabled{opacity:.45;cursor:default}.rv .nx{box-shadow:0 0 0 4px var(--rd)}.rv button:active:not(:disabled){transform:translateY(2px)}
+.foot{display:flex;align-items:center;margin-top:6px}.foot span{flex:1}
+#play{height:100vh;height:100dvh;min-height:560px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;--b:min(100vw,calc(100dvh - 250px),760px)}
+.bar{display:flex;align-items:center;justify-content:flex-end;padding:2px 4px 0 14px}.bar b{flex:1;white-space:nowrap;font:400 19px/1 var(--t)}
+.foe{display:flex;align-items:center;gap:8px;padding:0 14px;max-width:760px;width:100%;margin:0 auto}.foe svg{width:74px;height:74px;flex:none;margin-bottom:-6px}.foe p{background:var(--cr);color:#3b210a;border-radius:14px;padding:8px 14px;line-height:1.2;position:relative;min-height:44px;display:flex;align-items:center}.foe p::before{content:"";position:absolute;left:-13px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:var(--cr)}
+#bw{display:grid;place-items:center;min-height:0}#bd{width:var(--b);height:var(--b);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;display:block;outline-offset:-4px}
+.dk{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;padding:10px 12px 14px;max-width:560px;width:100%;margin:0 auto}
+@media(min-aspect-ratio:1/1){#start{grid-template:1fr/1.1fr 1fr}.info{display:flex;flex-direction:column;justify-content:center;box-shadow:inset 8px 0 0 var(--wd2);padding-left:26px}.info>*{width:100%;margin-left:0}.hero h1{font-size:clamp(80px,14vw,190px)}
+ #play{--b:min(100dvh,62vw);min-height:0;grid-template:auto auto 1fr/var(--b) minmax(250px,380px);justify-content:center;column-gap:8px}#bw{grid-row:1/4;grid-column:1}.bar,.foe,.dk{grid-column:2}.dk{align-self:end;grid-template-columns:1fr}.dk .btn{order:1}#put{order:0!important}}
+@media(max-height:430px){.info{padding:6px 12px 6px 22px;font-size:18px;line-height:1.2}.info p{margin:2px 0 6px}.rv{gap:5px}.rv button{min-height:84px;padding:3px}.rv svg{width:46px;height:46px}.rv b{font-size:17px}.hero h1{font-size:96px;top:8px}.foe svg{width:60px;height:60px}}
+dialog{border:0;border-radius:20px;padding:22px;background:var(--cr);color:#3b210a;width:min(92vw,410px);max-height:92vh;overflow:auto}dialog::backdrop{background:rgba(14,44,20,.75)}
+dialog h2{font:400 42px/1.1 var(--t);color:var(--rd);margin-bottom:8px}dialog p{margin-bottom:8px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<section id="start">
+  <div class="hero"><svg id="cover" viewBox="0 0 400 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><h1>평상<br>오목</h1></div>
+  <div class="info"><p>가로, 세로, 대각선으로 돌 다섯 개를 먼저 이으면 이겨요. 동네 고수를 차례로 이겨 보세요.</p><div class="rv" id="rv"></div><div class="foot"><span id="rec"></span><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div></div>
+</section>
+<main id="play" hidden>
+  <header class="bar"><b id="no"></b><button class="ic qm" id="help"></button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></header>
+  <div class="foe"><div id="fc"></div><p id="say" aria-live="polite"></p></div>
+  <div id="bw"><canvas id="bd" tabindex="0" role="application" aria-label="오목판. 방향키로 자리를 고르고 엔터로 놓아요"></canvas></div>
+  <div class="dk"><button class="btn o" id="undo"></button><button class="btn" id="put">여기에 놓기</button></div>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='porch-omok-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='porch-omok',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/* 11x11 오목. 0 빈칸, 1 나, 2 상대. 정확히 다섯 이상이면 이긴다(여섯도 인정) */
+const N=11,DR=[1,N,N+1,N-1];
+const LINES=[],OF=[...Array(N*N)].map(()=>[]);for(let y=0;y<N;y++)for(let x=0;x<N;x++)[[1,0],[0,1],[1,1],[1,-1]].forEach(([dx,dy])=>{const X=x+dx*4,Y=y+dy*4;if(X<N&&X>=0&&Y<N&&Y>=0){const l=[0,1,2,3,4].map(i=>(y+dy*i)*N+x+dx*i);l.forEach(c=>OF[c].push(LINES.length));LINES.push(l)}});
+/* 다섯 칸 줄마다 돌 수로 점수를 매긴다. 막힌 줄은 0 */
+const VAL=[0,1,9,70,900,1e6];
+const five=(b,s)=>LINES.find(l=>l.every(c=>b[c]===s));
+function gain(b,c,s){/* 그 자리에 s를 두면 늘어나는 공격 점수 */let v=0;for(const i of OF[c]){let m=0,o=0;for(const k of LINES[i])if(b[k]===s)m++;else if(b[k])o++;if(!o)v+=VAL[m+1]-VAL[m]}return v}
+function cand(b,s,lim,att=1.1){const r=[];let any=false;for(let c=0;c<N*N;c++){if(b[c]){any=true;continue}let near=false;const x=c%N,y=c/N|0;for(let dy=-2;dy<=2&&!near;dy++)for(let dx=-2;dx<=2;dx++){const X=x+dx,Y=y+dy;if(X>=0&&X<N&&Y>=0&&Y<N&&b[Y*N+X]){near=true;break}}if(near)r.push([c,gain(b,c,s)*att+gain(b,c,3-s)])}if(!any)return[[N*N>>1,1]];r.sort((a,b)=>b[1]-a[1]);if(lim)r.length=Math.min(lim,r.length);return r}
+function evalB(b,s){let v=0;for(const l of LINES){let m=0,o=0;for(const k of l)if(b[k]===s)m++;else if(b[k])o++;if(!o)v+=VAL[m];else if(!m)v-=VAL[o]}return v}
+let tEnd=0;
+function nega(b,s,d,al,be){if(performance.now()>tEnd)throw 0;const cs=cand(b,s,d>2?8:7);if(!cs.length)return 0;for(const[c]of cs.slice(0,2))if(gain(b,c,s)>9e5)return 1e7+d;if(!d)return evalB(b,s)+(s?30:0);
+  for(const[c]of cs){b[c]=s;let v;try{v=-nega(b,3-s,d-1,-be,-al)}finally{b[c]=0}if(v>al)al=v;if(al>=be)break}return al}
+/* 단계: d 내다보는 수, e 엉뚱하게 둘 확률, w 눈감아 줄 확률(내 위협을 못 봄) */
+function think(b,s,o,ms=700){const cs=cand(b,s,14);if(!cs.length)return-1;const win=cs.find(([c])=>gain(b,c,s)>9e5);if(win)return win[0];const all=cand(b,s,0);const must=all.find(([c])=>gain(b,c,3-s)>9e5);if(must&&Math.random()>=o.w)return must[0];
+  if(Math.random()<o.e){const t=cs.slice(0,6);return t[Math.random()*t.length|0][0]}if(!o.d)return cs[0][0];
+  tEnd=performance.now()+ms;let best=cs[0][0],list=cs.map(x=>x[0]);try{for(let d=1;d<=o.d;d++){let al=-1e12,bm=list[0];const sc=[];for(const c of list){b[c]=s;let v;try{v=-nega(b,3-s,d-1,-1e12,-al)}finally{b[c]=0}sc.push([c,v]);if(v>al){al=v;bm=c}}best=bm;list=sc.sort((a,b)=>b[1]-a[1]).map(x=>x[0]);if(al>1e6)break}}catch(e){if(e!==0)throw e}return best}
+const RIV=[{n:'새내기',d:0,e:.45,w:.25},{n:'동네 할머니',d:0,e:.18,w:.06},{n:'이발사',d:0,e:.08,w:0},{n:'교장 선생님',d:3,e:.05,w:0},{n:'기원 사범',d:4,e:.02,w:0},{n:'은행나무 도사',d:5,e:0,w:0}];
+const F=(skin,hair,ex,cl)=>`<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M8 80q2-22 32-22t32 22z" fill="${cl}"/><path d="M33 52h14v12H33z" fill="${skin}"/><circle cx="40" cy="36" r="21" fill="${skin}"/>${hair}<circle cx="32" cy="37" r="2.600" fill="#2a1608"/><circle cx="48" cy="37" r="2.600" fill="#2a1608"/>${ex}</svg>`;
+const FC=[F('#f4cda0','<path d="M18 36Q16 12 40 12t22 24q-6-12-22-12t-22 12z" fill="#2a1608"/><path d="M14 24q26-16 52 0l-4 5q-22-9-44 0z" fill="#3b7fd0"/>','<path d="M34 46q6 5 12 0" stroke="#2a1608" stroke-width="2.500" fill="none"/><path d="M26 42h4M50 42h4" stroke="#e88" stroke-width="3"/>','#ffd24a'),
+F('#efc79b','<path d="M18 34Q18 13 40 13t22 21q-10-10-22-10t-22 10z" fill="#d9d9d9"/><circle cx="40" cy="11" r="8" fill="#d9d9d9"/><path d="M46 6l12-4" stroke="#2f7d3b" stroke-width="3"/>','<path d="M33 47q7 4 14 0M22 42l4 2M54 44l4-2" stroke="#2a1608" stroke-width="2" fill="none"/>','#c65a86'),
+F('#e2ad7a','<path d="M19 32Q22 10 44 14t17 20q-8-10-20-10t-22 8z" fill="#5a2c10"/>','<path d="M40 43q-9-3-13 3 7 3 13-1 6 4 13 1-4-6-13-3z" fill="#5a2c10"/><path d="M54 62l10-14M64 62L54 48" stroke="#ccd" stroke-width="3"/>','#fff'),
+F('#f0c394','<path d="M19 38q-3-14 6-20M61 38q3-14-6-20" stroke="#8b8b8b" stroke-width="6" fill="none"/>','<g fill="none" stroke="#2a1608" stroke-width="2.500"><circle cx="32" cy="37" r="7"/><circle cx="48" cy="37" r="7"/><path d="M39 37h2M34 50h12"/></g><path d="M40 60l-5 6 5 12 5-12z" fill="#e23d3d"/>','#2b3a55'),
+F('#d99c66','<path d="M20 30q4-15 20-15t20 15z" fill="#1c1c1c"/><path d="M26 31l10 2M54 31l-10 2" stroke="#1c1c1c" stroke-width="3.500"/>','<path d="M34 49h12" stroke="#2a1608" stroke-width="2.500"/><path d="M30 60l10 12 10-12" stroke="#fff" stroke-width="4" fill="none"/>','#5b6b3a'),
+F('#efc79b','<path d="M20 28q4-14 20-14t20 14q-20-6-40 0z" fill="#f4f4f4"/><path d="M22 30l12 1M58 30l-12 1" stroke="#f4f4f4" stroke-width="5" stroke-linecap="round"/>','<path d="M26 45q14-6 28 0 2 22-14 31-16-9-14-31z" fill="#f4f4f4"/><path d="M35 49q5 3 10 0" stroke="#2a1608" stroke-width="2" fill="none"/>','#8a5a2a')];
+const SAY=[['나 어제 배웠어. 살살 해 줘!','어, 거기 두는 거야?','이쯤이면 되나?','수박 먹고 싶다.'],['어서 와. 부채 줄까?','옳지, 옳지.','눈이 침침해서 잘 안 보이네.','거기 둘 줄 알았지.'],['머리 말고 오목 하러 왔어?','싹둑, 여기는 막아야지.','가위처럼 갈라 주지.','어디 보자.'],['차분하게 생각하고 두세요.','복습이 필요하겠군요.','세 개가 되기 전에 막으세요.','좋은 질문이에요.'],['한 수 배우러 왔나?','흠.','급할수록 돌아가게.','모양을 크게 보게.'],['바람이 돌을 놓을 곳을 알려 주지.','매미가 우는구나.','서두르지 않는구나, 좋다.','나무는 열 수 앞을 본단다.']];
+const LOSE=['우아, 진짜 잘한다!','아이고, 내가 졌네. 수박 먹고 가.','이런, 내 머리를 자르고 싶군.','훌륭합니다. 백 점이에요.','졌네. 다음에는 안 봐주네.','허허, 이제 네가 이 나무의 주인이다.'],WIN=['내가 이겼다! 한 판 더?','호호, 아직 멀었어.','깔끔하게 다듬어 드렸습니다.','틀린 곳을 다시 살펴보세요.','서른 판쯤 더 두고 오게.','바람 소리를 더 들어 보거라.'];
+let R=0,b=[],me=1,turn=1,hist=[],cur=-1,last=-1,un=3,win=null,busy=false,tk=0,mouse=false,S=0,over=false;const cv=$('#bd'),X=cv.getContext('2d');
+const wins=()=>load('win',[0,0,0,0,0,0]);
+function play(r,cont){R=r;tk++;$('#start').hidden=true;$('#play').hidden=false;over=false;win=null;cur=-1;busy=false;if(cont){({b,hist,un,me}=cont);last=hist[hist.length-1]??-1}else{b=Array(N*N).fill(0);hist=[];last=-1;un=3;const f=load('first',0);me=f%2?2:1;save('first',f+1)}
+  $('#fc').innerHTML=FC[r];$('#no').textContent=`${RIV[r].n}, 내 돌은 ${me===1?'검정':'하양'}`;say(SAY[r][0]);size();turn=hist.length%2+1;if(turn!==me)foe();else upd()}
+/* 검은 돌(1)이 먼저 둔다 */
+const say=t=>$('#say').textContent=t;
+function size(){const w=cv.clientWidth,d=Math.min(2,devicePixelRatio||1);S=w;cv.width=cv.height=w*d;X.setTransform(d,0,0,d,0,0);paint()}
+addEventListener('resize',()=>{if(!$('#play').hidden)size()});
+const P=()=>S/(N+.25),pt=c=>[(c%N+.62)*P(),((c/N|0)+.62)*P()];
+function stone(c,s,a=1){const[x,y]=pt(c),r=P()*.45;X.globalAlpha=a;X.fillStyle='rgba(60,30,5,.35)';X.beginPath();X.arc(x+1.5,y+3,r,0,7);X.fill();X.fillStyle=s===1?'#1d1b1a':'#fffdf5';X.beginPath();X.arc(x,y,r,0,7);X.fill();if(s===2){X.strokeStyle='#b9a98c';X.lineWidth=1;X.stroke()}X.fillStyle=s===1?'rgba(255,255,255,.28)':'rgba(120,100,70,.16)';X.beginPath();X.arc(x-r*.3,y-r*.35,r*.28,0,7);X.fill();X.globalAlpha=1}
+function paint(){const p=P();X.fillStyle='#dfa15a';X.fillRect(0,0,S,S);X.fillStyle='#d3924a';for(let i=0;i<6;i+=2)X.fillRect(0,S/6*i,S,S/6);X.fillStyle='#b8742f';for(let i=1;i<6;i++)X.fillRect(0,S/6*i-1,S,2);
+  X.strokeStyle='#6b3f16';X.lineWidth=1.4;X.beginPath();for(let i=0;i<N;i++){const[a]=pt(i),[z,w]=pt(N*N-1),[o,q]=pt(0);X.moveTo(a,q);X.lineTo(a,w);X.moveTo(o,a);X.lineTo(z,a)}X.stroke();X.fillStyle='#6b3f16';for(const c of[24,30,60,90,96]){X.beginPath();X.arc(...pt(c),4,0,7);X.fill()}
+  b.forEach((s,c)=>s&&stone(c,s));if(last>=0&&!win){X.fillStyle='#e23d3d';X.beginPath();X.arc(...pt(last),p*.12,0,7);X.fill()}
+  if(cur>=0&&!b[cur]&&turn===me&&!over){stone(cur,me,.62);const[x,y]=pt(cur);X.strokeStyle='#e23d3d';X.lineWidth=2.5;X.strokeRect(x-p*.5,y-p*.5,p,p)}
+  if(win){X.strokeStyle='#e23d3d';X.lineWidth=p*.2;X.lineCap='round';X.beginPath();X.moveTo(...pt(win[0]));X.lineTo(...pt(win[4]));X.stroke()}}
+function upd(){paint();$('#put').disabled=busy||over||cur<0||!!b[cur]||turn!==me;$('#put').textContent=over?'끝났어요':turn!==me?'생각하는 중':cur<0?'놓을 자리를 누르세요':'여기에 놓기';$('#undo').textContent=`무르기 ${un}번`;$('#undo').disabled=busy||over||!un||hist.length<2}
+const clack=s=>{hiss(.04,.9,s===1?1500:2100,0,4);tone(s===1?330:420,0,.06,'triangle',.18)};
+function place(c,s){b[c]=s;hist.push(c);last=c;clack(s);cur=-1;win=five(b,s)||null;if(win)return fin(s===me);if(hist.length>=N*N)return fin(null);turn=3-s;save('game',{r:R,b,hist,un,me});if(turn===me){busy=false;upd()}else foe()}
+function foe(){busy=true;upd();const id=++tk;setTimeout(()=>{if(id!==tk)return;const c=think(b,3-me,RIV[R],650);busy=false;if(hist.length>3&&Math.random()<.3)say(pick(SAY[R].slice(1)));place(c,3-me);if(!over)vib(8)},RM?50:420)}
+function mine(){if(busy||over||turn!==me||cur<0||b[cur])return;vib(16);place(cur,me)}
+function near(e){const r=cv.getBoundingClientRect(),p=P(),x=Math.floor((e.clientX-r.x)/p-.12),y=Math.floor((e.clientY-r.y)/p-.12);return x>=0&&y>=0&&x<N&&y<N?y*N+x:-1}
+/* 손가락은 자리를 고른 뒤 한 번 더 눌러 놓고, 마우스는 바로 놓는다 */
+let dn=-1,pc=-1;cv.onpointerdown=e=>{if(busy||over||turn!==me)return;pc=cur;dn=near(e);cur=dn>=0&&!b[dn]?dn:cur;try{cv.setPointerCapture(e.pointerId)}catch(x){}upd()};
+cv.onpointermove=e=>{const c=near(e);if(e.pointerType==='mouse'&&dn<0){if(turn===me&&!busy&&!over&&c!==cur&&c>=0&&!b[c]){cur=c;upd()}return}if(dn>=0&&c>=0&&!b[c]&&c!==cur){cur=c;upd()}};
+cv.onpointerup=e=>{if(dn<0)return;const c=near(e);if(cur>=0&&(e.pointerType==='mouse'||c===pc&&c===dn))mine();dn=-1};cv.onpointercancel=()=>dn=-1;
+cv.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1,ArrowUp:-N,ArrowDown:N}[e.key];if(k){e.preventDefault();if(cur<0)cur=N*N>>1;else{const x=cur%N+(Math.abs(k)===1?k:0),y=(cur/N|0)+(Math.abs(k)===N?k/N:0);if(x>=0&&y>=0&&x<N&&y<N)cur=y*N+x}upd()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();mine()}};
+$('#put').onclick=mine;
+$('#undo').onclick=()=>{if(busy||over||!un||hist.length<2)return;un--;b[hist.pop()]=0;b[hist.pop()]=0;last=hist[hist.length-1]??-1;cur=-1;tone(300,0,.1,'triangle',.1);say('그래, 물러 줄게.');save('game',{r:R,b,hist,un,me});upd()};
+function fin(w){over=true;busy=false;save('game',null);const W=wins(),had=W[R];if(w){W[R]++;save('win',W);const s=load('fast',{}),m=Math.ceil(hist.length/2);if(!s[R]||m<s[R]){s[R]=m;save('fast',s)}say(LOSE[R]);[523,659,784,1047].forEach((f,i)=>tone(f,.15+i*.12,.35,'triangle',.13));vib('win')}else{say(w===null?'판이 가득 찼네. 비겼어.':WIN[R]);[392,330,262].forEach((f,i)=>tone(f,.15+i*.18,.35,'triangle',.12));vib('lose')}upd();const id=++tk;
+  setTimeout(()=>{if(id!==tk)return;const nx=w&&R<5,p=load('fast',{})[R];dlg(`<h2>${w?(R===5&&!had?'동네 으뜸!':'이겼어요'):w===null?'비겼어요':'졌어요'}</h2><p>${w?`${josa(RIV[R].n,'을','를')} ${Math.ceil(hist.length/2)}수 만에 이겼어요. 가장 빠른 기록은 ${p}수예요.`:w===null?'빈자리가 하나도 없어요.':'상대 돌이 세 개 이어지고 양쪽이 비어 있으면 바로 막아야 해요.'}</p>${nx&&!had?`<p>이제 ${josa(RIV[R+1].n,'과','와')} 둘 수 있어요.</p>`:''}<div class="row">${nx?'<button class="btn" id="nx">다음 상대</button>':''}<button class="btn ${nx?'o':''}" id="re">다시 두기</button><button class="btn o" id="ho">처음 화면</button></div>`,{...(nx?{nx:()=>play(R+1)}:{}),re:()=>play(R),ho:home},1)},RM?150:1500)}
+$('#help').onclick=()=>dlg(`<h2>오목 두는 법</h2><p>검은 돌이 먼저 두고, 판마다 돌 색이 바뀌어요.</p><p>손가락으로 자리를 고른 뒤 같은 자리를 한 번 더 누르거나 아래 단추를 누르면 놓여요. 마우스는 바로 놓여요.</p><p>여섯 개 넘게 이어도 이긴 것으로 쳐요. 못 두는 자리는 없어요.</p><p>한쪽만 막힌 네 개와 양쪽이 열린 세 개를 한 번에 만들면 상대가 다 막지 못해요.</p><button class="btn" id="ok">알겠어요</button>`,{ok:0});
+$('#quit').onclick=home;
+function home(){tk++;$('#play').hidden=true;$('#start').hidden=false;const W=wins(),s=load('game',null),top=W.findIndex(x=>!x),n=W.filter(Boolean).length;$('#rv').innerHTML=RIV.map((r,i)=>`<button data-r="${i}" class="${i===top?'nx':''}" ${i&&!W[i-1]&&!W[i]?'disabled':''}>${FC[i]}<b>${r.n}</b><small>${s&&s.r===i?'두던 판 있음':W[i]?`${W[i]}번 이김`:i&&!W[i-1]?'아직 잠김':'도전하기'}</small></button>`).join('');
+  $$('#rv button').forEach(e=>e.onclick=()=>{const r=+e.dataset.r;play(r,s&&s.r===r?s:null)});$('#rec').textContent=n?`이긴 고수 ${n}명, 모두 ${W.reduce((a,x)=>a+x)}승`:'새내기부터 시작해요.'}
+$('#cover').innerHTML=`<path d="M0 0h400v330H0z" fill="#2f7d3b"/>${[[40,20,70],[150,-10,80],[270,10,76],[370,40,70],[-10,90,46],[400,120,44]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#1d5a2b"/>`).join('')}${[[80,60,9],[190,52,7],[300,74,10],[350,118,7],[36,140,8]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffe98a" opacity=".8"/>`).join('')}<path d="M0 262h400v68H0z" fill="#1d5a2b"/><path d="M36 236h328l30 44H6z" fill="#dfa15a"/><path d="M29 247h342M20 260h360" stroke="#b8742f" stroke-width="2"/><path d="M6 280h388v16H6z" fill="#c4833c"/><path d="M30 296h20v34H30zM350 296h20v34h-20z" fill="#8a5420"/><path d="M150 226h104l12 30H138z" fill="#f0bf7c" stroke="#6b3f16" stroke-width="2.500"/><path d="M147 236h110M143 246h118M176 226l-7 30M202 226v30M228 226l7 30" stroke="#6b3f16" stroke-width="1.500"/><ellipse cx="173" cy="236" rx="8" ry="4.500"/><ellipse cx="202" cy="236" rx="8" ry="4.500"/><ellipse cx="231" cy="236" rx="8" ry="4.500" fill="#fff"/><ellipse cx="202" cy="246" rx="9" ry="5" fill="#fff"/><path d="M290 252a34 34 0 0 1 66-10z" fill="#e23d3d" stroke="#2c8a3e" stroke-width="7"/><path d="M306 238h.1M318 230h.1M330 234h.1M322 242h.1" stroke="#1d1b1a" stroke-width="5" stroke-linecap="round"/><g transform="translate(36 160) scale(1.150)">${FC[1].replace(/<\/?svg[^>]*>/g,'')}</g>`;
+home();
+</script>
+</body>
+</html>
