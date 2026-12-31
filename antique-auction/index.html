@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>골동품 경매</title>
+<meta name="description" content="단서를 살피고 경쟁자의 눈치를 보며 진품을 싸게 낙찰받는 경매 게임">
+<meta name="theme-color" content="#d9d3ea">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d9d3ea'/%3E%3Cpath fill='%23ff5747' d='M5 6l5-4 10 13-5 4zM17 14l3-2 10 12-4 3z'/%3E%3Cpath fill='%23271c3d' d='M3 26h14v4H3z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&family=Nanum+Myeongjo:wght@800&display=swap" rel="stylesheet">
+<style>
+/* 밝은 연보라 전시실. 받침대 위 물건 하나와 큰 숫자, 아래는 짙은 객석 */
+:root{--wall:#d9d3ea;--wall2:#c3bbdc;--night:#271c3d;--hot:#ff5747;--lemon:#f4ec6a;--t:'Nanum Myeongjo','AppleMyungjo',Batang,serif;--k:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--wall);color:var(--night);font:400 16px/1.5 var(--k)}
+button:focus-visible{outline:3px solid var(--night);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+.btn{min-height:54px;padding:8px 22px;background:var(--hot);color:var(--night);font-weight:700;font-size:19px}
+.btn.o{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}.btn:active:not(:disabled){transform:translateY(2px)}.btn:disabled{opacity:.4;cursor:default}
+#start{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:1fr auto;max-width:1200px;margin:0 auto}
+.hero{display:grid;grid-template-rows:auto 1fr;padding:26px 22px 0;min-height:360px;overflow:hidden}
+.hero h1{font:800 clamp(58px,18.5vw,132px)/1 var(--t);letter-spacing:-.07em}
+.hero svg{width:100%;height:100%;min-height:200px}
+.how{background:var(--night);color:#fff;padding:20px 22px 22px}.how li{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.22)}.how li b{color:var(--lemon)}
+.foot{display:flex;align-items:center;gap:4px;margin-top:16px}#rec{margin-top:10px}
+#play{height:100vh;height:100dvh;min-height:640px;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);max-width:600px;margin:0 auto}
+.bar{display:flex;align-items:center;padding:4px 6px 0 16px}.bar p{flex:1;line-height:1.25;font-size:14px}.bar p b{font:800 24px/1 var(--t);font-variant-numeric:lining-nums}
+.stage{position:relative;padding:0 16px 10px;display:grid;grid-template-rows:minmax(0,1fr) auto auto;overflow:hidden}
+#pic{position:relative;min-height:0}#pic>svg{position:absolute;inset:0;width:100%;height:100%}
+.nm{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.nm h2{font:800 28px/1.2 var(--t);letter-spacing:-.04em}.nm b{white-space:nowrap}
+.cl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.cl button{min-height:66px;padding:7px 9px;text-align:left;background:var(--wall2);line-height:1.25;font-size:14px;display:flex;flex-direction:column;justify-content:center}
+.cl button b{display:block;font-size:13px}.cl .hid{background:none;box-shadow:inset 0 0 0 2px var(--night)}.cl .good{background:#fff}.cl .bad{background:var(--night);color:#fff}.cl button:disabled{cursor:default}
+.hall{background:var(--night);color:#fff;padding:10px 12px 12px}
+.riv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.riv div{position:relative;display:grid;grid-template-columns:42px 1fr;gap:6px;align-items:center;font-size:13px;line-height:1.25;padding:4px;min-height:58px}
+.riv svg{width:42px;height:50px}.riv b{display:block;font-size:14px;white-space:nowrap}.riv .out{opacity:.5}.riv .on{background:var(--lemon);color:var(--night)}
+.pr{display:flex;align-items:flex-end;gap:10px;margin:8px 0 9px;min-height:54px}.pr strong{font:800 50px/1 var(--t);letter-spacing:-.05em;white-space:nowrap}.pr strong small{font:700 17px var(--k);letter-spacing:0;margin-left:5px}.pr p{line-height:1.3;font-size:15px}
+.act{display:grid;grid-template-columns:1.6fr 1fr;gap:8px}.act .btn{padding:4px 8px;font-size:18px}.act .btn.one{grid-column:1/3}
+.stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-9deg);font:800 44px/1 var(--t);padding:12px 18px;border:5px solid;background:rgba(255,255,255,.9);white-space:nowrap;animation:st .25s ease-in}
+.stamp.r{color:#0b6b4a}.stamp.f{color:#c01f12}@keyframes st{from{transform:translate(-50%,-50%) rotate(-9deg) scale(2.2);opacity:0}}
+.gav{animation:gv .25s}@keyframes gv{50%{transform:translateY(5px)}}
+@media(min-aspect-ratio:1/1){#start{grid-template:1fr/1.2fr 1fr}.how{display:flex;flex-direction:column;justify-content:center}.hero{min-height:0}.hero h1{font-size:clamp(54px,9vw,128px)}
+ #play{max-width:1180px;min-height:0;grid-template:auto minmax(0,1fr)/1.15fr 1fr}.bar{grid-column:1/3}.hall{display:flex;flex-direction:column;justify-content:center;gap:clamp(2px,2vh,18px)}.riv{gap:2px}}
+@media(min-width:1000px){.riv div{grid-template-columns:62px 1fr;font-size:15px}.riv svg{width:62px;height:74px}.riv b{font-size:17px}.pr strong{font-size:84px}.nm h2{font-size:40px}.cl button{font-size:16px;min-height:84px}}
+@media(max-height:430px){.hero{padding-top:12px}.how{padding:8px 16px}.how li{padding:3px 0;font-size:15px}.foot{margin-top:8px}#rec{margin-top:2px}.nm h2{font-size:22px}.cl button{min-height:58px}.pr{margin:2px 0}.pr strong{font-size:40px}.stage{padding-bottom:6px}.bar p b{font-size:20px}}
+dialog{border:0;padding:24px;background:#fff;color:var(--night);width:min(92vw,430px);max-height:92vh;overflow:auto}dialog::backdrop{background:rgba(39,28,61,.75)}
+dialog h2{font:800 34px/1.2 var(--t);letter-spacing:-.05em;margin-bottom:12px}dialog p{margin-bottom:10px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+</style>
+</head>
+<body>
+<section id="start">
+  <div class="hero"><h1>골동품<br>경매</h1><svg id="cover" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg></div>
+  <div class="how"><ul><li>단서 셋으로 <b>진품인지</b> 짐작해요. 단서도 가끔 틀려요.</li><li>경쟁자가 <b>언제 빠지는지</b> 지켜보며 값을 불러요.</li><li>낙찰받으면 진짜 값에 되팔아요. 가품은 헐값이에요.</li><li>사흘 밤마다 <b>목표 금액</b>을 넘겨야 다음 밤으로 가요.</li></ul>
+  <div class="foot"><button class="btn" id="go">경매장 들어가기</button><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div><p id="rec"></p></div>
+</section>
+<main id="play" hidden>
+  <header class="bar"><p id="cash"></p><button class="ic qm" id="help"></button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></header>
+  <section class="stage"><div id="pic"></div><div class="nm" id="nm"></div><div class="cl" id="cl"></div></section>
+  <section class="hall"><div class="riv" id="riv"></div><div class="pr" id="pr" aria-live="polite"></div><div class="act" id="act"></div></section>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='antique-auction-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='antique-auction',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/* 값은 모두 만 원 단위 */
+const KIND=['그릇','그림','가구','장신구'];
+const ITEM=[['백자 항아리',0,'jar'],['청자 병',0,'bottle'],['찻사발',0,'bowl'],['호랑이 그림',1,'tiger'],['달밤 족자',1,'scroll'],['꽃 부채',1,'fan'],['나비 옷장',2,'chest'],['괘종시계',2,'clock'],['작은 소반',2,'table'],['옥 가락지',3,'ring'],['은비녀',3,'pin'],['나비 노리개',3,'charm']];
+const NIGHT=[{base:30,goal:110},{base:45,goal:135},{base:65,goal:170}];
+const R=Math.random,rr=(a,b)=>a+R()*(b-a);
+/* 물건 하나: 어림값 범위 lo~hi, 진품 여부, 단서 셋(열에 여덟은 맞음) */
+function lot(n,it){const b=NIGHT[n].base,mid=b*rr(.6,1.7),real=R()<.6,lo=Math.round(mid*.7),hi=Math.round(mid*1.4),val=real?Math.round(rr(lo,hi)):Math.round(mid*rr(.03,.12));
+  const cl=[0,1,2].map(()=>R()<.85?real:!real);return{it,lo,hi,mid:Math.round(mid),real,val,cl,seen:[true,false,false],inc:Math.max(2,Math.round(mid*.1)),start:Math.max(2,Math.round(mid*.35))}}
+const night=n=>{const fav=R()*4|0,ids=[...Array(12).keys()].sort(()=>R()-.5).slice(0,5);return{fav,lots:ids.map(i=>lot(n,i)),glass:5,
+  riv:[{k:'expert',cash:Math.round(NIGHT[n].base*rr(1.8,2.8))},{k:'fan',cash:Math.round(NIGHT[n].base*rr(2.2,3.4))},{k:'bluff',cash:Math.round(NIGHT[n].base*rr(1.8,3))}]}};
+/* 경쟁자마다 끝까지 부를 값: 감정사는 진짜 값을 알고, 수집가는 좋아하는 물건에, 허세꾼은 기분대로 */
+function limits(N,l){return N.riv.map(r=>Math.min(r.cash,Math.round(r.k==='expert'?(l.real?l.val*rr(.45,.72):l.start*rr(.5,1.3)):r.k==='fan'?l.mid*(ITEM[l.it][1]===N.fav?rr(1.05,1.45):rr(.2,.5)):l.mid*rr(.25,.85))))}
+const open=(N,i)=>({i,price:0,high:-1,lim:limits(N,N.lots[i]),out:[false,false,false]});
+const ask=(N,b)=>b.price?b.price+N.lots[b.i].inc:N.lots[b.i].start;
+/* 경쟁자 한 번: 부른 사람 번호, 없으면 -1. 사람(3)은 따로 부른다 */
+function rival(N,b){const nx=ask(N,b);for(let i=0;i<3;i++)if(i!==b.high&&!b.out[i]&&b.lim[i]<nx)b.out[i]=true;
+  const c=[0,1,2].filter(i=>i!==b.high&&!b.out[i]);if(!c.length)return-1;const i=c[R()*c.length|0];b.price=nx;b.high=i;return i}
+/* 물건 그림: 200x200, 바닥은 y=190 */
+const ART={
+jar:'<path d="M78 40h44v14c34 14 44 40 40 66-4 30-22 46-30 62H68c-8-16-26-32-30-62-4-26 6-52 40-66z" fill="#fbfaf4"/><path d="M122 54c34 14 44 40 40 66-4 30-22 46-30 62h-18c22-30 38-80 8-128z" fill="#dcdce6"/><path d="M78 40h44v14H78z" fill="#eeeef2"/><path d="M60 130q14-34 30-22t-8 24M84 110q-6-26 10-30M94 80l10-8M94 80l-12-4" fill="none" stroke="#4460a8" stroke-width="4" stroke-linecap="round"/>',
+bottle:'<path d="M88 14h24l-4 12v44c30 16 46 40 44 68-2 24-14 38-22 48H70c-8-10-20-24-22-48-2-28 14-52 44-68V26z" fill="#8fbfa6"/><path d="M108 70c30 16 46 40 44 68-2 24-14 38-22 48h-18c24-34 28-80-8-112z" fill="#6c9f88"/><g fill="none" stroke="#eaf5ec" stroke-width="3.500"><circle cx="82" cy="126" r="15"/><path d="M72 128q8-14 14-4t8-4"/><path d="M60 158q30 12 70 0"/></g>',
+bowl:'<path d="M30 92h140c0 50-24 78-48 84v12H78v-12c-24-6-48-34-48-84z" fill="#c08a5c"/><path d="M170 92c0 50-24 78-48 84v12h-14c20-24 36-52 34-96z" fill="#99643c"/><ellipse cx="100" cy="92" rx="70" ry="13" fill="#6f4526"/><path d="M44 112q20 14 34 4t28 8 20-4" fill="none" stroke="#f0d7b4" stroke-width="5" stroke-linecap="round"/>',
+tiger:'<path d="M34 12h132v176H34z" fill="#efe3c4"/><path d="M34 12h132v14H34zM34 174h132v14H34z" fill="#34507e"/><path d="M58 160q-6-60 30-70 40-6 54 26 6 24-2 44z" fill="#e8973d"/><circle cx="86" cy="82" r="28" fill="#e8973d"/><path d="M64 62l4-14 12 8zM108 62l-4-14-12 8z" fill="#e8973d"/><path d="M70 66l10 6M102 66l-10 6M86 56v10M108 100l-6 16M124 98l-4 18M138 112l-6 14" stroke="#2a1a14" stroke-width="5" stroke-linecap="round"/><circle cx="76" cy="80" r="7" fill="#fff"/><circle cx="96" cy="80" r="7" fill="#fff"/><circle cx="78" cy="81" r="3"/><circle cx="94" cy="81" r="3"/><path d="M80 92h12l-6 6zM74 100q12 10 24 0" fill="none" stroke="#2a1a14" stroke-width="3"/><path d="M140 154q24-10 10-36" fill="none" stroke="#e8973d" stroke-width="9" stroke-linecap="round"/>',
+scroll:'<path d="M50 16h100v160H50z" fill="#27406b"/><path d="M42 10h116v12H42zM42 172h116v14H42z" fill="#7a4a28"/><circle cx="116" cy="62" r="21" fill="#f8f0cc"/><path d="M50 140l28-44 20 26 18-20 34 44v26H50z" fill="#152543"/><path d="M62 150q8-40 2-70M64 112l-10-10M65 98l12-10" stroke="#0c1730" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 160h100" stroke="#8ea6cf" stroke-width="3" stroke-dasharray="14 8"/>',
+fan:'<path d="M100 180L14 92a122 122 0 0 1 172 0z" fill="#f6d5cf"/><path d="M100 180L14 92l12-11 74 99 14-122q-7-1-14-1z" fill="#edbdb5"/><path d="M100 180L26 80M100 180L60 62M100 180V57M100 180l40-118M100 180l74-100" stroke="#8a5a3a" stroke-width="3"/><g fill="#d8344a"><circle cx="80" cy="96" r="10"/><circle cx="96" cy="86" r="10"/><circle cx="110" cy="98" r="10"/><circle cx="92" cy="106" r="10"/></g><circle cx="95" cy="96" r="6" fill="#f4c542"/><path d="M118 106q18 0 22-14-18-2-22 14z" fill="#3f7a4e"/><path d="M92 170h16v18H92z" fill="#5a3318"/>',
+chest:'<path d="M26 40h148v136H26z" fill="#8c3f24"/><path d="M18 30h164v14H18zM30 176h14v14H30zM156 176h14v14h-14z" fill="#5e2615"/><path d="M36 54h60v50H36zM104 54h60v50h-60zM36 114h60v52H36zM104 114h60v52h-60z" fill="#a9542f"/><g fill="#eec24a"><path d="M66 80q-22-22-22 0 0 14 22 4 22 10 22-4 0-22-22 0zM134 80q-22-22-22 0 0 14 22 4 22 10 22-4 0-22-22 0zM66 140q-22-22-22 0 0 14 22 4 22 10 22-4 0-22-22 0zM134 140q-22-22-22 0 0 14 22 4 22 10 22-4 0-22-22 0z"/><path d="M94 68h12v24H94zM94 128h12v24H94z"/></g>',
+clock:'<path d="M60 60q0-46 40-46t40 46v112H60z" fill="#6a3a20"/><path d="M50 172h100v16H50z" fill="#4a2512"/><circle cx="100" cy="64" r="30" fill="#fbf4dc"/><g stroke="#271c3d" stroke-width="4" stroke-linecap="round"><path d="M100 64V44M100 64l14 8"/><path d="M100 39v1M125 64h-1M100 89v-1M75 64h1"/></g><path d="M76 108h48v54H76z" fill="#2a1409"/><path d="M100 108v34" stroke="#eec24a" stroke-width="4"/><circle cx="100" cy="146" r="11" fill="#eec24a"/>',
+table:'<path d="M34 92l24-14h84l24 14-24 14H58z" fill="#b8733a"/><path d="M34 92v10l24 14h84l24-14V92l-24 14H58z" fill="#8c4f22"/><path d="M52 112q-14 34 0 74h12q-8-40 6-70zM148 112q14 34 0 74h-12q8-40-6-70z" fill="#a2602c"/><path d="M58 160h84v8H58z" fill="#8c4f22"/><path d="M80 78q0-16 20-16t20 16z" fill="#fbfaf4"/><ellipse cx="100" cy="88" rx="30" ry="7" fill="#a2602c"/>',
+ring:'<g fill="none" stroke-width="20"><ellipse cx="82" cy="132" rx="42" ry="42" stroke="#7fc4a0"/><ellipse cx="124" cy="138" rx="38" ry="38" stroke="#a7dcbf"/></g><path d="M52 116a34 34 0 0 1 24-18M100 116a30 30 0 0 1 20-12" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 182h122v8H40z" fill="#b04a7c"/>',
+pin:'<path d="M30 168L142 66l8 8L38 178z" fill="#c9cfdb"/><path d="M34 174L150 74l-4-4L30 168z" fill="#98a1b4"/><circle cx="152" cy="62" r="24" fill="#dfe4ee"/><g fill="#d8344a"><circle cx="152" cy="50" r="7"/><circle cx="163" cy="58" r="7"/><circle cx="159" cy="71" r="7"/><circle cx="145" cy="71" r="7"/><circle cx="141" cy="58" r="7"/></g><circle cx="152" cy="62" r="6" fill="#f4c542"/><path d="M34 182h132v8H34z" fill="#34507e"/>',
+charm:'<path d="M100 10v22" stroke="#d8344a" stroke-width="6"/><path d="M100 28l16 14-16 14-16-14z" fill="#d8344a"/><path d="M100 78Q54 34 50 70q-2 28 50 22 52 6 50-22-4-36-50 8z" fill="#eec24a"/><path d="M100 84Q70 60 64 74q0 14 36 12 36 2 36-12-6-14-36 10z" fill="#7fc4a0"/><path d="M76 98v14M100 96v14M124 98v14" stroke="#d8344a" stroke-width="5"/><path d="M68 112h16l5 74H63zM92 110h16l5 76H87zM116 112h16l5 74h-26z" fill="#d8344a"/><path d="M76 118v66M100 116v68M124 118v66" stroke="#a31d33" stroke-width="3"/>'};
+const TEXT=[['밑바닥',['굽이 고르게 닳았어요','도장이 또렷해요','흙과 나무가 오래됐어요'],['새 접착제가 보여요','기계로 깎은 자국이에요','닳은 척 사포질했어요']],['겉면',['때가 자연스러워요','잔금이 제멋대로예요','색이 은은하게 바랬어요'],['얼룩을 칠해 만들었어요','무늬가 똑같이 되풀이돼요','색이 지나치게 선명해요']],['내력',['옛 주인 이름이 있어요','오래된 사진에 나와요','박물관 기록이 있어요'],['주인이 말을 자꾸 바꿔요','서류 날짜가 안 맞아요','어디서 났는지 몰라요']]];
+const RV={expert:['감정사','#9ee0c4'],fan:['수집가','#ffb0a6'],bluff:['허세꾼','#f4ec6a']};
+const fig=(k,on)=>`<svg viewBox="0 0 60 72" aria-hidden="true">${on?`<path d="M46 34V16" stroke="#f0c9a0" stroke-width="7" stroke-linecap="round"/><circle cx="46" cy="11" r="11" fill="#ff5747" stroke="#271c3d" stroke-width="2"/>`:''}<path d="M4 72q0-26 23-26t23 26z" fill="${RV[k][1]}" stroke="#271c3d" stroke-width="1.500"/><circle cx="27" cy="31" r="15" fill="#f0c9a0"/>${k==='expert'?'<path d="M12 28q0-16 15-16t15 16q-15-6-30 0z" fill="#8b8590"/><circle cx="33" cy="32" r="6.500" fill="#fff" stroke="#271c3d" stroke-width="2.500"/><circle cx="33" cy="32" r="2"/><circle cx="21" cy="32" r="2"/><path d="M22 40h9" stroke="#271c3d" stroke-width="2"/>':k==='fan'?'<path d="M10 40Q6 10 27 12t17 28q-3-16-17-18-12 4-17 18z" fill="#5a2338"/><circle cx="21" cy="32" r="2"/><circle cx="33" cy="32" r="2"/><path d="M22 38q5 4 10 0" stroke="#271c3d" stroke-width="2" fill="none"/>':'<path d="M9 22h36M15 22V6h24v16z" fill="#271c3d" stroke="#6b5a90" stroke-width="2.500"/><circle cx="21" cy="30" r="2"/><circle cx="33" cy="30" r="2"/><path d="M27 37q-7-4-11 2 6 3 11 0 5 3 11 0-4-6-11-2z" fill="#271c3d"/>'}</svg>`;
+let G=null,B=null,st='bid',busy=false,note='';
+const N=()=>G.N,Lt=()=>N().lots[G.i];
+function begin(){G={n:0,i:0,cash:100,N:night(0),tx:0,buy:0};enter();intro()}
+function enter(){$('#start').hidden=true;$('#play').hidden=false;setup()}
+function setup(){st='ready';B=null;busy=false;G.pick=G.pick&&G.pick.i===G.i&&G.pick.n===G.n?G.pick:{i:G.i,n:G.n,t:[rint(3),rint(3),rint(3)]};note=`시작 값 ${Lt().start}만 원`;save('game',G);draw()}
+function draw(){const l=Lt(),it=ITEM[l.it],done=st==='done';
+  $('#cash').innerHTML=`<b>${G.cash}</b>만 원, 목표 ${NIGHT[G.n].goal}<br>${G.n+1}번째 밤, 물건 ${G.i+1}/5`;
+  $('#pic').innerHTML=`<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${it[0]}"><path d="M130 0h140l70 260H60z" fill="#fff" opacity=".35"/><path d="M112 206h176v54H112z" fill="#fff"/><path d="M250 206h38v54h-38z" fill="#b3a9d2"/><path d="M102 196h196v12H102z" fill="#f4f1fb"/><g transform="translate(100 6)">${ART[it[2]]}</g></svg>${done?`<div class="stamp ${l.real?'r':'f'}">${l.real?'진품':'가품'} ${l.val}만 원</div>`:''}`;
+  $('#nm').innerHTML=`<h2>${it[0]}</h2><span>${KIND[it[1]]}, 진품이면 <b>${l.lo}~${l.hi}만 원</b></span>`;
+  $('#cl').innerHTML=l.cl.map((g,j)=>l.seen[j]||done?`<button class="${g?'good':'bad'}" disabled><b>${TEXT[j][0]} ${g?'○':'✕'}</b>${TEXT[j][g?1:2][G.pick.t[j]]}</button>`:`<button class="hid" data-j="${j}" ${N().glass?'':'disabled'}><b>${TEXT[j][0]}</b>${N().glass?`돋보기로 보기`:'돋보기 없음'}<br>${N().glass}번 남음</button>`).join('');
+  $$('#cl [data-j]').forEach(b=>b.onclick=()=>{if(busy)return;N().glass--;l.seen[b.dataset.j]=true;tone(880,0,.12,'sine',.1);tone(1175,.08,.2,'sine',.08);vib(12);save('game',G);draw()});
+  $('#riv').innerHTML=N().riv.map((r,k)=>{const on=B&&B.high===k,out=B&&B.out[k];return`<div class="${on?'on':out?'out':''}">${fig(r.k,on)}<span><b>${RV[r.k][0]}</b>${r.cash}만 원<br>${on?'불렀어요':out?'빠졌어요':r.k==='fan'?KIND[N().fav]+' 좋아함':r.k==='expert'?'값을 알아봄':'기분대로'}</span></div>`}).join('');
+  $('#pr').innerHTML=`<strong>${B&&B.price||l.start}<small>만 원</small></strong><p>${note}</p>`;
+  const a=$('#act');
+  if(st==='ready')a.innerHTML='<button class="btn one" id="b0">경매 시작</button>';
+  else if(done)a.innerHTML=`<button class="btn one" id="b3">${G.i<4?'다음 물건':'오늘 밤 결산'}</button>`;
+  else{const nx=ask(N(),B),mine=B.high===3;a.innerHTML=`<button class="btn" id="b1" ${busy||mine||nx>G.cash?'disabled':''}>${nx>G.cash?'돈이 모자라요':nx+'만 원 부르기'}</button><button class="btn o" id="b2" ${busy||mine?'disabled':''}>빠지기</button>`}
+  if($('#b0'))$('#b0').onclick=()=>{B=open(N(),G.i);st='bid';knock(1);crowd()};
+  if($('#b1'))$('#b1').onclick=()=>{if(busy)return;B.price=ask(N(),B);B.high=3;note='내가 불렀어요. 다른 사람 있나요?';tone(520,0,.1,'triangle',.12);vib(15);crowd()};
+  if($('#b2'))$('#b2').onclick=()=>{if(busy)return;B.me=false;B.pass=true;note='나는 빠졌어요.';crowd()};
+  if($('#b3'))$('#b3').onclick=()=>{if(G.i<4){G.i++;setup()}else settle()}}
+const knock=n=>{for(let i=0;i<n;i++){hiss(.08,.9,900,i*.22,2);tone(210,i*.22,.1,'square',.1,120)}};
+/* 경쟁자 차례. 화면을 떠나면 이어지는 일을 멈춘다 */
+let tk=0;function crowd(){busy=true;draw();const id=++tk;setTimeout(()=>{if(id!==tk)return;const h=B.high,r=rival(N(),B);
+  if(r>=0){note=`${josa(RV[N().riv[r].k][0],'이','가')} ${B.price}만 원을 불렀어요.`;tone(400-r*50,0,.09,'triangle',.1);if(B.pass)return crowd();busy=false;draw();return}
+  if(h===3||B.pass||h<0&&B.pass)return sold();
+  if(h<0){note='아무도 안 부르네요. 시작 값에 가져갈 수 있어요.'}else note=`${RV[N().riv[h].k][0]} 말고는 다 빠졌어요.`;busy=false;draw()},RM?250:B.pass?380:620)}
+function sold(){const l=Lt(),h=B.high;busy=false;st='done';knock(3);
+  if(h===3){const d=l.val-B.price;G.cash+=d;G.buy++;if(d>0)G.tx++;note=d>=0?`${B.price}만 원에 사서 <b>${d}만 원</b> 벌었어요.`:`${B.price}만 원에 사서 <b>${-d}만 원</b> 잃었어요.`;vib(d>=0?'yay':'no');setTimeout(()=>d>=0?[659,784,988].forEach((f,i)=>tone(f,i*.09,.25,'triangle',.11)):tone(200,0,.4,'triangle',.13,110),700)}
+  else if(h<0)note='아무도 사지 않았어요.';
+  else{N().riv[h].cash-=B.price;note=`${josa(RV[N().riv[h].k][0],'이','가')} ${B.price}만 원에 샀어요.`}
+  G.done=true;draw();const s=JSON.parse(JSON.stringify(G));if(s.i<4){s.i++;s.done=false;save('game',s)}else{s.settle=true;save('game',s)}}
+function settle(){const n=G.n,g=NIGHT[n].goal;if(G.cash<g||n===2){const win=G.cash>=g,b=load('best',0);save('game',null);if(win)save('best',Math.max(b,G.cash));save('night',Math.max(load('night',0),win?3:n));win?[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.4,'triangle',.12)):[330,277,220].forEach((f,i)=>tone(f,i*.2,.4,'triangle',.12));vib(win?'win':'lose');
+    dlg(win?`<h2>사흘 밤의 승자</h2><p>${G.cash}만 원을 들고 경매장을 나왔어요. ${G.cash>b?'최고 기록이에요!':`최고 기록은 ${b}만 원이에요.`}</p><p>물건 ${G.buy}개를 사서 ${G.tx}개로 돈을 벌었어요.</p><div class="row"><button class="btn" id="re">다시 하기</button><button class="btn o" id="ho">처음 화면</button></div>`:`<h2>목표에 못 미쳤어요</h2><p>${n+1}번째 밤 목표는 ${g}만 원, 지금 돈은 ${G.cash}만 원이에요.</p><p>감정사가 오래 버티는 물건은 진품이에요. 감정사가 시작하자마자 빠지면 조심하세요.</p><div class="row"><button class="btn" id="re">다시 하기</button><button class="btn o" id="ho">처음 화면</button></div>`,{re:begin,ho:home},1);return}
+  G.n++;G.i=0;G.N=night(G.n);G.settle=false;setup();vib('yay');intro()}
+function intro(){const n=G.n;dlg(`<h2>${['첫째','둘째','마지막'][n]} 밤</h2><p>오늘 밤이 끝날 때 <b>${NIGHT[n].goal}만 원</b> 이상 있어야 해요. 지금은 ${G.cash}만 원이에요.</p><p>물건은 다섯 개, 돋보기는 다섯 번. 오늘 수집가는 <b>${KIND[N().fav]}</b>에 돈을 아끼지 않아요.</p>${n?'<p>물건값이 더 커졌어요. 경쟁자들도 돈을 새로 채워 왔어요.</p>':'<p>안 사도 괜찮아요. 확실한 물건만 노리세요.</p>'}<button class="btn" id="ok">자리에 앉기</button>`,{ok:0})}
+$('#help').onclick=()=>dlg(`<h2>경매 요령</h2><p><b>단서</b>는 100번 가운데 85번쯤 맞아요. ○가 많을수록 진품일 가능성이 커요.</p><p><b>감정사</b>는 진짜 값을 알고 그보다 싸게만 사요. <b>수집가</b>는 좋아하는 물건이면 가품이라도 비싸게 불러요. <b>허세꾼</b>은 그날 기분대로예요.</p><p>경쟁자의 돈도 줄어들어요. 앞에서 비싸게 사게 두면 뒤가 쉬워져요.</p><button class="btn" id="ok">알겠어요</button>`,{ok:0});
+$('#quit').onclick=home;
+function home(){tk++;busy=false;$('#play').hidden=true;$('#start').hidden=false;const s=load('game',null),b=load('best',0);$('#go').textContent=s?`${s.n+1}번째 밤 이어 하기`:'경매장 들어가기';$('#rec').textContent=b?`최고 기록 ${b}만 원`:load('night',0)?`${load('night',0)}번째 밤까지 넘겼어요`:'100만 원을 들고 시작해요.'}
+$('#go').onclick=()=>{const s=load('game',null);if(s&&s.N){G=s;if(s.settle){$('#start').hidden=true;$('#play').hidden=false;st='done';B=null;note='';draw();settle()}else enter()}else begin()};
+$('#cover').innerHTML=`<path d="M24 150h110v80H24zM146 120h110v110H146zM268 166h110v64H268z" fill="#fff"/><path d="M112 150h22v80h-22zM234 120h22v110h-22zM356 166h22v64h-22z" fill="#b3a9d2"/>`+[['bottle',22,34,.6],['tiger',144,2,.62],['jar',266,50,.61]].map(([k,x,y,s])=>`<g transform="translate(${x-4} ${y}) scale(${s})">${ART[k]}</g>`).join('');
+home();
+</script>
+</body>
+</html>
