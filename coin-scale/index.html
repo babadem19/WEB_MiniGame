@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>환전상의 저울</title>
+<meta name="description" content="정해진 횟수만 저울질해서 주머니 속 가짜 금화를 가려내는 추리 퍼즐">
+<meta name="theme-color" content="#f2e6c9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2e6c9'/%3E%3Cpath d='M16 5v21M9 27h14M5 9l22 0M5 9l-3 9h7zM27 9l-3 9h6z' fill='none' stroke='%23174a43' stroke-width='2.500'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Diphylleia&family=Gothic+A1:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* 장부 종이 바탕에 녹청 저울과 금화 */
+:root{--pp:#f2e6c9;--p2:#e4d2a6;--ink:#1c2b28;--gr:#174a43;--g2:#2d7a6c;--rd:#b8341f;--gd:#e2a72e;--b:'Diphylleia','Nanum Myeongjo',serif;--t:'Gothic A1','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--pp);color:var(--ink);font:600 16px/1.5 var(--t)}
+button:focus-visible{outline:3px solid var(--rd);outline-offset:2px}
+.btn{min-height:50px;padding:4px 20px;background:var(--gr);color:var(--pp);font:400 20px/1.2 var(--b);border-radius:3px}.btn.o{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px currentColor}.btn:active{transform:translateY(2px)}.btn:disabled{opacity:.35;cursor:default}
+#start{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto minmax(180px,1fr) auto;max-width:640px;margin:0 auto;padding:18px 18px 10px}
+h1{font:400 clamp(54px,16.500vw,92px)/1 var(--b);letter-spacing:-.05em}h1+p{margin-top:8px;max-width:27em}
+#cover{width:100%;height:100%;min-height:0}
+.st{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.st button{height:50px;border:1.5px solid var(--ink);border-radius:3px;font:400 21px/1 var(--b)}.st .dn{background:var(--gd)}.st .cur{background:var(--gr);color:var(--pp)}.st button:disabled{opacity:.32;cursor:default}
+.foot{display:flex;align-items:center;gap:4px;margin-top:8px}.foot .btn{flex:1}
+#play{height:100vh;height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);max-width:640px;margin:0 auto}
+.bar{display:flex;align-items:center;padding:2px 2px 2px 14px;border-bottom:1.5px solid var(--ink)}.bar p{flex:1;font:400 21px/1.15 var(--b)}
+#sc{position:relative;min-height:0}#sv{position:absolute;inset:0;width:100%;height:100%}#sv text{font-family:var(--t);font-weight:800}.pan,.pc{cursor:pointer}#ar,#pl,#pr{transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+.pn{padding:4px 14px 12px;display:grid;gap:8px}
+#q{font-size:15px;line-height:1.45}#q b{font-weight:800;color:var(--rd)}
+#lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;min-height:22px;line-height:1.4}#lg li{border-bottom:1px solid var(--g2)}#lg b{color:var(--rd);padding:0 3px}
+#ty{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;justify-items:center}#ty button{width:52px;height:52px;border-radius:50%}#ty svg{width:52px;height:52px}#ty .aw{opacity:.16}#ty .pk{box-shadow:0 0 0 3px var(--rd)}
+.ac{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-aspect-ratio:1/1){#start{max-width:none;grid-template:auto 1fr/1.1fr 1fr;column-gap:24px;align-content:center;padding:14px 24px}#start .hd{grid-column:2;align-self:end}#cover{grid-row:1/3;grid-column:1;height:calc(100vh - 28px)}#start .bt{grid-column:2;align-self:start;padding-top:12px;max-width:460px}#play{max-width:none;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(360px,42%)}#sc{grid-row:1/3}.pn{align-content:center;border-left:1.5px solid var(--ink)}.bar{border-left:1.5px solid var(--ink)}}
+@media(max-height:430px){h1{font-size:52px}.st button{height:44px}#start .bt{padding-top:6px}#start p{font-size:15px;line-height:1.4}#ty button,#ty svg{width:46px;height:46px}.pn{gap:5px;padding:4px 12px}.btn{min-height:46px}#q{font-size:14px;line-height:1.35}}
+dialog{border:1.5px solid var(--ink);border-radius:3px;padding:22px;background:var(--pp);color:var(--ink);width:min(93vw,410px);max-height:92vh;overflow:auto;box-shadow:8px 8px 0 var(--gr)}dialog::backdrop{background:rgba(23,50,45,.6)}
+dialog h2{font:400 33px/1.2 var(--b);margin-bottom:10px}dialog p{margin-bottom:10px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<section id="start">
+  <div class="hd"><h1>환전상의<br>저울</h1><p>주머니마다 가짜 금화가 섞여 있어요. 무게가 다른 닢을 정해진 저울질 안에 가려내세요.</p></div>
+  <svg id="cover" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+  <div class="bt"><div class="st" id="st"></div><div class="foot"><button class="btn" id="end">끝없는 손님</button><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div><p id="rec"></p></div>
+</section>
+<main id="play" hidden>
+  <header class="bar"><p id="ti"></p><button class="ic qm" id="help"></button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></header>
+  <div id="sc"><svg id="sv" viewBox="0 0 400 300"></svg></div>
+  <div class="pn"><p id="q" aria-live="polite"></p><ul id="lg"></ul><div id="ty"></div><div class="ac"><button class="btn" id="go"></button><button class="btn o" id="an"></button></div></div>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='coin-scale-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='coin-scale',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/* 주머니: n 닢 수, t 종류(h 무거운 가짜 하나, u 방향을 모르는 하나, 2 무거운 가짜 둘), z 가짜가 없을 수도, w 저울질 수, f 첫 저울질에 올릴 수 */
+const ST=[{n:3,t:'h',w:1,f:1},{n:6,t:'h',w:2,f:2},{n:9,t:'h',w:2,f:3},{n:8,t:'h',z:1,w:2,f:3},{n:4,t:'u',w:3,f:1},{n:5,t:'2',w:3,f:1},{n:12,t:'h',w:3,f:4},{n:8,t:'u',w:3,f:2},{n:6,t:'2',w:3,f:1},{n:10,t:'u',w:3,f:3},{n:7,t:'2',w:3,f:2},{n:12,t:'u',z:1,w:3,f:4}],
+ PL=[[1,2,3,4],[2,3,4,5,6],[3,5,6,7,8],[6,7,8,9,10],[8,9,10,11,11]];
+function hyps(s){const H=[];if(s.z)H.push([]);if(s.t==='2')for(let i=0;i<s.n;i++)for(let j=i+1;j<s.n;j++)H.push([[i,1],[j,1]]);else for(let i=0;i<s.n;i++){H.push([[i,1]]);if(s.t==='u')H.push([[i,-1]])}return H}
+const lean=(h,L,R)=>Math.sign(h.reduce((a,[c,s])=>a+(L.includes(c)?s:R.includes(c)?-s:0),0));
+/* 저울은 가장 많은 경우가 남는 쪽으로 기운다. 운으로는 못 맞힌다 */
+function weigh(H,L,R){const G={'-1':[],0:[],1:[]};for(const h of H)G[lean(h,L,R)].push(h);let b=0;for(const k of[1,-1])if(G[k].length>G[b].length)b=k;return{r:b,H:G[b]}}
+const mark=(H,c)=>{const s=new Set();for(const h of H)for(const[x,v]of h)if(x===c)s.add(v);return s.size===2?'?':s.has(1)?'h':s.has(-1)?'l':'ok'};
+const G='stroke="#1c2b28" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"';
+/* 금화: 위쪽 표시는 지금까지 밝혀진 것 */
+const coin=(c,m='?')=>{const f=m==='ok'?['#d9cfb4','#c3b68f']:['#f0bf45','#c98a1c'];return`<circle cy="3" r="21" fill="#8a5a10"/><circle r="21" fill="${f[1]}" ${G}/><circle r="16" fill="${f[0]}"/><text y="${m==='?'?7:3}" text-anchor="middle" font-size="18" fill="#1c2b28">${c+1}</text>${m==='ok'?`<path d="M-5 9l4 4 7-8" fill="none" stroke="#2d7a6c" stroke-width="3"/>`:m==='h'?'<path d="M-6 6h12l-6 8z" fill="#b8341f"/>':m==='l'?'<path d="M-6 14h12l-6-8z" fill="#1f5fae"/>':''}`};
+/* 저울 그림: 팔 끝은 (±118, 0) */
+function scale(L,R,tilt,hi,H,cv){const a=tilt*7,dy=Math.sin(a*Math.PI/180)*118,mk=c=>H?mark(H,c):'?',P=(X,s)=>`<path d="M0 0L-66 96M0 0L66 96" ${G} fill="none" stroke-width="2"/><ellipse cy="146" rx="78" ry="10" fill="#1c2b28" opacity=".001"/><path d="M-78 98h156q-10 32-78 32t-78-32z" fill="${hi===s?'#2d7a6c':'#174a43'}" ${G}/>${X.map((c,i)=>{const w=Math.min(3,X.length-(i/3|0)*3);return`<g class="pc" data-c="${c}" transform="translate(${(i%3-(w-1)/2)*48} ${76-(i/3|0)*43})">${coin(c,mk(c))}</g>`}).join('')}${hi===s?'<path d="M-15 158h30L0 138z" fill="#b8341f"/>':''}`;
+ return`<path d="M193 58h14l6 196h-26z" fill="#2d7a6c" ${G}/><path d="M130 284q0-30 70-30t70 30z" fill="#174a43" ${G}/><g transform="translate(200 56)"><g id="ar" style="transform:rotate(${a}deg)"><path d="M-122-5Q0-26 122-5v9Q0-6-122 4z" fill="#e2a72e" ${G}/><path d="M0-8v34" stroke="#b8341f" stroke-width="4" stroke-linecap="round"/></g><circle r="11" fill="#e2a72e" ${G}/><path d="M-12-22q12-18 24 0z" fill="#e2a72e" ${G}/></g>
+ <g id="pl" style="transform:translate(82px,${56-dy}px)"><g class="pan" data-p="0" ${cv?'':'role="button" tabindex="0" aria-label="왼쪽 접시"'}><path d="M-80-6H80v170H-80z" fill="transparent"/></g>${P(L,0)}</g><g id="pr" style="transform:translate(318px,${56+dy}px)"><g class="pan" data-p="1" ${cv?'':'role="button" tabindex="0" aria-label="오른쪽 접시"'}><path d="M-80-6H80v170H-80z" fill="transparent"/></g>${P(R,1)}</g>`}
+let g=null,act=0,guess=false,pk=[],busy=false,tk=0,fails={};
+const S=()=>ST[g.k],live=()=>g.w>0;
+const kind=s=>`금화 ${s.n}닢, ${s.t==='2'?'무거운 가짜가 <b>둘</b>':s.t==='h'?`${s.z?'무거운 가짜가 <b>하나 있거나 없어요</b>':'무거운 가짜가 <b>하나</b>'}`:`무겁거나 가벼운 가짜가 ${s.z?'<b>하나 있거나 없어요</b>':'<b>하나</b>'}`}${s.z?'':'예요'}.`.replace('둘</b>예요','둘</b>이에요');
+function paint(t=0){const s=S();$('#ti').textContent=g.e?`손님 ${g.e}번째`:`주머니 ${g.k+1}`;$('#sv').innerHTML=scale(g.L,g.R,t,guess||!g.w||busy?-1:act,g.H);
+ $$('#sv .pan').forEach(e=>e.onclick=()=>{if(busy)return;act=+e.dataset.p;tone(420,0,.05,'sine',.07);paint()});$$('#sv .pc').forEach(e=>e.onclick=()=>take(+e.dataset.c));
+ $('#q').innerHTML=guess?(s.t==='2'?'가짜 두 닢을 고르세요.':'가짜라고 생각하는 금화를 고르세요.'):kind(s)+(g.w?` 저울질은 <b>${g.w}번</b> 남았어요.`:' 이제 가짜를 짚어 주세요.');
+ $('#lg').innerHTML=g.log.map(([L,R,r])=>`<li>${L.map(c=>c+1).join(' ')}<b>${r>0?'무거움 ＞':r<0?'＜ 무거움':'＝'}</b>${R.map(c=>c+1).join(' ')}</li>`).join('')||'<li>아직 저울질하지 않았어요</li>';
+ $('#ty').innerHTML=[...Array(s.n)].map((_,c)=>{const on=g.L.includes(c)||g.R.includes(c),m=mark(g.H,c);return`<button data-c="${c}" class="${on&&!guess?'aw':''} ${pk.includes(c)?'pk':''}" aria-label="금화 ${c+1}${{ok:', 진짜',h:', 무거울 수 있음',l:', 가벼울 수 있음','?':''}[m]}"><svg viewBox="-24 -23 48 48">${coin(c,m)}</svg></button>`}).join('');$$('#ty button').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;guess?choose(c):take(c)});
+ $('#go').textContent=guess?(s.z?'모두 진짜예요':'저울로 돌아가기'):'저울질하기';$('#go').disabled=busy||(!guess&&(!g.w||!g.L.length&&!g.R.length));$('#an').textContent=guess?(s.z&&g.w?'저울로 돌아가기':'그만 고르기'):'가짜 짚기';$('#an').disabled=busy||guess&&!s.z;$('#an').style.visibility=guess&&!s.z?'hidden':''}
+const keep=()=>save('game',g&&!g.over?g:null);
+function take(c){if(busy||guess||!g.w)return;for(const X of[g.L,g.R]){const i=X.indexOf(c);if(i>=0){X.splice(i,1);tone(520,0,.05,'triangle',.09,400);paint();keep();return}}const X=act?g.R:g.L;if(X.length>=6)return;X.push(c);tone(1250,0,.07,'triangle',.08);tone(1870,.02,.09,'sine',.05);vib(5);paint();keep()}
+$('#go').onclick=()=>{if(busy)return;if(guess){if(S().z)return answer([]);guess=false;pk=[];return paint()}if(!g.w)return;
+ if(g.L.length!==g.R.length){tone(200,0,.15,'square',.06);$('#q').innerHTML='양쪽에 <b>같은 수</b>를 올려야 견줄 수 있어요.';return}
+ const r=weigh(g.H,g.L,g.R);busy=true;g.w--;g.log.push([[...g.L],[...g.R],r.r]);g.H=r.H;const t=-r.r;hiss(.25,.12,500);$('#go').disabled=$('#an').disabled=true;const dy=Math.sin(t*7*Math.PI/180)*118;$('#ar').style.transform=`rotate(${t*7}deg)`;$('#pl').style.transform=`translate(82px,${56-dy}px)`;$('#pr').style.transform=`translate(318px,${56+dy}px)`;tone(r.r?240:520,.35,.25,'triangle',.12);r.r||tone(660,.45,.25,'triangle',.1);vib(12);
+ const id=tk;setTimeout(()=>{if(id!==tk)return;paint(t);const m=r.r>0?'왼쪽이 무거워요':r.r<0?'오른쪽이 무거워요':'양쪽이 같아요';$('#q').innerHTML=`<b>${m}.</b> 남은 저울질 ${g.w}번`},RM?60:800);setTimeout(()=>{if(id!==tk)return;busy=false;g.L=[];g.R=[];keep();if(!g.w)guess=true;paint();if(!g.w)$('#q').innerHTML=S().t==='2'?'저울질이 끝났어요. 가짜 <b>두 닢</b>을 고르세요.':'저울질이 끝났어요. <b>가짜</b>를 고르세요.'},RM?120:1900)};
+$('#an').onclick=()=>{if(busy)return;if(guess){if(!g.w)return;guess=false;pk=[]}else{guess=true;g.L=[];g.R=[]}paint()};
+function choose(c){const s=S();if(s.t==='2'){pk=pk.includes(c)?pk.filter(x=>x!==c):[...pk,c];tone(700,0,.05,'sine',.08);paint();if(pk.length===2)answer(pk.map(x=>[x,1]).sort((a,b)=>a[0]-b[0]));return}pk=[c];paint();if(s.t==='h')return answer([[c,1]]);
+ dlg(`<h2>금화 ${c+1}</h2><p>이 가짜는 진짜보다 어떤가요?</p><div class="row"><button class="btn" id="hv">무거워요</button><button class="btn" id="lt">가벼워요</button><button class="btn o" id="no">다시 고르기</button></div>`,{hv:()=>answer([[c,1]]),lt:()=>answer([[c,-1]]),no:()=>{pk=[];paint()}})}
+const tell=h=>h.length?h.map(([c,s])=>`${c+1}번`).join('과 ')+(h.length>1?'이 무거운 가짜':h[0][1]>0?'이 무거운 가짜':'이 가벼운 가짜'):'모두 진짜';
+function answer(A){const key=JSON.stringify(A),o=g.H.filter(h=>JSON.stringify(h)!==key),ok=!o.length&&g.H.length===1,s=S();busy=true;g.over=1;keep();vib(ok?'win':'lose');(ok?[587,740,880,1175]:[330,277,220]).forEach((f,i)=>tone(f,.05+i*.12,.32,'triangle',.12));const id=tk,E=g.e;
+ if(ok){if(E){save('best',Math.max(load('best',0),E))}else{const D=load('done',[]);if(!D.includes(g.k))D.push(g.k);save('done',D)}}else if(!E)fails[g.k]=(fails[g.k]||0)+1;
+ const why=ok?`맞아요. ${tell(A)}예요.${g.w?` 저울질도 ${g.w}번 남겼어요.`:''}`:`${pick(o)&&tell(o[0])}일 수도 있어요. ${g.H.length>1?`아직 가능한 경우가 ${g.H.length}가지 남아 있었어요. 저울은 늘 가장 불리하게 기울어서 찍어서는 맞힐 수 없어요.`:'표시를 다시 살펴보세요.'}`,tip=!ok&&!E&&fails[g.k]>1?`<p>귀띔: 처음에는 양쪽에 ${s.f}닢씩 올려 보세요.</p>`:'';
+ setTimeout(()=>{if(id!==tk)return;const last=!E&&ok&&g.k===ST.length-1;dlg(`<h2>${ok?(last?'으뜸 환전상':'가려냈어요!'):'아직 몰라요'}</h2><p>${why}</p>${tip}${E?`<p>이번 손님 ${ok?E:E-1}명, 가장 많을 때 ${load('best',0)}명이에요.</p>`:''}${last?'<p>열두 주머니를 모두 살폈어요. 끝없는 손님에 도전해 보세요.</p>':''}<div class="row">${ok&&!last?`<button class="btn" id="nx">${E?'다음 손님':'다음 주머니'}</button>`:''}${E&&ok?'':`<button class="btn ${ok?'o':''}" id="re">${E?'첫 손님부터':'다시 하기'}</button>`}<button class="btn o" id="ho">처음 화면</button></div>`,{...(ok&&!last?{nx:()=>E?guest(E+1):begin(g.k+1)}:{}),...(E&&ok?{}:{re:()=>E?guest(1):begin(g.k)}),ho:home},1);if(E&&ok)save('game',null)},RM?60:500)}
+const mk=(k,e=0)=>({k,e,w:ST[k].w,H:hyps(ST[k]),L:[],R:[],log:[]});
+function guest(e){show(mk(pick(PL[Math.min(PL.length-1,(e-1)/3|0)]),e))}
+function begin(k){show(mk(k))}
+function show(x){g=x;tk++;busy=false;guess=!g.w;pk=[];act=0;$('#start').hidden=true;$('#play').hidden=false;paint();keep()}
+$('#help').onclick=()=>dlg(`<h2>저울질 요령</h2><p>금화를 누르면 붉은 화살표가 있는 접시에 올라가요. 다른 접시를 누르면 화살표가 옮겨 가요. 양쪽에 같은 수를 올리고 저울질하세요.</p><p>붉은 ▼는 무거울 수 있는 닢, 푸른 ▲는 가벼울 수 있는 닢, 풀빛 표시는 진짜로 밝혀진 닢이에요.</p><p>저울은 언제나 가장 불리하게 기울어요. 한 가지 경우만 남을 때까지 좁혀야 맞힐 수 있어요.</p><div class="row"><button class="btn" id="ok">알겠어요</button>${g&&!g.e?'<button class="btn o" id="rs">주머니 처음부터</button>':''}</div>`,{ok:0,...(g&&!g.e?{rs:()=>begin(g.k)}:{})});
+$('#quit').onclick=home;
+$('#end').onclick=()=>{const s=load('game',null);s&&s.e?show(s):guest(1)};
+function home(){tk++;busy=false;$('#play').hidden=true;$('#start').hidden=false;const D=load('done',[]),s=load('game',null),B=load('best',0),nx=ST.findIndex((_,i)=>!D.includes(i));$('#st').innerHTML=ST.map((_,i)=>`<button data-k="${i}" class="${i===nx?'cur':D.includes(i)?'dn':''}" ${i>D.length+1?'disabled':''} aria-label="주머니 ${i+1}">${i+1}</button>`).join('');$$('#st button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;s&&!s.e&&s.k===k?show(s):begin(k)});$('#end').textContent=s&&s.e?`손님 ${s.e}번째 이어서`:'끝없는 손님';$('#rec').textContent=`주머니 ${D.length}/12, 끝없는 손님 기록 ${B}명`}
+$('#cover').innerHTML=scale([0,1,2],[3,4],-1,-1,null,1);
+home();
+</script>
+</body>
+</html>
