@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>옹기 술도가</title>
+<meta name="description" content="독마다 술을 담가 제때 익혀 파는 한 해짜리 경영 게임">
+<meta name="theme-color" content="#d8653a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d8653a'/%3E%3Cpath d='M9 7h14v3q6 5 5 11-2 7-12 7T4 21q-1-6 5-11z' fill='%233d211b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+And+White+Picture&family=Gothic+A1:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* 황토 마당, 짙은 옹기, 누룩빛 글씨 */
+:root{--cl:#d8653a;--c2:#c4532b;--br:#3d211b;--cr:#fdeccb;--gn:#4f7a3a;--f:'Gothic A1','Apple SD Gothic Neo',sans-serif;--h:'Black And White Picture','Nanum Brush Script',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--cl);color:var(--br);font:500 16px/1.45 var(--f);overflow:hidden;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid var(--cr);outline-offset:2px}
+.ic{color:var(--br)}
+#start,#play{height:100vh;height:100dvh;display:grid}
+#start{position:relative;grid-template-rows:auto 1fr auto;padding:22px 22px 18px;overflow:hidden}#cv{position:absolute;inset:0;width:100%;height:100%}#start>*:not(#cv){position:relative}
+h1{font:400 clamp(76px,24vw,150px)/1.02 var(--h);color:var(--cr)}#start p{font-size:17px}h1+p{max-width:15em;margin-top:10px}
+.go{display:block;width:100%;max-width:380px;height:58px;background:var(--br);color:var(--cr);font:800 19px var(--f);border-radius:30px}
+.sub{display:flex;align-items:center;max-width:380px;margin-top:6px}.sub p{margin-right:auto}.tx{height:46px;padding:0 6px;color:inherit;text-decoration:underline;text-underline-offset:5px;font-size:16px}
+#play{grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr)}
+.bar{display:flex;align-items:center;padding:2px 2px 0 16px}.bar b{flex:1;font:800 21px var(--f);white-space:nowrap}
+#ye{padding:0 14px}#ye svg{display:block;width:100%;height:46px}
+#od{padding:4px 14px 6px;min-height:142px;display:grid;align-content:start;gap:5px}#od button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;min-height:44px;padding:0 12px;background:var(--cr);border-radius:4px;text-align:left;font-size:15px;line-height:1.2}#od button.rd{box-shadow:inset 6px 0 0 var(--gn)}#od b{font-weight:800}#od .lt{color:#b3261e}#od p{padding:10px 2px;font-size:15px}
+#jr{min-height:0;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:4px;padding:6px 8px;background:var(--c2)}#jr button{min-height:0;display:grid;grid-template-rows:minmax(0,150px) auto;align-content:center;justify-items:center;text-align:center;font-size:14px;line-height:1.2;font-weight:500;color:var(--cr);padding:2px 0 4px}#jr svg{height:100%;width:100%;min-height:0}#jr b{font-weight:800;font-size:15px;display:block}
+.bub{animation:bub 1.5s infinite;transform-box:fill-box}@keyframes bub{50%{transform:translateY(-5px)}}.rdy{animation:rdy .8s infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes rdy{to{transform:scale(1.04,.97)}}
+.bt{padding:8px 14px 16px;background:var(--c2);display:flex;gap:10px;align-items:center}#ms{flex:1;color:var(--cr);font-size:15px;line-height:1.3}#nx{height:58px;padding:0 20px;background:var(--br);color:var(--cr);border-radius:30px;font:800 17px var(--f);white-space:nowrap}
+@media(min-aspect-ratio:1/1){#start{padding:min(7vh,54px) 5vw}#start h1{font-size:clamp(84px,12vw,170px)}#play{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) minmax(300px,36%)}#jr{grid-area:1/1/5/2}.bar,#ye,#od,.bt{grid-column:2}.bt{background:none}#ms{color:var(--br)}}
+@media(max-height:430px){#start h1{font-size:84px}#start{padding:12px 34px}#od{min-height:0;overflow:auto}.bt{padding:4px 14px 10px}#nx{height:50px}#ms{font-size:14px}}
+dialog{border:0;border-radius:8px;padding:18px;background:var(--cr);color:var(--br);width:min(94vw,420px);max-height:94vh;overflow:auto}dialog::backdrop{background:rgba(61,33,27,.68)}dialog h2{font:400 40px/1 var(--h);margin-bottom:10px}dialog p{margin-bottom:9px}dialog .go{max-width:none;margin-top:8px}.op{display:grid;gap:7px}.op button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;min-height:58px;padding:7px 14px;border:2px solid var(--br);border-radius:6px;text-align:left;font-size:14.500px;line-height:1.3}.op b{font-weight:800;font-size:17px}.op span:last-child{grid-column:1/3}.op button:disabled{opacity:.38}
+</style>
+</head>
+<body>
+<section id="start"><svg id="cv" aria-hidden="true" preserveAspectRatio="xMidYMax slice"></svg><div><h1>옹기<br>술도가</h1><p>독마다 술을 담가 제때 익혀 팔고, 한 해 동안 살림을 불리세요.</p></div><div></div><div><button class="go" id="go"></button><div class="sub"><p id="bs"></p><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic qm" id="q1"></button></div></div></section>
+<main id="play" hidden>
+  <header class="bar"><b id="tt"></b><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic qm" id="q2"></button><button class="ic hm" id="quit"></button></header>
+  <div id="ye"></div><div id="od"></div><div id="jr"></div>
+  <div class="bt"><p id="ms" aria-live="polite"></p><button id="nx">보름 보내기</button></div>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='brew-jars-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='brew-jars',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/* 술도가 한 해: 스물네 보름 */
+const Br=(()=>{
+const T=[{n:'막걸리',c:3,p:11,a:4,z:10,s:'빨리 익고 빨리 십니다'},{n:'약주',c:8,p:28,a:9,z:19,s:'천천히 익고 오래갑니다'},{n:'매실주',c:10,p:36,a:13,z:99,g:.9,m:12,s:'봄과 여름에만 담급니다'},{n:'소주',c:16,p:52,a:17,z:99,g:1.2,m:20,s:'묵힐수록 값이 오릅니다'}];
+/* 철마다 익는 빠르기 */
+const SP=[2,3,2,1],SN=['봄','여름','가을','겨울'],N=24;
+const EV={8:['단오',[1.7,1.1,1.1,1.1]],14:['한가위',[1.2,1.7,1.2,1.2]],21:['동지',[1.1,1.1,1.6,1.2]],23:['설',[1.2,1.3,1.3,1.6]]};
+const WH=['주막','향교','혼례집','나루터','관아','장터 객주','환갑집','절골 암자'];
+const start=(r=Math.random)=>{const G={t:0,g:40,j:[0,0,0,0].map(()=>null),mk:[1,1,1,1],od:[],fm:0,sold:[0,0,0,0],dn:0,id:1};order(G,r);order(G,r);return G};
+const jarCost=G=>G.j.length>=8?0:[25,40,60,85][G.j.length-4];
+function order(G,r){if(G.od.length>=3)return;const l=N-1-G.t;const c=T.map((_,i)=>i).filter(i=>i<2||G.t>3);let k=c[Math.floor(r()*c.length)];if(r()<.25)k=r()<.5?0:1;const q=k===0?2+Math.floor(r()*2):k===1?1+Math.floor(r()*2):1,d=[4,6,8,9][k]+Math.floor(r()*3);if(d>l)return;G.od.push({id:G.id++,w:WH[Math.floor(r()*8)],k,q,h:0,d:G.t+d,pay:Math.round(T[k].p*q*(1.35+r()*.3))})}
+/* 한 독의 상태: 0 익는 중, 1 알맞음, 2 시어짐 */
+const st=j=>j.u<T[j.k].a?0:j.u>T[j.k].z?2:1;
+const worth=j=>{const k=T[j.k];if(j.u<k.a)return 0;if(j.u>k.z)return Math.max(2,Math.round(k.p*(1-.16*(j.u-k.z))));return k.p+(k.g?Math.min(k.m,(j.u-k.a)*k.g):0)};
+const price=(G,j)=>Math.max(1,Math.round(worth(j)*G.mk[j.k]*(EV[G.t]?EV[G.t][1][j.k]:1)*(1+G.fm*.03)));
+const canBrew=(G,k)=>G.g>=T[k].c&&(k!==2||(G.t/6|0)<2);
+function brew(G,i,k){G.g-=T[k].c;G.j[i]={k,u:0}}
+function sell(G,i){const p=price(G,G.j[i]),k=G.j[i].k;G.g+=p;G.mk[k]*=.8;G.sold[k]++;G.j[i]=null;return p}
+/* 주문은 시지 않은 술만 받는다 */
+function give(G,i,id){const o=G.od.find(o=>o.id===id);G.sold[G.j[i].k]++;G.j[i]=null;o.h++;if(o.h===o.q){G.g+=o.pay;G.fm++;G.dn++;G.od=G.od.filter(x=>x!==o);return o.pay}return 0}
+function dump(G,i){G.j[i]=null}
+function addJar(G){G.g-=jarCost(G);G.j.push(null)}
+function next(G,r=Math.random){const s=SP[G.t/6|0];G.j.forEach(j=>{if(j)j.u+=s});G.mk=G.mk.map(m=>Math.min(1,m+.09));G.t++;G.od=G.od.filter(o=>o.d>=G.t);if(G.t<N&&r()<.62)order(G,r)}
+return{T,SP,SN,N,EV,start,jarCost,st,worth,price,canBrew,brew,sell,give,dump,addJar,next}})();
+
+const {T,SP,SN,N,EV}=Br,CO=['#fbf3dc','#f0c24e','#b7cf5a','#e8f4f4'],RK=[[820,'나라에 바치는 술도가'],[680,'고을 으뜸 술도가'],[520,'이름난 술도가'],[340,'단골 많은 술도가'],[0,'이제 막 문 연 술도가']],rk=g=>RK.find(r=>g>=r[0])[1];
+let G=null,over=true;
+const keep=()=>save('now',over?null:G),say=t=>$('#ms').textContent=t;
+/* 독이 알맞게 익을 때까지 남은 보름 */
+const eta=(u,k,t=G.t)=>{let n=0;while(u<T[k].a&&t+n<N){u+=SP[t+n>>0>=N?3:(t+n)/6|0];n++}return u>=T[k].a?n:99};
+const soon=j=>{const u=j.u+SP[Math.min(3,G.t/6|0)];return u>T[j.k].z};
+/* 독 그림: 100 x 100 */
+function jar(j,sz=0){const s=j?Br.st(j):-1,o=j?1:0;let f='';if(j){const p=Math.min(1,j.u/T[j.k].a),h=44*p+6;f=`<path d="M24 ${86-h}H76V88H24z" fill="${s===2?'#8f8a5a':CO[j.k]}" clip-path="url(#win)"/>`}
+ return`<g class="${s===1?'rdy':''}"><ellipse cx="50" cy="93" rx="32" ry="5" fill="#000" opacity=".18"/><path d="M30 22H70V28Q90 42 88 62 84 92 50 92T12 62Q10 42 30 28z" fill="${o?'#5a3227':'#7d4a38'}"/><path d="M18 44Q15 60 22 74" stroke="#fdeccb" stroke-width="4" fill="none" stroke-linecap="round" opacity=".3"/>${j?`<path d="M34 36H66a6 6 0 0 1 6 6V78a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6V42a6 6 0 0 1 6-6z" fill="#3d211b"/>${f}${s===0?'<g fill="#fff" opacity=".7"><circle class="bub" cx="42" cy="74" r="3"/><circle class="bub" cx="57" cy="70" r="2.500" style="animation-delay:.5s"/></g>':''}${s===1?'<path d="M36 60l10 10 18-22" stroke="#3d211b" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':''}${s===2?'<path d="M38 50l24 22M62 50L38 72" stroke="#3d211b" stroke-width="7" stroke-linecap="round"/>':''}<path d="M22 14H78L74 25H26z" fill="#8a4c33"/><path d="M42 8H58V15H42z" fill="#8a4c33"/>`:'<ellipse cx="50" cy="23" rx="21" ry="6" fill="#2a1511"/>'}</g>`}
+const DEF='<defs><clipPath id="win"><path d="M34 36H66a6 6 0 0 1 6 6V78a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6V42a6 6 0 0 1 6-6z"/></clipPath></defs>';
+function year(){let h='';const c=['#7fae4a','#2f8f86','#c98a1e','#6f86a8'];for(let s=0;s<4;s++)h+=`<rect x="${s*90}" y="16" width="89" height="14" fill="${c[s]}"/><text x="${s*90+4}" y="12" font-size="12" font-weight="800" fill="#3d211b">${SN[s]}</text>`;for(let i=0;i<N;i++)h+=`<rect x="${i*15}" y="16" width="14" height="14" fill="#fdeccb" opacity="${i<G.t?.62:0}"/>`;for(const t in EV){const x=t*15+7;h+=`<path d="M${x} 13l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z" fill="#ffd84a" stroke="#3d211b" stroke-width="1.200"/><text x="${Math.min(334,x)}" y="43" font-size="11" text-anchor="middle" fill="#3d211b">${EV[t][0]}</text>`}h+=`<rect x="${G.t*15-1}" y="14" width="16" height="18" rx="2" fill="none" stroke="#3d211b" stroke-width="3"/>`;return`<svg viewBox="0 0 360 46" role="img" aria-label="${SN[G.t/6|0]}, 스물네 보름 가운데 ${G.t+1}번째" style="font-family:var(--f)">${h}</svg>`}
+function draw(){$('#tt').textContent=`${G.g}냥`;$('#ye').innerHTML=year();$('#od').innerHTML=G.od.length?G.od.map(o=>{const rd=G.j.some(j=>j&&j.k===o.k&&Br.st(j)===1),l=o.d-G.t;return`<button data-o="${o.id}" class="${rd?'rd':''}"><span><b>${o.w}</b> ${T[o.k].n} ${o.h?`${o.h}/`:''}${o.q}독</span><span><b>${o.pay}냥</b> <span class="${l<2?'lt':''}">${l?l+'보름 남음':'이번까지'}</span></span></button>`}).join(''):'<p>들어온 주문이 없습니다. 장에 내다 파세요.</p>';$$('#od button').forEach(b=>b.onclick=()=>hand(+b.dataset.o));
+ const L=G.j.map((j,i)=>{let a,b;if(!j){a='빈 독';b='담그기'}else{const s=Br.st(j),n=eta(j.u,j.k);a=T[j.k].n;b=s===0?(n>50?'올해는 못 익음':n+'보름 뒤'):s===2?`시었음 ${Br.price(G,j)}냥`:`${soon(j)?'곧 심! ':''}${Br.price(G,j)}냥`}return`<button data-i="${i}"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${i?'':DEF}${jar(j)}</svg><span><b>${a}</b>${b}</span></button>`});if(G.j.length<8&&G.t<N-3)L.push(`<button id="ad" ${G.g<Br.jarCost(G)?'style="opacity:.5"':''}><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M30 22H70V28Q90 42 88 62 84 92 50 92T12 62Q10 42 30 28z" fill="none" stroke="#fdeccb" stroke-width="3" stroke-dasharray="7 7"/><path d="M50 46V76M35 61H65" stroke="#fdeccb" stroke-width="6" stroke-linecap="round"/></svg><span><b>독 들이기</b>${Br.jarCost(G)}냥</span></button>`);$('#jr').innerHTML=L.join('');$$('#jr [data-i]').forEach(b=>b.onclick=()=>open_(+b.dataset.i));const A=$('#ad');if(A)A.onclick=()=>{const c=Br.jarCost(G);if(G.g<c){say(`독을 들이려면 ${josa(c+'냥','이','가')} 있어야 합니다.`);bad();return}Br.addJar(G);tone(180,0,.2,'triangle',.15);say('빈 독 하나를 들였습니다.');keep();draw()};$('#nx').textContent=G.t===N-1?'한 해 마치기':'보름 보내기'}
+const bad=()=>{tone(150,0,.12,'triangle',.1);vib(8)},coin=()=>{tone(880,0,.08,'square',.04);tone(1175,.07,.16,'square',.04);vib(12)};
+function open_(i){const j=G.j[i];if(!j){const c=G.t/6|0;return dlg(`<h2>무엇을 담글까요?</h2><div class="op">${T.map((k,n)=>{const e=eta(0,n),ok=Br.canBrew(G,n)&&e<50;return`<button id="b${n}" ${ok?'':'disabled'}><b>${k.n}</b><b>${k.c}냥</b><span>${n===2&&c>1?'봄과 여름에만 담급니다':e>50?'올해 안에 익지 않습니다':`${e}보름 뒤 익음. 장값 ${Math.round(k.p*G.mk[n])}냥쯤. ${k.s}`}</span></button>`}).join('')}</div><button class="tx" id="x">그만두기</button>`,{...Object.fromEntries(T.map((_,n)=>['b'+n,()=>{Br.brew(G,i,n);hiss(.3,.2,900);tone(220,.1,.15,'triangle',.12);vib(10);say(`${josa(T[n].n,'을','를')} 담갔습니다.`);keep();draw()}])),x:0})}
+ const s=Br.st(j),p=Br.price(G,j),k=T[j.k],os=s===1?G.od.filter(o=>o.k===j.k):[],e=EV[G.t];const nt=s===0?`아직 익는 중입니다. ${eta(j.u,j.k)>50?'올해 안에는 익지 않습니다.':eta(j.u,j.k)+'보름 뒤에 알맞게 익습니다.'}`:s===2?'시어 버려 헐값입니다. 주문에는 낼 수 없습니다.':k.g?'묵힐수록 값이 오릅니다. 시지 않습니다.':soon(j)?'이번 보름이 지나면 십니다.':'알맞게 익었습니다.';
+ dlg(`<h2>${k.n}</h2><p>${nt}${e&&s?` 지금은 ${e[0]} 장날입니다.`:''}</p><div class="op">${s?`<button id="se"><b>장에 팔기</b><b>${p}냥</b><span>거푸 팔면 장값이 내립니다. ${G.mk[j.k]>.99?'지금은 제값입니다.':`지금은 제값의 ${Math.round(G.mk[j.k]*100)}%입니다.`}</span></button>`:''}${os.map(o=>`<button id="o${o.id}"><b>${o.w}</b><b>${o.pay}냥</b><span>${o.h+1}/${o.q}독째. ${o.h+1===o.q?'마지막 독을 채워 값을 받습니다.':'다 채우면 값을 받습니다.'}</span></button>`).join('')}<button id="du"><b>비우기</b><b></b><span>술을 버리고 독을 비웁니다.</span></button></div><button class="tx" id="x">그대로 두기</button>`,{se:()=>{Br.sell(G,i);coin();say(`${josa(k.n,'을','를')} ${p}냥에 팔았습니다.`);keep();draw()},...Object.fromEntries(os.map(o=>['o'+o.id,()=>put(i,o)])),du:()=>{Br.dump(G,i);hiss(.3,.25,600);say('독을 비웠습니다.');keep();draw()},x:0})}
+function put(i,o){const p=Br.give(G,i,o.id);if(p){[523,659,880].forEach((f,k)=>tone(f,k*.08,.2,'triangle',.12));vib('ok');say(`${o.w} 주문을 채워 ${josa(String(p)+'냥','을','를')} 받았습니다. 이름값이 올라 모든 값이 3% 뜁니다.`)}else{tone(440,0,.1,'triangle',.12);say(`${o.w}에 한 독 냈습니다. ${o.q-o.h}독 남았습니다.`)}keep();draw()}
+/* 주문을 바로 누르면 가장 먼저 실 독부터 낸다 */
+function hand(id){const o=G.od.find(o=>o.id===id),c=G.j.map((j,i)=>i).filter(i=>G.j[i]&&G.j[i].k===o.k&&Br.st(G.j[i])===1).sort((a,b)=>T[o.k].g?G.j[a].u-G.j[b].u:G.j[b].u-G.j[a].u);if(!c.length){say(`알맞게 익은 ${josa(T[o.k].n,'이','가')} 아직 없습니다.`);bad();return}put(c[0],o)}
+$('#nx').onclick=()=>{if(over)return;const lost=G.od.filter(o=>o.d===G.t),sr=G.j.filter(j=>j&&Br.st(j)===1&&soon(j)).length;Br.next(G);hiss(.25,.12,1200);tone(294,0,.12,'sine',.1);if(G.t>=N)return fin();const rd=G.j.filter(j=>j&&Br.st(j)===1).length,e=EV[G.t],m=[];if(G.t%6===0)m.push(`${josa(SN[G.t/6|0],'이','가')} 왔습니다. 술이 ${['','빨리 익고 빨리 십니다','제 빠르기로 익습니다','더디게 익습니다'][G.t/6|0]}.`);if(e){m.push(`${e[0]} 장날, ${josa(T[e[1].indexOf(Math.max(...e[1]))].n,'이','가')} 비쌉니다.`);tone(784,.15,.3,'sine',.1)}if(lost.length)m.push(`${lost[0].w} 주문을 놓쳤습니다.`);if(sr)m.push(sr+'독이 시었습니다.');if(!m.length)m.push(rd?`알맞게 익은 독이 ${rd}개 있습니다.`:G.j.some(j=>!j)?'빈 독이 있습니다.':'술이 익고 있습니다.');say(m.slice(0,2).join(' '));keep();draw()};
+function fin(){over=true;save('now',null);const R=load('rec',{b:0,n:0}),nb=G.g>R.b,o=R.b;R.b=Math.max(R.b,G.g);R.n++;save('rec',R);[392,494,587,784,988].forEach((f,i)=>tone(f,i*.12,.4,'triangle',.12));vib('win');const nr=RK.slice().reverse().find(r=>r[0]>G.g);dlg(`<h2>한 해 살림 ${G.g}냥</h2><p><b>${rk(G.g)}</b>가 되었습니다. ${nb?'지금까지 가장 큰 살림입니다!':'최고 기록은 '+o+'냥입니다.'}</p><p>판 술 ${G.sold.reduce((a,b)=>a+b,0)}독, 채운 주문 ${G.dn}건.</p>${nr?`<p>${nr[0]}냥이면 ‘${nr[1]}’입니다.</p>`:''}<button class="go" id="ag">새해 다시 시작</button><button class="tx" id="ho">처음 화면</button>`,{ag:()=>begin(),ho:home},1)}
+function begin(s){G=s||Br.start();over=false;$('#start').hidden=true;$('#play').hidden=false;draw();say(s?'하던 살림을 이어 갑니다.':'빈 독을 눌러 술을 담그세요.');keep()}
+function home(){if(!over)keep();over=true;$('#play').hidden=true;$('#start').hidden=false;const n=load('now',null),R=load('rec',{b:0});$('#go').textContent=n?`${SN[n.t/6|0]} 살림 이어서`:'새해 시작';$('#bs').textContent=R.b?`최고 ${R.b}냥`:'';$('#go').onclick=()=>begin(load('now',null))}
+const help=()=>dlg(`<h2>살림하는 법</h2><p>빈 독에 술을 담그고 보름을 보내면 술이 익습니다. 여름에는 빨리, 겨울에는 더디게 익습니다.</p><p>막걸리와 약주는 오래 두면 십니다. 매실주와 소주는 묵힐수록 비싸집니다.</p><p>주문을 채우면 장보다 후하게 받고 이름값도 오릅니다. 같은 술을 거푸 팔면 장값이 내렸다가 천천히 돌아옵니다.</p><p>별표 장날에는 값이 뜁니다. 스물네 보름 뒤 남은 돈이 점수입니다.</p><button class="go" id="x">알겠습니다</button>`,{x:0});
+$('#q1').onclick=$('#q2').onclick=help;$('#quit').onclick=home;
+/* 첫 화면: 해 뜨는 장독대 */
+function cover(){const L=innerWidth>innerHeight,W=L?900:390,H=L?416:844;$('#cv').setAttribute('viewBox',`0 0 ${W} ${H}`);let h=DEF.replace('win','win2');const y=L?250:470;h+=`<circle cx="${L?640:290}" cy="${L?130:330}" r="${L?92:84}" fill="#ffd27a"/><path d="M0 ${y}Q${W*.3} ${y-60} ${W*.55} ${y-10}T${W} ${y-30}V${H}H0z" fill="#c4532b"/><path d="M0 ${y+60}H${W}V${H}H0z" fill="#a8431f"/>`;for(let i=0;i<Math.ceil(W/38);i++)h+=`<path d="M${i*38} ${y+60}h36v14h-36z" fill="#8f3718"/>`;const J=L?[[450,150,1.3,0],[570,130,1.5,3],[700,150,1.3,1],[800,170,1.2,2],[510,220,1.6,1],[660,210,1.7,0]]:[[-14,392,1.25,3],[95,376,1.45,0],[215,384,1.35,2],[310,400,1.1,1],[30,460,1.65,1],[190,462,1.7,3]];J.forEach(([x,y,s,k])=>h+=`<g transform="translate(${x} ${y}) scale(${s})">${jar({k,u:0}).replace(/<path d="M34 36H66[\s\S]*?(?=<path d="M22 14)/,'')}</g>`);$('#cv').innerHTML=h}
+addEventListener('resize',cover);cover();home();
+</script>
+</body>
+</html>
