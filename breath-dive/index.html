@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>숨비소리</title>
+<meta name="description" content="숨이 다하기 전에 바다 것을 건져 올라오는 해녀 물질 게임">
+<meta name="theme-color" content="#0e7f8a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e7f8a'/%3E%3Ccircle cx='16' cy='13' r='8' fill='%23ff7b2e'/%3E%3Cpath d='M2 22q5-5 9 0t9 0 10 0' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kirang+Haerang&family=Nanum+Gothic:wght@400;800&display=swap" rel="stylesheet">
+<style>
+/* 물 위는 밝은 아침, 내려갈수록 짙은 남빛. 주황 테왁 하나가 눈에 띈다 */
+:root{--sun:#ffe9a6;--w1:#2ec4bf;--w2:#0e7f8a;--w3:#083a55;--w4:#04172b;--or:#ff7b2e;--dk:#052033;--t:'Kirang Haerang','Nanum Gothic',cursive;--k:'Nanum Gothic','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--dk);color:#fff;font:400 16px/1.55 var(--k)}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{min-height:54px;padding:6px 26px;border-radius:30px;background:var(--or);color:var(--dk);font-weight:800;font-size:18px}.btn.o{background:none;color:inherit;box-shadow:inset 0 0 0 2.5px currentColor}.btn:active:not(:disabled){transform:scale(.97)}.btn:disabled{opacity:.4;cursor:default}
+#start{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:minmax(300px,1fr) auto;background:linear-gradient(var(--sun) 0 26%,var(--w1) 26%,var(--w2) 60%,var(--w3))}
+.hero{position:relative;overflow:hidden}.hero>svg{position:absolute;inset:0;width:100%;height:100%}.hero h1{position:absolute;left:22px;top:12px;font:400 clamp(92px,26vw,180px)/1.04 var(--t);color:var(--dk)}
+.info{padding:16px 22px 22px;background:var(--dk)}.info>*{max-width:560px;margin-left:auto;margin-right:auto}.info li{margin-bottom:7px}.info b{color:var(--sun)}.foot{display:flex;align-items:center;gap:4px;margin-top:14px}#rec{margin-top:10px}
+#play{height:100vh;height:100dvh;min-height:380px;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);max-width:560px;margin:0 auto}
+.bar{display:flex;align-items:center;padding:2px 4px 0 14px}.bar p{flex:1;line-height:1.25;font-size:14px}.bar b{font-weight:800;font-size:17px}
+#sea{outline-offset:-3px;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;background:var(--w4)}
+#fl{position:absolute;left:50%;top:0;transition:transform .25s ease-out}
+.bg{position:absolute;left:-60vw;right:-60vw;top:0;bottom:-400px}
+.ce{position:absolute;display:grid;place-items:center}.ce svg{width:86%;height:86%}
+.ce .f{position:absolute;inset:-1px;background:var(--fg);transition:opacity .3s}.ce.on .f{opacity:0}
+.ce .gl{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.7;animation:gl 1.6s infinite alternate}@keyframes gl{to{opacity:.15;transform:scale(.5)}}
+.ce.on .gl{display:none}.ce.nb::after{content:"";position:absolute;inset:6%;border:2px dashed rgba(255,255,255,.55);border-radius:12px}
+#me{position:absolute;left:0;top:0;transition:transform .17s ease-out;z-index:5;pointer-events:none}#me svg{width:118%;height:118%;margin:-9%;overflow:visible}
+#fx{position:absolute;z-index:7;font-weight:800;font-size:19px;pointer-events:none;text-shadow:0 1px 0 var(--dk),0 0 6px var(--dk);animation:fx .9s forwards;white-space:nowrap}@keyframes fx{to{transform:translateY(-34px);opacity:0}}
+.dk{padding:8px 12px 12px}
+.br{position:relative;height:32px;border-radius:16px;background:#123a52;overflow:hidden}.br i{position:absolute;left:0;top:0;bottom:0;background:#8ff0e6;transition:width .2s}.br u{position:absolute;top:0;bottom:0;left:0;background:repeating-linear-gradient(115deg,var(--or) 0 7px,#ffa05f 7px 14px);transition:width .2s}.br span{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 13px;font-weight:800;color:var(--dk);font-size:15px}
+.br.low{animation:pu .55s infinite alternate}@keyframes pu{to{box-shadow:0 0 0 4px var(--or)}}
+.br span b{background:#fff;color:var(--dk);border-radius:10px;padding:0 8px;line-height:22px}
+.bt{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-top:8px}.bagr{display:flex;flex-wrap:wrap;gap:2px;align-items:center;min-height:30px;font-size:14px}.bagr svg{width:27px;height:27px}.bagr p{width:100%}
+@media(min-aspect-ratio:1/1){#start{grid-template:1fr/1.2fr 1fr;background:none}.hero{background:linear-gradient(var(--sun) 0 30%,var(--w1) 30%,var(--w2) 65%,var(--w3))}.info{display:flex;flex-direction:column;justify-content:center}.info>*{width:100%;margin-left:0}.hero h1{font-size:clamp(84px,15vw,200px)}
+ #play{max-width:900px;grid-template:auto 1fr/minmax(0,1.4fr) minmax(280px,1fr);min-height:0}#sea{grid-row:1/3}.bar{grid-column:2;grid-row:1;flex-wrap:wrap}.bar p{flex:1 0 100%;padding-top:6px}.dk{grid-column:2;grid-row:2;align-self:end}.bt{grid-template-columns:1fr}}
+@media(max-height:430px){.info{padding:8px 18px;font-size:15px;line-height:1.45}.info li{margin-bottom:3px}.foot{margin-top:6px}#rec{margin-top:4px}}
+dialog{border:0;border-radius:22px;padding:24px;background:#fff7e0;color:var(--dk);width:min(92vw,420px);max-height:92vh;overflow:auto}dialog::backdrop{background:rgba(3,16,28,.8)}
+dialog h2{font:400 46px/1 var(--t);margin-bottom:10px}dialog p{margin-bottom:10px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.shop{display:grid;gap:7px;margin:4px 0 12px}.shop button{min-height:54px;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:6px 14px;border-radius:14px;background:#d5f2ee;line-height:1.35;font-size:14px}.shop b{display:block;font-size:16px}.shop button:disabled{opacity:.45;cursor:default}
+</style>
+</head>
+<body>
+<section id="start">
+  <div class="hero"><svg id="cover" viewBox="0 0 400 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><h1>숨비<br>소리</h1></div>
+  <div class="info"><ul><li>한 칸 움직일 때마다 <b>숨이 하나</b> 줄어요. 숨이 다하기 전에 물 위로 올라오세요.</li><li>깊을수록 값진 것이 많고, 무거울수록 <b>올라올 때 힘들어요.</b></li><li>하루에 세 번 물에 들어가 그날 <b>몫</b>을 채우면 다음 날로 가요.</li></ul>
+  <div class="foot"><button class="btn" id="bg">물질하러 가기</button><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div><p id="rec"></p></div>
+</section>
+<main id="play" hidden>
+  <header class="bar"><p id="st"></p><button class="ic qm" id="help"></button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></header>
+  <div id="sea" tabindex="0" role="application" aria-label="바다. 방향키로 움직여요"></div>
+  <section class="dk"><div class="br" id="br"><i></i><u></u><span><b id="b1"></b><b id="b2"></b></span></div><div class="bt"><div class="bagr" id="bag"></div><button class="btn" id="upb">올라가기</button></div></section>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='breath-dive-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='breath-dive',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/* 바다 7칸 x 깊이 줄(1~D). 0줄은 물 위. 칸: '.' 빈 물, '#' 바위, 'j' 해파리, 숫자 = 잡을 것 */
+const CW=7,CATCH=[['미역',2,1],['소라',4,1],['성게',7,1],['전복',12,2],['문어',18,3],['진주',30,1]];
+const RND=Math.random,rI=n=>RND()*n|0,need=d=>Math.round(6+d*7+d*d*.9);
+const at=(x,y)=>y*CW+x;
+function sea(day){const D=Math.min(14,8+day);for(let q=0;;q++){const c=['.','.','.','.','.','.','.'];for(let y=1;y<=D;y++)for(let x=0;x<CW;x++){const p=y/D,r=RND();let v='.';
+      if(r<.13+Math.min(.05,day*.008))v='#';else if(day>1&&r<.15+Math.min(.17,day*.022)&&y>1)v='j';else if(r>.72){const k=RND()*.55+y/10+(y>9?.15:0);v=k<.45?0:k<.75?1:k<1.02?2:k<1.35?3:k<1.75?4:4;if(y>7&&RND()<.05)v=5;v=String(v)}c.push(v)}
+    const seen=new Set([3]),Q=[3];while(Q.length){const p=Q.pop();for(const n of nb(p,D))if(c[n]!=='#'&&!seen.has(n)){seen.add(n);Q.push(n)}}
+    if(c.every((v,i)=>v==='#'||seen.has(i)))return{D,c}}}
+function nb(p,D){const x=p%CW,y=p/CW|0,o=[];if(y>0)o.push(p-CW);if(x>0)o.push(p-1);if(x<CW-1)o.push(p+1);if(y<D)o.push(p+CW);return o}
+const fresh=()=>{const g={day:1,cash:0,sum:0,air:22,bag:6,fin:3,eye:1,sea:sea(1),fog:[],dive:3,got:[]};dive(g);return g};
+function newDay(g){g.day++;g.sea=sea(g.day);g.fog=[];g.dive=3;dive(g)}
+function dive(g){g.dive--;g.pos=3;g.br=g.air;g.in=[];look(g)}
+function look(g){const x=g.pos%CW,y=g.pos/CW|0;for(let dy=-g.eye;dy<=g.eye;dy++)for(let dx=-g.eye;dx<=g.eye;dx++){const X=x+dx,Y=y+dy;if(X>=0&&X<CW&&Y>=0&&Y<=g.sea.D)g.fog[at(X,Y)]=1}}
+const wt=g=>g.in.reduce((a,k)=>a+CATCH[k][2],0);
+/* 한 칸 움직이는 숨: 무거우면 위로 갈 때 더 든다. 해파리는 셋 더 */
+const step=(g,a,b,w=wt(g))=>(b<a-1?1+(w/g.fin|0):1)+(g.sea.c[b]==='j'?3:0);
+/* 아는 길로만 물 위까지 드는 숨과 길 */
+function home0(g,from=g.pos,w=wt(g),full){const d={[from]:0},pv={},Q=[from];while(Q.length){Q.sort((a,b)=>d[a]-d[b]);const p=Q.shift();if(p<CW){const r=[];for(let q=p;q!==from;q=pv[q])r.push(q);return{n:d[p],path:r.reverse()}}for(const n of nb(p,g.sea.D)){if(g.sea.c[n]==='#'||!full&&!g.fog[n])continue;const c=d[p]+step(g,p,n,w);if(!(d[n]<=c)){d[n]=c;pv[n]=p;Q.push(n)}}}return{n:99,path:[]}}
+/* 결과: 'rock' 막힘, 'faint' 숨 끝, 'up' 물 위, 'jelly', 'full', 'get', 'go' */
+function move(g,n){if(!nb(g.pos,g.sea.D).includes(n)||g.sea.c[n]==='#'){return'rock'}const c=step(g,g.pos,n);g.br-=c;g.pos=n;look(g);if(n<CW)return g.br<0?'faint':'up';if(g.br<=0)return'faint';
+  const v=g.sea.c[n];if(v==='j')return'jelly';if(v>='0'&&v<='9'){const k=+v;if(wt(g)+CATCH[k][2]>g.bag)return'full';g.in.push(k);g.sea.c[n]='.';return'get'}return'go'}
+function land(g){const s=g.in.reduce((a,k)=>a+CATCH[k][1],0);g.cash+=s;g.sum+=s;g.today=(g.today||0)+s;g.in=[];return s}
+const UP=[{k:'air',n:'숨 늘리기',d:'물속에서 다섯 칸 더 버텨요',c:g=>12+(g.air-22)*2,ok:g=>g.air<57,b:g=>g.air+=5},{k:'bag',n:'망사리 넓히기',d:'무게 3만큼 더 담아요',c:g=>12+(g.bag-6)*4,ok:g=>g.bag<21,b:g=>g.bag+=3},{k:'fin',n:'오리발',d:'무거워도 덜 힘들게 올라와요',c:g=>15+(g.fin-3)*12,ok:g=>g.fin<7,b:g=>g.fin+=1},{k:'eye',n:'큰 물안경',d:'두 칸 앞까지 보여요',c:g=>35,ok:g=>g.eye<2,b:g=>g.eye=2}];
+const sv=s=>`<svg viewBox="0 0 60 60" aria-hidden="true">${s}</svg>`;
+const IC=['<path d="M18 58q-12-14 0-26T16 6M30 58q12-16 0-28T34 4M42 58q-10-14 2-26T42 12" fill="none" stroke="#7fc04a" stroke-width="7" stroke-linecap="round"/>',
+'<path d="M8 42q0-26 22-34 6 6 8 12 16 4 16 20-4 14-24 14T8 42z" fill="#e8c59a" stroke="#7a4b22" stroke-width="2.500"/><path d="M38 20q-10 2-14 10M30 8q-4 6-12 8M46 36q-14-4-22 8" fill="none" stroke="#7a4b22" stroke-width="2.500"/><ellipse cx="26" cy="44" rx="9" ry="6" fill="#7a4b22"/>',
+'<path d="M30 4v52M4 30h52M11 11l38 38M49 11L11 49M20 5l20 50M40 5L20 55M5 20l50 20M5 40l50-20" stroke="#efe2ff" stroke-width="2.500" stroke-linecap="round"/><circle cx="30" cy="30" r="16" fill="#5a2a7a" stroke="#efe2ff" stroke-width="2"/><path d="M24 27h.1M36 27h.1" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+'<path d="M6 34Q6 12 32 12t22 22q0 14-24 14T6 34z" fill="#c9826a" stroke="#5e2f22" stroke-width="2.500"/><path d="M14 34q0-14 18-14t14 14q0 6-16 6t-16-6z" fill="#8fe3cf"/><path d="M20 32q8-8 20-4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12 24h.1M18 18h.1M26 15.500h.1M34 15.500h.1" stroke="#5e2f22" stroke-width="4" stroke-linecap="round"/>',
+'<path d="M14 26Q14 6 30 6t16 20q0 8-4 12 10 2 10 12M42 38q0 12 4 18M18 38Q8 40 8 50M18 38q0 12-4 18M26 40v16M34 40v16" fill="none" stroke="#e8566a" stroke-width="6" stroke-linecap="round"/><path d="M14 26Q14 6 30 6t16 20-16 18-16-18z" fill="#e8566a"/><circle cx="24" cy="26" r="5" fill="#fff"/><circle cx="36" cy="26" r="5" fill="#fff"/><circle cx="25" cy="27" r="2.500" fill="#052033"/><circle cx="35" cy="27" r="2.500" fill="#052033"/>',
+'<path d="M4 34q6-18 26-18t26 18q-10 18-26 18T4 34z" fill="#8aa6b8" stroke="#2b4759" stroke-width="2.500"/><path d="M8 33q22-16 44 0-22 14-44 0z" fill="#fbe6ee"/><circle cx="30" cy="32" r="8" fill="#fff" stroke="#e7b7cb" stroke-width="2"/><circle cx="27" cy="29" r="2.500" fill="#ffe9f2"/>'];
+const JF='<path d="M8 28Q8 8 30 8t22 20q-6 6-11 1-5 5-11 0-6 5-11 0-5 5-11-1z" fill="#ff9ad5" opacity=".9"/><path d="M18 32q-6 10 0 22M30 32q6 10 0 24M42 32q-4 10 2 22" stroke="#ff9ad5" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M22 19l5 4M38 19l-5 4" stroke="#7a1f56" stroke-width="3" stroke-linecap="round"/>';
+const ROCK=i=>`<path d="M2 58Q${2+i%7} 20 20 ${8+i%9}q16-10 28 6 14 14 10 44z" fill="#23495b"/><path d="M20 ${8+i%9}q16-10 28 6l-10 8-14-4z" fill="#3a6a7a"/>`;
+const DIVER='<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 48l-7 9M14 51l-5 9" stroke="#ff7b2e" stroke-width="6" stroke-linecap="round"/><path d="M10 50Q14 34 28 28l10 8Q28 48 14 53z" fill="#10181f" stroke="#8ff0e6" stroke-width="2"/><path d="M32 36q10 10 20 8" stroke="#10181f" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="40" cy="22" r="13" fill="#10181f" stroke="#8ff0e6" stroke-width="2"/><ellipse cx="44" cy="24" rx="8" ry="8" fill="#f3c9a0"/><path d="M36 19h17v8q-8 4-17 0z" fill="#bff6ff" stroke="#ffd24a" stroke-width="2.500"/><path d="M42 22h.1M49 22h.1" stroke="#10181f" stroke-width="3.500" stroke-linecap="round"/></svg>';
+let g=null,CS=50,busy=false,tk=0,st='dive';
+const lerp=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t)),dep=(y,D)=>{const S=[[46,196,191],[14,127,138],[8,58,85],[4,23,43]],t=Math.min(.999,y/D)*3;return lerp(S[t|0],S[(t|0)+1],t%1)},rgb=a=>`rgb(${a})`;
+function begin(){g=fresh();enter()}
+function enter(){$('#start').hidden=true;$('#play').hidden=false;st='dive';busy=false;tk++;build();save('game',g)}
+function build(){const S=$('#sea'),D=g.sea.D;CS=Math.min(62,Math.max(46,S.clientWidth/7));const top=CS*.9;
+  S.innerHTML=`<div id="fl" style="width:${CS*7}px;margin-left:${-CS*3.5}px;height:${top+(D+1)*CS}px"><div class="bg" style="background:linear-gradient(#ffe9a6 0 ${top*.62+CS*.5}px,${[0,1,2,3,4,5,6,7,8].map(i=>`${rgb(dep(i/8*D,D))} ${top*.62+CS*.5+i/8*CS*D}px`).join()},#030f1d)"></div></div>`;const F=$('#fl');
+  let h='';g.sea.c.forEach((v,i)=>{const x=i%CW,y=i/CW|0,c=dep(y,D);h+=`<div class="ce" data-i="${i}" style="left:${x*CS}px;top:${top+(y-.0)*CS}px;width:${CS}px;height:${CS}px;--fg:${y?rgb(c.map(k=>k*.55|0)):'transparent'}"></div>`});
+  F.insertAdjacentHTML('beforeend',h+`<div id="tw" style="position:absolute;width:${CS}px;height:${CS}px;left:${CS*4.1}px;top:${top*.6}px">${sv('<circle cx="30" cy="22" r="17" fill="#ff7b2e" stroke="#b5450c" stroke-width="2.500"/><path d="M14 22h32M30 5v34" stroke="#b5450c" stroke-width="2"/><path d="M12 40q6 16 18 16t18-16z" fill="none" stroke="#fff7e0" stroke-width="2.500" stroke-dasharray="4 3"/>')}</div><div id="me" style="width:${CS}px;height:${CS}px">${DIVER}</div>`);F.dataset.top=top;$$('.ce').forEach(cell);draw()}
+function cell(e){const i=+e.dataset.i,v=g.sea.c[i],s=v==='#'?sv(ROCK(i)):v==='j'?sv(JF):v==='.'?'':sv(IC[+v]);e.innerHTML=s+(i>=CW?'<span class="f"></span>':'')+(v>='0'&&v<='9'&&(i*7+g.day)%5<2?'<span class="gl"></span>':'')}
+function draw(){const F=$('#fl'),S=$('#sea'),top=+F.dataset.top,x=g.pos%CW,y=g.pos/CW|0,H=S.clientHeight,tot=top+(g.sea.D+1)*CS+10;
+  $('#me').style.transform=`translate(${x*CS}px,${top+y*CS-(y?0:CS*.28)}px)`;F.style.transform=`translateY(${H>=tot?0:-Math.max(0,Math.min(tot-H,top+y*CS+CS/2-H*.42))}px)`;
+  const N=st==='dive'?nb(g.pos,g.sea.D):[];$$('.ce').forEach(e=>{const i=+e.dataset.i;e.classList.toggle('on',!!g.fog[i]);e.classList.toggle('nb',N.includes(i)&&g.sea.c[i]!=='#'&&i>=CW)});
+  $('#st').innerHTML=`<b>${g.day}일째</b>, 오늘 몫 <b>${need(g.day)}냥</b><br>가진 돈 ${g.cash}냥, 남은 물질 ${g.dive}번`;
+  const h=home0(g).n,sur=g.pos<CW,p=k=>Math.max(0,Math.min(100,k/g.air*100))+'%';$('#br i').style.width=p(g.br);$('#br u').style.width=p(sur?0:Math.min(h,g.br));$('#b1').textContent=sur?'':`올라갈 숨 ${h}`;$('#b1').style.display=sur?'none':'';$('#b2').textContent=`남은 숨 ${Math.max(0,g.br)}`;$('#b2').style.marginLeft='auto';
+  const low=!sur&&h>=g.br-2&&st==='dive';$('#br').classList.toggle('low',low);if(low&&!busy){tone(70,0,.14,'sine',.35,50);tone(66,.2,.14,'sine',.3,48);vib(14)}
+  const w=wt(g);$('#bag').innerHTML=`<p>망사리 무게 ${w}/${g.bag}${w>=g.fin?`, 한 줄 오를 때 숨 ${1+(w/g.fin|0)}`:''}</p>`+g.in.map(k=>sv(IC[k])).join('');$('#upb').disabled=busy||st!=='dive';$('#upb').textContent=sur?(g.in.length||g.br<g.air?'물질 마치기':'그냥 쉬기'):'올라가기'}
+function fx(t,c='#fff'){$('#fx')?.remove();const x=g.pos%CW,y=g.pos/CW|0;$('#fl').insertAdjacentHTML('beforeend',`<div id="fx" style="left:${x*CS}px;top:${+$('#fl').dataset.top+y*CS-10}px;color:${c}">${t}</div>`)}
+/* 한 칸. 결과에 따라 소리와 화면을 바꾼다 */
+function go(n){const b=g.br,r=move(g,n);if(r==='rock'){tone(150,0,.08,'triangle',.1);return r}
+  const e=$(`.ce[data-i="${n}"]`);if(r==='get'){const k=g.in[g.in.length-1];cell(e);fx(`${CATCH[k][0]} ${CATCH[k][1]}냥`,'#ffe9a6');tone(620+k*90,0,.12,'sine',.14);tone(930+k*120,.07,.2,'sine',.1);vib(k>3?'ok':14)}else if(r==='jelly'){fx('앗 따가워! 숨 넷이 줄었어요','#ffb3df');tone(240,0,.25,'sawtooth',.1,120);vib('no')}else if(r==='full'){fx('망사리가 가득해요');tone(260,0,.12,'triangle',.1)}else{hiss(.12,.22,500+Math.random()*300,0,2)}
+  draw();if(r==='up')surface();else if(r==='faint')faint();else save('game',g);return r}
+function surface(){st='up';const s=g.in.length;tone(1500,0,.5,'sine',.1,2300);hiss(.4,.25,3000,.05);const v=land(g);vib(s?'yay':12);if(v)fx(`+${v}냥`,'#052033');draw();after(v?`${s}가지를 건져 ${v}냥을 벌었어요.`:'빈손으로 올라왔어요.')}
+function faint(){st='up';const lost=g.in.length;g.in=[];[300,220,150].forEach((f,i)=>tone(f,i*.18,.35,'sine',.14));vib('lose');fx('숨이 다했어요','#ffb3a0');draw();after(`숨이 다해 정신을 잃었어요. 동료들이 끌어 올렸지만 ${lost?`건진 것 ${lost}가지를 놓쳤어요.`:'오늘은 조심하세요.'}`,1)}
+function after(t,bad){const id=++tk;busy=true;save('game',Object.assign({},g,{end:1}));setTimeout(()=>{if(id!==tk)return;busy=false;if(g.dive>0)dlg(`<h2>${bad?'큰일 날 뻔!':'호이, 숨비소리'}</h2><p>${t}</p><p>오늘 몫 ${need(g.day)}냥 가운데 지금 ${g.cash}냥이 있어요. 물질은 ${g.dive}번 남았어요.</p><button class="btn" id="ok">다시 들어가기</button>`,{ok:()=>{dive(g);enter()}},1);else dayEnd(t)},RM?120:900)}
+function dayEnd(t){const n=need(g.day);if(g.cash<n){const b=load('best',0),bd=load('day',0),nw=g.sum>b;save('best',Math.max(b,g.sum));save('day',Math.max(bd,g.day));save('game',null);[330,277,220].forEach((f,i)=>tone(f,i*.2,.45,'triangle',.12));vib('lose');
+    dlg(`<h2>몫을 못 채웠어요</h2><p>${t}</p><p>${g.day}일째 몫 ${n}냥에 ${n-g.cash}냥이 모자라요. 모두 <b>${g.sum}냥</b>을 벌었어요. ${nw?'최고 기록이에요!':`최고 기록은 ${b}냥이에요.`}</p><p>한 번 본 바다는 그날 내내 보여요. 첫 물질에는 길을 살피고, 두 번째부터 값진 것을 노려 보세요.</p><div class="row"><button class="btn" id="re">다시 하기</button><button class="btn o" id="ho">처음 화면</button></div>`,{re:begin,ho:home},1);return}
+  g.cash-=n;save('day',Math.max(load('day',0),g.day+1));save('best',Math.max(load('best',0),g.sum));[523,659,784].forEach((f,i)=>tone(f,i*.1,.3,'triangle',.12));vib('yay');newDay(g);save('game',Object.assign({},g,{shop:1}));shop(t,n)}
+function shop(t,n){dlg(`<h2>${g.day}일째 아침</h2><p>${t?`${t} 몫 ${n}냥을 냈어요. `:''}남은 돈은 ${g.cash}냥, 오늘 몫은 ${need(g.day)}냥이에요.${g.day===2?' 오늘부터 해파리가 나와요.':''}</p><div class="shop">${UP.map((u,i)=>`<button id="u${i}" ${!u.ok(g)||g.cash<u.c(g)?'disabled':''}><span><b>${u.n}</b>${u.d}</span><b>${u.ok(g)?u.c(g)+'냥':'다 갖췄어요'}</b></button>`).join('')}</div><button class="btn" id="ok">바다로</button>`,{ok:enter,...Object.fromEntries(UP.map((u,i)=>['u'+i,()=>{g.cash-=u.c(g);u.b(g);g.br=g.air;look(g);tone(880,0,.15,'triangle',.12);vib('ok');save('game',Object.assign({},g,{shop:1}));shop()}]))},1)}
+$('#upb').onclick=async()=>{if(busy||st!=='dive')return;if(g.pos<CW){if(g.in.length||g.br<g.air||1){surface()}return}busy=true;const id=++tk,P=home0(g).path;for(const n of P){const r=go(n);busy=true;if(st!=='dive')return;await new Promise(r=>setTimeout(r,RM?20:190));if(id!==tk)return}busy=false;draw()};
+/* 옆 칸을 누르거나, 바라는 쪽 아무 데나 누르거나, 밀거나, 방향키 */
+let pd=null;const S0=$('#sea');S0.onpointerdown=e=>{if(e.isPrimary)pd=[e.clientX,e.clientY]};S0.onpointercancel=()=>pd=null;
+S0.onpointerup=e=>{if(!pd)return;const[a,b]=pd;pd=null;let dx=e.clientX-a,dy=e.clientY-b;if(Math.hypot(dx,dy)<22){const r=$('#me').getBoundingClientRect();dx=e.clientX-r.x-CS/2;dy=e.clientY-r.y-CS/2;if(Math.max(Math.abs(dx),Math.abs(dy))<CS*.45)return}dir(Math.abs(dx)>Math.abs(dy)?Math.sign(dx):0,Math.abs(dx)>Math.abs(dy)?0:Math.sign(dy))};
+function dir(dx,dy){if(busy||st!=='dive')return;const x=g.pos%CW+dx,y=(g.pos/CW|0)+dy;if(x<0||x>=CW||y<0||y>g.sea.D)return;go(at(x,y))}
+addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(k&&!$('#play').hidden&&!$('#dlg').open){e.preventDefault();dir(...k)}});
+addEventListener('resize',()=>{if(!$('#play').hidden)build()});
+$('#help').onclick=()=>{if(!busy)dlg(`<h2>물질하는 법</h2><p>옆 칸을 누르거나 손가락으로 밀어 움직여요. 숨 막대의 주황 부분이 물 위까지 돌아갈 때 필요한 숨이에요.</p><p>가까이 가야 무엇이 있는지 보여요. 반짝이는 칸에는 무언가 있어요. 한 번 본 곳은 그날 내내 보여요.</p><p>해파리에 닿으면 숨이 셋 더 줄어요. 망사리가 무거우면 위로 오를 때 숨이 더 들어요.</p><div class="shop" style="grid-template-columns:repeat(3,1fr);text-align:center;font-size:14px">${CATCH.map((c,i)=>`<span style="display:grid;justify-items:center;background:#0e7f8a;color:#fff;border-radius:12px;padding:6px"><svg viewBox="0 0 60 60" width="36" height="36">${IC[i]}</svg>${c[0]}<br>${c[1]}냥, 무게 ${c[2]}</span>`).join('')}</div><button class="btn" id="ok">알겠어요</button>`,{ok:0})};
+$('#quit').onclick=home;
+function home(){tk++;busy=false;$('#play').hidden=true;$('#start').hidden=false;const s=load('game',null),b=load('best',0);$('#bg').textContent=s?`${s.day}일째 이어 하기`:'물질하러 가기';$('#rec').textContent=b?`최고 기록 ${b}냥, 가장 오래 버틴 날 ${load('day',1)}일째`:'바다가 날마다 깊어져요.'}
+$('#bg').onclick=()=>{const s=load('game',null);if(!s||!s.sea)return begin();g=s;const sh=g.shop,en=g.end;delete g.shop;delete g.end;if(sh){enter();shop()}else if(en){if(g.dive>0){dive(g);enter()}else{enter();st='up';draw();dayEnd('')}}else enter()};
+$('#cover').innerHTML=`<path d="M-200 116q25-12 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0" fill="none" stroke="#fff" stroke-width="5" opacity=".8"/><circle cx="318" cy="100" r="30" fill="#ff7b2e" stroke="#b5450c" stroke-width="3"/><path d="M288 100h60M318 70v60" stroke="#b5450c" stroke-width="3"/><path d="M288 124q10 40 30 40t30-40" fill="none" stroke="#fff7e0" stroke-width="3" stroke-dasharray="6 4"/><path d="M314 164q-30 70-110 130" fill="none" stroke="#fff7e0" stroke-width="2.500"/><g transform="translate(110 216) scale(2.500)">${DIVER.replace(/<\/?svg[^>]*>/g,'')}</g><g fill="none" stroke="#fff" stroke-width="3"><circle cx="262" cy="236" r="8"/><circle cx="282" cy="206" r="5"/><circle cx="256" cy="196" r="4"/></g><g transform="translate(300 330) scale(1.500)">${IC[4]}</g><g transform="translate(20 370)">${IC[3]}</g><g transform="translate(40 280)">${JF}</g>`;
+home();
+</script>
+</body>
+</html>
