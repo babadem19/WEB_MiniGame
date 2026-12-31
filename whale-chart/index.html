@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고래 탐사 지도</title>
+<meta name="description" content="줄마다 적힌 수를 보고 바다에 숨은 고래를 모두 찾는 논리 퍼즐">
+<meta name="theme-color" content="#ff7d66">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff7d66'/%3E%3Cpath d='M3 18q0-9 11-9 10 0 12 7l4-4v10l-4-2q-2 5-11 5Q3 25 3 18z' fill='%23233a9e'/%3E%3Ccircle cx='9' cy='16' r='1.700' fill='%23fff1da'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 두 색 인쇄: 산호와 남색, 크림 종이 */
+:root{--co:#ff7d66;--bl:#233a9e;--pa:#fff1da;--p2:#ffd9bd;--f:'IBM Plex Sans KR','Apple SD Gothic Neo',sans-serif;--h:'Black Han Sans',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--co);color:var(--bl);font:500 17px/1.45 var(--f);overflow:hidden;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+.ic{color:var(--bl)}
+#start,#play{height:100vh;height:100dvh;display:grid}
+#start{position:relative;grid-template-rows:auto 1fr auto;padding:24px 22px 18px;overflow:hidden}#cv{position:absolute;inset:0;width:100%;height:100%}#start>div{position:relative}
+h1{font:400 clamp(66px,20vw,128px)/.95 var(--h);letter-spacing:-.02em;color:var(--pa)}h1+p{font-size:18px;margin-top:10px;max-width:15em}
+.go{display:block;width:100%;max-width:360px;height:58px;background:var(--bl);color:var(--pa);font:700 19px var(--f)}
+.sub{display:flex;align-items:center;max-width:360px;margin-top:6px}.sub .tx{margin-right:auto}.tx{height:48px;padding:0 6px;color:inherit;text-decoration:underline;text-underline-offset:5px;font-size:17px}
+#play{background:var(--pa);grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr)}
+.bar{display:flex;align-items:center;padding:4px 2px 0 16px}.bar b{flex:1;font:400 23px var(--h);white-space:nowrap}
+#ms{padding:0 16px;min-height:28px}#ms.w{color:#c4321c}#fl{padding:2px 14px 4px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;min-height:36px}#fl svg{height:22px}#fl .d{opacity:.25}
+#bd{width:100%;height:100%;min-height:0;display:block;touch-action:none;padding:0 6px}#bd text{font-family:var(--f);text-anchor:middle}.c{cursor:pointer}
+.pt{display:flex;gap:8px;padding:8px 14px 18px;max-width:560px;width:100%;margin:auto}.pt button{flex:1;height:54px;border:2px solid var(--bl);font-size:17px;font-weight:700}.pt button:disabled{opacity:.35}
+.wv{animation:wv 1.4s infinite alternate ease-in-out;transform-box:fill-box}@keyframes wv{to{transform:translateY(-3px)}}
+@media(min-aspect-ratio:1/1){#start{padding:min(8vh,60px) 6vw}#start h1{font-size:clamp(76px,10vw,150px)}#play{grid-template:auto auto auto 1fr/minmax(0,1fr) 290px}#bd{grid-area:1/1/5/2;padding:6px}.bar,#ms,#fl,.pt{grid-column:2}.bar{padding-left:14px}.bar b{font-size:19px}.pt{flex-direction:column;margin:0;align-self:end}.pt button{flex:none}#fl{align-content:start;padding-top:10px}}
+@media(max-height:430px){#start{padding:14px 40px}#start h1{font-size:72px}h1+p{margin-top:4px}.pt{padding-bottom:10px;gap:6px}.pt button{height:46px}#ms{font-size:15px}}
+dialog{border:0;padding:20px;background:var(--pa);color:var(--bl);width:min(92vw,420px);max-height:94vh;overflow:auto}dialog::backdrop{background:rgba(35,58,158,.72)}dialog h2{font:400 30px/1.2 var(--h);margin-bottom:8px}dialog p{margin-bottom:9px}dialog .go{max-width:none;margin-top:8px}dialog>svg{display:block;width:74%;margin:4px auto 10px}
+#gr{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:10px 0}#gr button{height:54px;background:var(--p2);font:400 20px var(--h)}#gr .d{background:#8fa2e6}#gr .p{background:var(--co);color:var(--pa)}#gr .c{outline:3px solid var(--bl)}
+</style>
+</head>
+<body>
+<section id="start"><svg id="cv" aria-hidden="true" preserveAspectRatio="xMidYMax slice"></svg><div><h1>고래<br>탐사 지도</h1><p>줄마다 적힌 수만큼 숨은 고래를 찾으세요.</p></div><div></div><div><button class="go" id="go"></button><div class="sub"><button class="tx" id="ls">바다 마흔 곳</button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic qm" id="q1"></button></div></div></section>
+<main id="play" hidden>
+  <header class="bar"><b id="tt"></b><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic qm" id="q2"></button><button class="ic hm" id="quit"></button></header>
+  <p id="ms" aria-live="polite"></p><div id="fl" role="img"></div><svg id="bd" role="group" aria-label="바다 지도"></svg>
+  <div class="pt"><button id="un">되돌리기</button><button id="hi">도움 한 번</button><button id="cl">모두 지우기</button></div>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='whale-chart-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='whale-chart',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/* 미리 뽑아 답이 하나뿐임을 확인한 바다: 크기, 고래 길이들, 정답(36진수), 처음부터 알려 주는 칸 */
+const DT='5,2211,khhqh,20|5,2211,p0m4h,6|5,2211,p5c78,15|5,2211,k0c9t,12|5,2211,kdyiu,22|6,32211,1bnk9jph,24|6,32211,wdecgf0,12.17|6,32211,yj1nap4,35|6,32211,1fdc8ceg,5.12|6,32211,zje09c1,|6,32211,vzh7b6c,29|6,32211,17fh72m9,34|6,32211,vwgl8vk,|7,3222111,7i3hdczk82,43.47|7,3222111,7yuswxqwhy,17.30.33|7,3222111,69bsc8b1mq,2.24|7,3222111,69a2xu8y1i,21|7,3222111,afppassso0,4.23|7,3222111,5jo5kp3dip,8.12|7,3222111,70k14p9gju,1.5.43|7,3222111,5jk2m4os3x,41.46|7,3222111,6xgb9bapti,13.29|8,43222111,734d3rgq6f76k,14.30.35|8,43222111,6jydx3r0kgu28,24.29.59|8,43222111,57y6yau3iagi9,25.51|8,43222111,3wjv2o6u55go2,13.26.54.63|8,43222111,6bu58rdyzcygx,7.31.37.59|8,43222111,4drc6qathylg0,8.18.22.23|8,43222111,4f1j6bmymblos,0.3.45|8,43222111,4v7j1yyvfs7ju,6.38.62|8,43222111,630o8c5i0pjfk,11.58|8,43222111,4t9rs70i4mrd8,19.30.34.42|9,4332221111,ecu5tyers7es2tkw,1.26.36.74|9,4332221111,b2iba9x453me55aq,7.30.38.55.67|9,4332221111,cictb1df8xz8c874,8.10.25.32.70|9,4332221111,geoh3ej3r5ll6mir,29.43.49.67.71|9,4332221111,cbqcz9zmn0avzm4p,56.62.79|9,4332221111,jqjxsn53c8agtxq8,2.50|9,4332221111,b1c4zr6d3cq1ikjb,9.29.48.53|9,4332221111,b03sui4uv9zpg7tb,13.19.25.55'.split('|').map(s=>{const[n,f,g,h]=s.split(','),N=+n;let v=0n;for(const c of g)v=v*36n+BigInt(parseInt(c,36));return{n:N,F:[...f].map(Number),g:[...v.toString(2).slice(1)].map(Number),h:h?h.split('.').map(Number):[]}});
+let no=0,g=null,cur=[],un=[],hp=0,t0=0,acc=0,over=true,mo=-1,fx=new Set();const C=50;
+const keep=()=>save('now',over?null:{no,cur,hp,acc:acc+Date.now()-t0}),say=(t,w)=>{$('#ms').textContent=t;$('#ms').className=w?'w':''},fmt=s=>s<60?s+'초':Math.floor(s/60)+'분 '+(s%60?s%60+'초':'');
+const rows=a=>[...Array(g.n)].map((_,y)=>a.slice(y*g.n,y*g.n+g.n).filter(v=>v===1).length),cols=a=>[...Array(g.n)].map((_,x)=>a.filter((v,i)=>i%g.n===x&&v===1).length);
+/* 이어진 고래 덩이 */
+function pods(){const s=new Set(),o=[];cur.forEach((v,i)=>{if(v!==1||s.has(i))return;const q=[i];s.add(i);for(const k of q){const x=k%g.n,y=k/g.n|0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const u=x+a,w=y+b,e=w*g.n+u;if(u>=0&&w>=0&&u<g.n&&w<g.n&&cur[e]===1&&!s.has(e)){s.add(e);q.push(e)}})}o.push(q)});return o}
+/* 길이 n 고래, 왼쪽 위 0,0 에서 한 칸 50 */
+function whale(n,c='#233a9e',e='#fff1da'){const L=n*50;if(n===1)return`<path d="M8 27Q8 12 24 12 36 12 38 22L45 15V37L38 31Q35 40 23 40 8 40 8 27z" fill="${c}"/><circle cx="17" cy="24" r="2.500" fill="${e}"/>`;return`<path d="M6 28Q6 8 34 8H${L-52}Q${L-30} 10 ${L-20} 22L${L-5} 9Q${L-8} 24 ${L-14} 27 ${L-7} 34 ${L-5} 43L${L-22} 33Q${L-34} 42 ${L-56} 43H34Q6 44 6 28z" fill="${c}"/><path d="M12 33Q30 42 ${L-60} 40" stroke="${e}" stroke-width="3.500" fill="none" stroke-linecap="round"/><circle cx="20" cy="23" r="3.200" fill="${e}"/><path d="M36 30q6 8 16 7" stroke="${e}" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+function draw(){const n=g.n,S=n*C,R=rows(g.g),K=cols(g.g),r=rows(cur),k=cols(cur);$('#bd').setAttribute('viewBox',`-3 -3 ${S+44} ${S+44}`);let h=`<rect width="${S}" height="${S}" fill="#ffd9bd"/>`;for(let i=0;i<n*n;i++){const x=i%n*C,y=(i/n|0)*C;h+=`<g class="c" data-c="${i}"><rect x="${x+1}" y="${y+1}" width="48" height="48" fill="${cur[i]===0?'#ffb59f':'#ffe7cf'}"/>${cur[i]===0?`<path d="M${x+14} ${y+27}q5-6 11 0t11 0" stroke="#fff1da" stroke-width="4" fill="none" stroke-linecap="round"/>`:''}</g>`}
+ pods().forEach(p=>{const xs=p.map(i=>i%n),ys=p.map(i=>i/n|0),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x+1,H=Math.max(...ys)-y+1;if(w>1&&H>1||p.length!==w*H)p.forEach(i=>h+=`<rect x="${i%n*C+8}" y="${(i/n|0)*C+8}" width="34" height="34" rx="8" fill="#c4321c" pointer-events="none"/>`);else h+=`<g pointer-events="none" transform="translate(${x*C} ${y*C})${H>1?` translate(50 0) rotate(90)`:''}"><g class="${over?'wv':''}">${whale(p.length)}</g></g>`});
+ g.h.forEach(i=>h+=`<rect x="${i%n*C+3}" y="${(i/n|0)*C+3}" width="44" height="44" fill="none" stroke="#233a9e" stroke-width="2.500" stroke-dasharray="5 4" pointer-events="none"/>`);if(mo>=0)h+=`<rect x="${mo%n*C+3}" y="${(mo/n|0)*C+3}" width="44" height="44" fill="none" stroke="#c4321c" stroke-width="4" pointer-events="none"/>`;
+ const lab=(x,y,a,b,t)=>`<g class="c" data-l="${t}" role="button" aria-label="${t[0]==='r'?+t.slice(1)+1+'째 가로줄':+t.slice(1)+1+'째 세로줄'}, 고래 ${b}칸 중 ${a}칸"><rect x="${x-20}" y="${y-24}" width="40" height="48" fill="transparent"/><text x="${x}" y="${y+8}" font-size="24" font-weight="700" fill="${a>b?'#c4321c':'#233a9e'}" opacity="${a===b?.3:1}">${b}</text></g>`;for(let i=0;i<n;i++)h+=lab(S+20,i*C+25,r[i],R[i],'r'+i)+lab(i*C+25,S+20,k[i],K[i],'c'+i);
+ $('#bd').innerHTML=h;const P=pods().map(p=>p.length),q=P.slice();$('#fl').innerHTML=g.F.map(f=>{const i=q.indexOf(f),d=i>=0;if(d)q.splice(i,1);return`<svg viewBox="0 5 ${f*50} 42" class="${d?'d':''}" aria-hidden="true">${whale(f)}</svg>`}).join('');$('#fl').setAttribute('aria-label','찾을 고래 길이 '+g.F.join(', '));$('#tt').textContent=`${no+1}번 바다`;$('#un').disabled=!un.length||over;$('#hi').disabled=over;$('#cl').disabled=over||!cur.some((v,i)=>v>=0&&!fx.has(i))}
+function stat(){const P=pods(),n=g.n;/* 모서리로 닿은 고래 */const bad=cur.some((v,i)=>v===1&&[[1,1],[-1,1]].some(([a,b])=>{const x=i%n+a,y=(i/n|0)+b;return x>=0&&x<n&&y<n&&cur[y*n+x]===1}));if(bad)return say('고래끼리는 모서리로도 닿지 않습니다.',1);if(P.some(p=>p.length>Math.max(...g.F)))return say(`가장 긴 고래는 ${Math.max(...g.F)}칸입니다.`,1);say(`고래 칸 ${cur.filter(v=>v===1).length} / ${g.g.filter(v=>v).length}`)}
+function set(L){un.push(L.map(([i])=>[i,cur[i]]));if(un.length>200)un.shift();L.forEach(([i,v])=>cur[i]=v);mo=-1;draw();stat();keep();if(cur.every((v,i)=>(v===1)===(g.g[i]===1)))won()}
+let dg=null;function tap(i){if(over)return;if(fx.has(i)){say('처음부터 알려진 칸입니다.');tone(150,0,.08,'triangle',.1);return}const v=cur[i]<0?1:cur[i]===1?0:-1;tone(v===1?300:v===0?520:200,0,.09,'triangle',.15);if(v===0)hiss(.06,.1,2000);vib(8);dg={v,s:new Set([i])};set([[i,v]])}
+function line(t){if(over)return;const n=g.n,k=+t.slice(1),L=[];for(let j=0;j<n;j++){const i=t[0]==='r'?k*n+j:j*n+k;if(cur[i]<0)L.push([i,0])}if(!L.length)return;hiss(.12,.14,1800);set(L);if(!over)say('그 줄의 빈칸을 물로 채웠습니다.')}
+const hit=e=>{const o=document.elementFromPoint(e.clientX,e.clientY);return o&&o.closest('#bd .c')};
+$('#bd').onpointerdown=e=>{const o=hit(e);if(!o)return;if(o.dataset.l)return line(o.dataset.l);tap(+o.dataset.c)};$('#bd').onpointermove=e=>{if(!dg||over||!e.buttons)return;/* 끌면 물만 이어 칠한다 */if(dg.v!==0)return;const o=hit(e);if(!o||!o.dataset.c)return;const i=+o.dataset.c;if(dg.s.has(i)||fx.has(i)||cur[i]>=0)return;dg.s.add(i);set([[i,0]])};addEventListener('pointerup',()=>dg=null);
+function won(){acc+=Date.now()-t0;over=true;cur=g.g.slice();const s=Math.max(1,Math.round(acc/1000)),R=load('rec',{}),o=R[no],nb=o&&s<o.t;R[no]={t:o?Math.min(o.t,s):s,p:(o&&o.p)||(hp?0:1)};save('rec',R);save('now',null);draw();say('고래를 모두 찾았습니다.');[196,247,294,392].forEach((f,i)=>tone(f,i*.16,.55,'sine',.16));vib('win');const id=no,c=Object.keys(R).length;setTimeout(()=>{if(!over||id!==no||$('#play').hidden)return;dlg(`<h2>${no+1}번 바다 탐사 끝</h2><p>걸린 시간 ${fmt(s)}${o?nb?', 전보다 빨라졌습니다.':`, 가장 빠른 기록 ${fmt(o.t)}.`:'.'} ${hp?`도움을 ${hp}번 받았습니다.`:'도움 없이 찾았습니다.'}</p><p>마흔 곳 가운데 ${c}곳을 마쳤습니다.</p>${no<39?'<button class="go" id="nx">다음 바다</button>':''}<button class="tx" id="ag">다시</button><button class="tx" id="ho">처음 화면</button>`,{...(no<39?{nx:()=>begin(no+1)}:{}),ag:()=>begin(no),ho:home},1)},RM?150:1700)}
+$('#un').onclick=()=>{if(over||!un.length)return;un.pop().forEach(([i,v])=>cur[i]=v);mo=-1;tone(220,0,.07,'triangle',.1);draw();stat();keep()};$('#cl').onclick=()=>{if(over)return;const L=[];cur.forEach((v,i)=>{if(v>=0&&!fx.has(i))L.push([i,-1])});set(L);say('모두 지웠습니다. 되돌릴 수 있습니다.')};
+$('#hi').onclick=()=>{if(over)return;let i=cur.findIndex((v,i)=>v>=0&&v!==g.g[i]),w=i>=0;if(!w){const c=[];cur.forEach((v,i)=>{if(v<0&&g.g[i])c.push(i)});if(!c.length)return;i=pick(c)}hp++;set([[i,g.g[i]]]);if(!over){mo=i;draw();say(w?'잘못 짚은 칸을 고쳤습니다.':'고래 한 칸을 알려 드렸습니다.')}};
+function begin(i,s){no=i;g=DT[i];fx=new Set(g.h);cur=s?s.cur:g.g.map((v,k)=>fx.has(k)?v:-1);un=[];hp=s?s.hp:0;acc=s?s.acc:0;t0=Date.now();over=false;mo=-1;$('#start').hidden=true;$('#play').hidden=false;draw();if(s)stat();else say(i?`고래 ${g.F.length}마리가 숨어 있습니다.`:'한 번 누르면 고래, 두 번 누르면 물입니다.');keep()}
+const next=()=>{const R=load('rec',{});for(let i=0;i<40;i++)if(!R[i])return i;return 0};
+function home(){if(!over){keep();acc+=Date.now()-t0;over=true}$('#play').hidden=true;$('#start').hidden=false;const n=load('now',null);$('#go').textContent=n?`${n.no+1}번 바다 이어서`:`${next()+1}번 바다로 출항`;$('#go').onclick=()=>{const n=load('now',null);n?begin(n.no,n):begin(next())}}
+$('#ls').onclick=()=>{const R=load('rec',{}),m=load('now',null);dlg(`<h2>바다 마흔 곳</h2><p>파랑은 마친 곳, 산호색은 도움 없이 마친 곳입니다.</p><div id="gr">${DT.map((_,i)=>`<button data-i="${i}" class="${R[i]?R[i].p?'p':'d':''} ${m&&m.no===i?'c':''}" aria-label="${i+1}번${R[i]?' 마침':''}">${i+1}</button>`).join('')}</div><button class="tx" id="x">닫기</button>`,{x:0});$$('#gr button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,m=load('now',null);$('#dlg').close();begin(i,m&&m.no===i?m:null)})};
+const help=()=>dlg(`<h2>고래 찾는 법</h2><svg viewBox="-3 -3 246 196"><rect width="200" height="150" fill="#ffd9bd"/>${[...Array(12)].map((_,i)=>`<rect x="${i%4*50+1}" y="${(i/4|0)*50+1}" width="48" height="48" fill="${[0,1,2,11].includes(i)?'#ffe7cf':'#ffb59f'}"/>`).join('')}${whale(3)}<g transform="translate(150 100)">${whale(1)}</g><g font-family="var(--f)" font-size="24" font-weight="700" fill="#233a9e" text-anchor="middle"><text x="220" y="33">3</text><text x="220" y="83">0</text><text x="220" y="133">1</text><text x="25" y="180">1</text><text x="75" y="180">1</text><text x="125" y="180">1</text><text x="175" y="180">1</text></g></svg><p>줄 끝의 수는 그 줄에 있는 고래 칸의 수입니다. 찾을 고래의 길이는 지도 위에 나옵니다.</p><p>고래끼리는 옆으로도 모서리로도 닿지 않습니다.</p><p>줄 끝의 수를 누르면 남은 빈칸을 한꺼번에 물로 채웁니다. 점선 칸은 처음부터 알려진 곳입니다.</p><button class="go" id="x">알겠습니다</button>`,{x:0});
+$('#q1').onclick=$('#q2').onclick=help;$('#quit').onclick=home;addEventListener('pagehide',()=>{if(!over)keep()});document.addEventListener('visibilitychange',()=>{if(over||!g)return;if(document.hidden){acc+=Date.now()-t0;t0=Date.now();keep()}else t0=Date.now()});
+/* 첫 화면: 겹쳐 찍은 큰 고래 */
+function cover(){const L=innerWidth>innerHeight,W=L?900:390,H=Math.round(W*innerHeight/innerWidth);$('#cv').setAttribute('viewBox',`0 0 ${W} ${H}`);let h='';const wy=L?H*.44:Math.min(400,H*.47);for(let j=0;j<9;j++)h+=`<path d="M-20 ${wy+j*(L?28:44)}${'q22-16 45 0t45 0'.repeat(Math.ceil(W/90)+1)}" fill="none" stroke="#fff1da" stroke-width="${2+j*.7}" opacity="${.35+j*.05}"/>`;h+=L?`<g transform="translate(420 ${H*.29}) scale(2.300) rotate(-6)">${whale(4)}</g><g transform="translate(700 ${H*.77}) scale(1.200)">${whale(2)}</g>`:`<g transform="translate(20 408) scale(1.750) rotate(-6)">${whale(4)}</g><g transform="translate(226 560) scale(1.150)">${whale(2)}</g><g transform="translate(60 590) scale(.9)">${whale(1)}</g>`;h+=`<g fill="none" stroke="#233a9e" stroke-width="5" stroke-linecap="round" transform="${L?`translate(492 ${H*.29-54})`:'translate(86 352)'}"><path d="M0 30V10Q-4-8-22-10M0 10Q4-8 22-10"/></g>`;$('#cv').innerHTML=h}
+addEventListener('resize',cover);cover();home();
+</script>
+</body>
+</html>
