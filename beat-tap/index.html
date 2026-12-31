@@ -404,7 +404,14 @@ function play(e,t,b,s){
     else{osc('triangle',f,t,.22,.003,e.d*1.3,l);osc('sine',f*2,t,.1,.002,e.d*.9,l);osc('square',f,t,.04,.003,e.d*.7,lp(3000,l))}
   }}
 }
-function stamp(j){if(!ac||!cfg.tap||ac.state!='running')return;const t=ac.currentTime;hiss(t,j?.16:.07,.03,'bandpass',j?1300:600,master,1.2);if(j)osc('sine',230,t,.16,.001,.05,master).frequency.exponentialRampToValueAtTime(110,t+.05)}
+function stamp(j){
+  if(!ac||!cfg.tap||ac.state!='running')return;const t=ac.currentTime;
+  if(!j){hiss(t,.07,.03,'bandpass',600,master,1.2);return}
+  const v=[0,.55,.8,1][j];
+  osc('sine',210,t,.5*v,.001,.11,master).frequency.exponentialRampToValueAtTime(62,t+.07);
+  hiss(t,.42*v,.05,'bandpass',1500,master,.8);
+  if(j==3){hiss(t,.2,.09,'highpass',4200,master);osc('triangle',1320,t,.09,.001,.07,master)}
+}
 const mute=v=>{cfg.mute=v;keep();if(master)master.gain.setTargetAtTime(v?0:.7,ac.currentTime,.01);icons()};
 
 /* 오디오 시계. 화면 시계(performance)와의 차이를 계속 따라가며, 누른 순간(event.timeStamp)을 오디오 시각으로 바꾼다 */
@@ -586,9 +593,9 @@ function press(l,ts){
   const e=p-hit.t,a=Math.abs(e),j=a<=J[0]?3:a<=J[1]?2:1;
   hit.j=j;hit.e=e;hit.p=p;G.errs.push(e);stamp(j);
   if(hit.end){G.held[l]=hit;hit.on=true}
-  G.fx.push({l,at:now(),j});
+  G.fx=G.fx.filter(f=>f.l!=l);G.fx.push({l,at:now(),j,s:Math.random()*6});G.slam={at:now(),j};
   mark(j,hit,e);
-  if(j===3)vib(10); /* 판정을 끝낸 뒤에 울려서 시각에 영향이 없다 */
+  vib([0,8,14,24][j]); /* 판정을 끝낸 뒤에 울려서 시각에 영향이 없다 */
 }
 function lift(l,ts){
   if(!G||!G.on)return;const n=G.held[l];if(!n)return;
@@ -644,18 +651,21 @@ function draw(p){
   c.fillStyle='#063a2b';c.fillRect(x-6,top,w+12,vh);
   c.save();c.beginPath();c.rect(x,top,w,vh-top);c.clip();
   c.fillStyle=s.paper;c.fillRect(x,top,w,vh);
+  /* 박자: 줄이 박마다 부풀고, 잘 찍으면 종이가 눌렸다 돌아온다 */
+  const still=calm.matches,ph=((p*s.bpm/60)%1+1)%1,beat=Math.max(0,1-ph*2.6)**2;
+  if(G.slam&&!still){const k=(n0-G.slam.at)/.16;if(k<1)c.translate(0,[0,2,4,8][G.slam.j]*(1-k)**2)}
   /* 종이 구멍과 박자선 */
   const q=60/s.bpm,hole=v*q/2;
   c.fillStyle='#063a2b';for(let y=ly+((p*v)%hole)+Math.ceil((vh-ly)/hole)*hole;y>top-10;y-=hole){c.beginPath();c.arc(x+edge/2,y,edge*.22,0,7);c.arc(x+w-edge/2,y,edge*.22,0,7);c.fill()}
   for(let b=Math.ceil((p-(vh-ly)/v)/q);Y(b*q)>top;b++){c.fillStyle=b%4?'rgba(6,40,31,.09)':'rgba(6,40,31,.26)';c.fillRect(x+edge,Y(b*q)-1,w-edge*2,b%4?1.5:2.5)}
   c.fillStyle='rgba(6,40,31,.1)';for(let l=0;l<=4;l++)c.fillRect(x+edge+lw*l-.5,top,1.5,vh);
   /* 누른 칸 */
-  for(let l=0;l<4;l++){const a=G.held[l]?.2:Math.max(0,.24-(n0-G.press[l])*1.3);if(a>0){c.globalAlpha=a;c.fillStyle=s.b;c.fillRect(x+edge+lw*l,top,lw,vh);c.globalAlpha=1}}
+  for(let l=0;l<4;l++){const a=G.held[l]?.2:Math.max(0,.24-(n0-G.press[l])*1.3);if(a>0){c.globalAlpha=a;c.fillStyle=s.b;c.fillRect(x+edge+lw*l,top-10,lw,vh+10);c.globalAlpha=1}}
   /* 연속 횟수: 종이에 옅게 */
-  if(G.combo>4){c.fillStyle='rgba(6,40,31,.17)';c.textAlign='center';c.textBaseline='middle';const z=Math.min(w*.3,(ly-top)*.36);c.font=`400 ${z}px ${BIG}`;c.fillText(G.combo,x+w/2,top+(ly-top)*.36);c.font=`400 ${Math.max(14,z*.2)}px ${BIG}`;c.fillText('연속',x+w/2,top+(ly-top)*.36+z*.62)}
+  if(G.combo>4){c.fillStyle='rgba(6,40,31,.17)';c.textAlign='center';c.textBaseline='middle';const z=Math.min(w*.3,(ly-top)*.36)*(G.slam&&!still?1+.16*Math.max(0,1-(n0-G.slam.at)/.16):1);c.font=`400 ${z}px ${BIG}`;c.fillText(G.combo,x+w/2,top+(ly-top)*.36);c.font=`400 ${Math.max(14,z*.2)}px ${BIG}`;c.fillText('연속',x+w/2,top+(ly-top)*.36+z*.62)}
   /* 찍는 줄 */
-  c.fillStyle='rgba(6,40,31,.13)';c.fillRect(x+edge,ly-r*1.25,w-edge*2,r*2.5);
-  c.strokeStyle='#06281f';c.lineWidth=3;for(let l=0;l<4;l++){shape(c,l,X(l),ly,r);c.stroke()}
+  {const h=r*(still?1.25:1.25+.12*beat);c.fillStyle=`rgba(6,40,31,${.13+.13*beat})`;c.fillRect(x+edge,ly-h,w-edge*2,h*2)}
+  c.strokeStyle='#06281f';c.lineWidth=3+(still?0:2.5*beat);for(let l=0;l<4;l++){shape(c,l,X(l),ly,r*(still?1:1+.07*beat));c.stroke()}
   /* 음표 */
   c.globalCompositeOperation='multiply';
   for(let i=Math.max(0,G.i-8);i<G.notes.length;i++){
@@ -664,20 +674,34 @@ function draw(p){
     if(n.end){const ye=Y(n.end);c.globalAlpha=n.j===0?.35:1;c.fillStyle=s.a;c.fillRect(xx-bw/2,ye,bw,y-ye);c.globalAlpha=1;c.strokeStyle='#06281f';c.lineWidth=2;c.strokeRect(xx-bw/2,ye,bw,y-ye);
       if(n.j){const to=n.on?Math.min(p,n.end):n.q;if(to>n.p){c.fillStyle=s.b;c.globalAlpha=.88;c.fillRect(xx-bw/2+2,Y(to),bw-4,Y(n.p)-Y(to));c.globalAlpha=1}}}
     c.globalAlpha=n.j===0?.35:1;c.fillStyle=s.a;shape(c,n.l,xx,y,r);c.fill();c.strokeStyle='#06281f';c.lineWidth=2.5;c.stroke();
-    if(n.j){c.globalAlpha=.88;c.fillStyle=s.b;shape(c,n.l,xx+(n.j<3?Math.sign(n.e)*2:0),Y(n.p),r);c.fill()}
+    if(n.j){c.globalAlpha=.88;c.fillStyle=s.b;shape(c,n.l,xx+(n.j<3?Math.sign(n.e)*2:0),Y(n.p),r);c.fill();
+      if(n.j==3)for(let q=0;q<7;q++){const a=q*.9+i*1.7,d=r*(1.28+((i*7+q*5)%6)*.07);c.beginPath();c.arc(xx+Math.cos(a)*d,Y(n.p)+Math.sin(a)*d,r*(.05+((i+q*3)%4)*.028),0,7);c.fill()}}
     c.globalAlpha=1;
     if(n.j===0){c.lineWidth=4;c.beginPath();c.moveTo(xx-r*.5,y-r*.5);c.lineTo(xx+r*.5,y+r*.5);c.moveTo(xx+r*.5,y-r*.5);c.lineTo(xx-r*.5,y+r*.5);c.stroke()}
   }
   c.globalCompositeOperation='source-over';
-  /* 잉크 튐 */
-  G.fx=G.fx.filter(f=>n0-f.at<.32);
-  if(!calm.matches)for(const f of G.fx){const k=(n0-f.at)/.32,m=f.j==3?10:5;c.fillStyle=s.b;c.globalAlpha=1-k;for(let i=0;i<m;i++){const a=i/m*6.283+f.l;c.beginPath();c.arc(X(f.l)+Math.cos(a)*r*(1.1+k*.9),ly+Math.sin(a)*r*(1.1+k*.9),r*.11*(1.2-k),0,7);c.fill()}c.globalAlpha=1}
+  /* 찍는 순간: 도장이 내려앉고, 테두리가 퍼지고, 칸을 따라 빛줄기와 잉크가 솟는다 */
+  G.fx=G.fx.filter(f=>n0-f.at<.45);
+  for(const f of G.fx){
+    const u=n0-f.at,fx=X(f.l),pw=[0,.5,.75,1][f.j];
+    if(still){if(u<.18){c.globalAlpha=1-u/.18;c.fillStyle=s.b;shape(c,f.l,fx,ly,r);c.fill();c.globalAlpha=1}continue}
+    if(u<.3){const k=u/.3,g=c.createLinearGradient(0,ly,0,ly-(ly-top)*.62*pw);g.addColorStop(0,s.b);g.addColorStop(1,s.b+'00');c.globalAlpha=.6*pw*(1-k);c.fillStyle=g;const bw=lw*(1-.35*k);c.fillRect(fx-bw/2,top-10,bw,ly-top+10)}
+    if(u<.36){const k=u/.36,o=1-(1-k)**3;c.globalAlpha=1-k;c.strokeStyle=s.b;c.lineWidth=r*.34*(1-k)*pw+1;shape(c,f.l,fx,ly,r*(1.1+o*(.5+.75*pw)));c.stroke();
+      if(f.j==3){c.strokeStyle=s.a;shape(c,f.l,fx,ly,r*(1.05+o*.7));c.stroke()}}
+    c.fillStyle=s.b;const m=[0,6,10,16][f.j];
+    for(let i=0;i<m;i++){const a=i/m*6.283+f.s,v=r*(5.5+(i*37%11)*.55)*pw,dx=Math.cos(a)*v*u*(1-u*.7),dy=Math.sin(a)*v*u*(1-u*.7)-r*3*u+r*15*u*u;c.globalAlpha=1-(u/.45)**2;c.beginPath();c.arc(fx+Math.cos(a)*r*.8+dx,ly+Math.sin(a)*r*.8+dy,r*(.1+(i*29%7)*.022)*(1.15-u*1.6),0,7);c.fill()}
+    if(u<.17){const k=u/.17,z=1+.5*pw*(1-k)**2;c.globalAlpha=k<.4?1:1-(k-.4)/.6;c.fillStyle=k<.22?'#fff':s.b;shape(c,f.l,fx,ly,r*z);c.fill();c.strokeStyle='#06281f';c.lineWidth=4;c.stroke()}
+    c.globalAlpha=1;
+  }
+  /* 띠를 누르는 동안 잉크가 계속 튄다 */
+  if(!still)for(let l=0;l<4;l++)if(G.held[l]){c.fillStyle=s.b;for(let i=0;i<8;i++){const u=(n0*2.6+i*.125)%1,a=-1.57+(i*5%8-3.5)*.27;c.globalAlpha=1-u;c.beginPath();c.arc(X(l)+Math.cos(a)*r*(.4+u*2),ly+Math.sin(a)*r*(.4+u*2),r*.13*(1.2-u),0,7);c.fill()}
+    c.globalAlpha=.9;c.strokeStyle=s.b;c.lineWidth=5;shape(c,l,X(l),ly,r*(1.12+.09*Math.sin(n0*30)));c.stroke();c.globalAlpha=1}
   /* 판정 글 */
   if(G.say&&n0-G.say.at<.6){
     const y=G.say,tx=y.e===9?'손 뗌':JN[y.j],sub=y.j&&y.j<3?(y.e<0?'빨라요':'늦어요'):'',z=clamp(lw*.36,22,38);
-    const px=X(y.l),py=ly-r*1.25-z*.75;
+    const px=X(y.l),py=ly-r*1.25-z*.75,pop=still?1:1+.55*Math.max(0,1-(n0-y.at)/.12)**2;
     c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle='#fff';c.fillStyle='#06281f';
-    const put=(t,sz,yy)=>{c.font=`400 ${sz}px ${BIG}`;c.lineWidth=7;c.strokeText(t,px,yy);c.fillText(t,px,yy)};
+    const put=(t,sz,yy)=>{sz*=pop;c.font=`400 ${sz}px ${BIG}`;c.lineWidth=7;c.strokeText(t,px,yy);c.fillText(t,px,yy)};
     if(sub){put(sub,z*.62,py);put(tx,z,py-z*.92)}else put(tx,z,py);
   }
   /* 처음 두 마디 안내 */
@@ -687,9 +711,9 @@ function draw(p){
   /* 누름쇠 */
   c.fillStyle='#063a2b';c.fillRect(x-6,bot,w+12,lip);
   for(let l=0;l<4;l++){
-    const dn=G.held[l]||n0-G.press[l]<.09,ky=bot+(dn?9:5),kh=lip-14,kx=x+edge+lw*l+4;
+    const dn=G.held[l]||n0-G.press[l]<.09,ky=bot+(dn?9:5+(still?0:2.5*beat)),hot=G.fx.find(f=>f.l==l&&n0-f.at<.14),kh=lip-14,kx=x+edge+lw*l+4;
     if(!dn){c.fillStyle='#8fa52e';c.beginPath();c.roundRect(kx,ky+5,lw-8,kh,5);c.fill()}
-    c.fillStyle='#d9f26b';c.beginPath();c.roundRect(kx,ky,lw-8,kh,5);c.fill();
+    c.fillStyle=hot?'#fff':'#d9f26b';c.beginPath();c.roundRect(kx,ky,lw-8,kh,5);c.fill();
     c.fillStyle='#06281f';const kr=Math.min(kh*.26,15),mid=ky+kh/2;
     shape(c,l,X(l)-(fine.matches?13:0),mid,kr);c.fill();
     if(fine.matches){c.font=`400 21px ${BIG}`;c.textAlign='center';c.textBaseline='middle';c.fillText('DFJK'[l],X(l)+15,mid+1)}
