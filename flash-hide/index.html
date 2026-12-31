@@ -24,8 +24,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .ic{width:64px;height:64px}.ic svg{width:32px;height:32px}
 #start,#play{height:100vh;height:100dvh;display:grid}
 #start{grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:center;background:radial-gradient(circle at 50% 52%,#7d7448 0,#6b6550 min(40vw,230px),#1b1f4b calc(min(40vw,230px) + 14px))}
-#cv{width:100%;height:100%;min-height:0;max-width:560px}
-h1{font:400 clamp(96px,28vw,190px)/.8 'Cute Font',var(--f);text-align:center;padding-top:30px;color:var(--lt)}
+#cv{grid-row:2;grid-column:1;width:100%;height:100%;min-height:0;max-width:560px}
+h1{grid-row:1;font:400 clamp(96px,28vw,190px)/.8 'Cute Font',var(--f);text-align:center;padding-top:30px;color:var(--lt)}
 .lv{grid-row:3;display:flex;gap:10px;width:100%;max-width:500px;padding:0 12px}.lv button{flex:1;height:128px;border-radius:50% 50% 24px 24px/40% 40% 24px 24px;background:var(--lt);color:var(--nt);display:grid;align-content:center;justify-items:center;gap:2px;font-size:24px}.lv button:active{transform:scale(.95)}.lv svg{width:66px;height:66px}
 .foot{grid-row:4;display:flex;padding:2px}
 #play{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
@@ -39,7 +39,7 @@ dialog{border:0;border-radius:32px;padding:24px;background:var(--lt);color:var(-
 </style>
 </head>
 <body>
-<section id="start"><svg id="cv" viewBox="8 335 384 205" aria-hidden="true"></svg><h1>손전등<br>숨바꼭질</h1><div class="lv" id="lv"></div><div class="foot"><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div></section>
+<section id="start"><svg id="cv" viewBox="8 335 384 205" aria-hidden="true"></svg><h1>손전등 <br>숨바꼭질</h1><div class="lv" id="lv"></div><div class="foot"><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div></section>
 <main id="play" hidden>
   <header class="bar"><p id="ti"></p><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></header>
   <div id="wr"><svg id="sv" role="img" aria-label="어두운 곳에 동물들이 숨어 있어요"></svg></div>
