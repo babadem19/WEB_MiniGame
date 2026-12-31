@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시소 놀이터</title>
+<meta name="description" content="동물 친구를 태워 시소를 반듯하게 맞추는 무게 놀이">
+<meta name="theme-color" content="#ffd84d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffd84d'/%3E%3Cpath d='M16 17l7 12H9z' fill='%23ff6b57'/%3E%3Cpath d='M3 15h26' stroke='%232f6fde' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='7' cy='9' r='4' fill='%23fff'/%3E%3Ccircle cx='25' cy='9' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Single+Day&display=swap" rel="stylesheet">
+<style>
+/* 노란 하늘, 산호 언덕, 파란 시소 */
+:root{--sky:#ffd84d;--hill:#ff7f6b;--bl:#2f6fde;--ink:#3a2338;--t:'Single Day','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--sky);color:var(--ink);font:400 24px/1.35 var(--t)}
+button:focus-visible{outline:4px solid var(--bl);outline-offset:3px}
+#start,#play{height:100vh;height:100dvh;min-height:360px;display:grid;overflow:hidden}
+#start{grid-template-rows:minmax(0,1fr) auto auto;background:linear-gradient(var(--sky) 58%,var(--hill) 58%)}
+.hero{position:relative;min-height:0}.hero h1{font:400 clamp(60px,18vw,120px)/.95 var(--t);text-align:center;padding-top:20px}.hero svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:62%;overflow:visible}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:12px 14px;max-width:640px;width:100%;margin:0 auto}.lv button{background:#bfe6ff;border-radius:26px;min-height:138px;padding:8px 4px;display:grid;justify-items:center;align-content:center;font-size:25px;line-height:1.1;box-shadow:0 6px 0 #d9543f}.lv button:active{transform:translateY(5px);box-shadow:0 1px 0 #d9543f}.lv svg{width:78px;height:62px}.lv small{font-size:20px;color:#b4391f}
+.foot{display:flex;justify-content:flex-end;padding:0 10px 8px;max-width:660px;width:100%;margin:0 auto}
+.ic{width:64px!important;height:64px!important}
+#play{grid-template-rows:auto minmax(0,1fr) auto}
+.bar{display:flex;align-items:center;padding:0 6px 0 12px}.dots{flex:1;display:flex;gap:7px}.dots i{width:24px;height:24px;border-radius:50%;background:rgba(58,35,56,.16)}.dots i.on{background:var(--hill)}
+#sc{position:relative;min-height:0}#sc>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#pk{transition:transform .7s cubic-bezier(.3,1.5,.5,1);transform-origin:200px 214px}.an{cursor:pointer}.an.fx{cursor:default}.joy .an{animation:joy .45s 4 alternate ease-out}@keyframes joy{to{translate:0 -16px}}
+#ty{position:relative;z-index:2;background:var(--hill);display:flex;justify-content:center;gap:4px;padding:12px 6px 16px;min-height:134px}#ty button{width:clamp(64px,18.200vw,116px);height:104px;display:grid;justify-items:center;align-content:end;border-radius:22px;background:rgba(255,255,255,.28)}#ty button.u{background:rgba(120,20,10,.13)}#ty button.u>*{visibility:hidden}#ty svg{width:72%;height:62px}#ty button:not(.u):active{transform:scale(.93)}.pt{display:flex;gap:3px;height:19px;justify-content:center;margin-bottom:6px}.pt i{width:10px;height:10px;border-radius:50%;background:var(--ink)}
+#hand[hidden]{display:none}#hand{position:absolute;width:64px;height:64px;pointer-events:none;bottom:6px;left:50%;animation:hd 1s infinite alternate}@keyframes hd{to{transform:translateY(-16px)}}
+@media(max-aspect-ratio:1/1){.hero svg{height:56%;bottom:4%}}
+@media(max-height:480px){#start{grid-template:minmax(0,1fr) auto/1fr 1.15fr}.hero{grid-row:1/3}.hero h1{font-size:58px;padding-top:12px}.lv{align-content:center;padding:8px}.lv button{min-height:130px}#play{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 178px}.bar{grid-column:1/3}#ty{flex-wrap:wrap;align-content:center;min-height:0;padding:4px;border-radius:26px 0 0 0;gap:5px}#ty button{width:80px;height:86px}#ty svg{height:48px}#hand{display:none}}
+dialog{border:0;border-radius:36px;padding:22px;background:#bfe6ff;color:var(--ink);width:min(92vw,400px);text-align:center;font-size:26px}dialog::backdrop{background:rgba(180,60,30,.55)}dialog svg{width:100%;height:auto;max-height:42vh}.row{display:flex;gap:12px;justify-content:center;margin-top:12px}.row button{width:92px;height:84px;border-radius:26px;background:var(--sky);display:grid;place-items:center}.row button svg{width:46px;height:46px}
+</style>
+</head>
+<body>
+<section id="start">
+  <div class="hero"><h1>시소 놀이터</h1><svg id="cover" viewBox="0 60 400 230" aria-hidden="true"></svg></div>
+  <div class="lv" id="lv"></div>
+  <div class="foot"><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div>
+</section>
+<main id="play" hidden>
+  <header class="bar"><div class="dots" id="dt"></div><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></header>
+  <div id="sc"><svg id="sv" viewBox="0 0 400 290" preserveAspectRatio="xMidYMax meet"></svg><div id="hand" hidden aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M17 4h14v20h11L24 44 6 24h11z" fill="#fff" stroke="#3a2338" stroke-width="3.500" stroke-linejoin="round"/></svg></div></div>
+  <div id="ty"></div>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='seesaw-park-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='seesaw-park',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/* 몸무게 1부터 5까지. 그림은 100 x 100, 바닥은 y=98 */
+const K='#3a2338',eyes=(x,y,d,r=4.500)=>`<circle cx="${x-d}" cy="${y}" r="${r}" fill="${K}"/><circle cx="${x+d}" cy="${y}" r="${r}" fill="${K}"/><circle cx="${x-d+1.500}" cy="${y-1.500}" r="1.500" fill="#fff"/><circle cx="${x+d+1.500}" cy="${y-1.500}" r="1.500" fill="#fff"/>`,
+A=[null,
+['병아리',`<path d="M50 16q-6-14 4-14 2 8 0 14z" fill="#ff8a2b"/><path d="M50 14c30 0 40 26 38 48S72 96 50 96 14 84 12 62s8-48 38-48z" fill="#fff27a"/><path d="M14 58q-12 10-4 24 12-4 14-16zM86 58q12 10 4 24-12-4-14-16z" fill="#ffc93a"/>${eyes(50,46,16,6)}<path d="M38 56h24L50 70z" fill="#ff8a2b"/><path d="M36 95v4M64 95v4" stroke="#ff8a2b" stroke-width="6" stroke-linecap="round"/>`],
+['토끼',`<path d="M34 34Q20-6 34 0q12 6 12 34zM66 34Q80-6 66 0 54 6 54 34z" fill="#fff"/><path d="M36 26q-5-18 0-20 5 4 5 20zM64 26q5-18 0-20-5 4-5 20z" fill="#ffb0c4"/><path d="M50 26c32 0 40 18 38 40S74 98 50 98 14 88 12 66s6-40 38-40z" fill="#fff"/>${eyes(50,54,17)}<path d="M45 62h10l-5 6z" fill="#ff7f9c"/><path d="M50 68v5M42 76q8 6 16 0" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="24" cy="68" r="6" fill="#ffc4d2"/><circle cx="76" cy="68" r="6" fill="#ffc4d2"/>`],
+['여우',`<path d="M14 40L12 4l30 20zM86 40L88 4 58 24z" fill="#f2752b"/><path d="M50 20c34 0 42 20 40 44S74 98 50 98 12 88 10 64s6-44 40-44z" fill="#f2752b"/><path d="M12 60q20-4 38 12 18-16 38-12-2 38-38 38T12 60z" fill="#fff"/>${eyes(50,52,19)}<circle cx="50" cy="70" r="6" fill="${K}"/><path d="M42 82q8 6 16 0" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/>`],
+['곰',`<circle cx="20" cy="22" r="14" fill="#8a5533"/><circle cx="80" cy="22" r="14" fill="#8a5533"/><circle cx="20" cy="22" r="7" fill="#d9a377"/><circle cx="80" cy="22" r="7" fill="#d9a377"/><path d="M50 12c38 0 46 22 44 48S78 98 50 98 8 86 6 60s6-48 44-48z" fill="#8a5533"/><ellipse cx="50" cy="68" rx="22" ry="17" fill="#f0cda8"/>${eyes(50,44,20)}<ellipse cx="50" cy="60" rx="7" ry="5" fill="${K}"/><path d="M50 65v6M42 74q8 6 16 0" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/>`],
+['코끼리',`<ellipse cx="12" cy="42" rx="17" ry="26" fill="#6d93c9"/><ellipse cx="88" cy="42" rx="17" ry="26" fill="#6d93c9"/><path d="M50 8c36 0 42 24 42 50S78 98 50 98 8 84 8 58 14 8 50 8z" fill="#8fb3e3"/>${eyes(50,42,20)}<path d="M41 50h18v24q0 14 14 10v-8q-5 2-5-6" fill="none"/><path d="M50 52v22q0 12 13 11" stroke="#6d93c9" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M32 66q-2 12-10 12M70 66q2 8 8 9" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>`]];
+const SZ=[0,50,62,72,84,96],pts=w=>`<span class="pt">${'<i></i>'.repeat(w)}</span>`,ani=w=>`<svg viewBox="0 0 100 100" aria-hidden="true">${A[w][1]}</svg>`;
+let g=null,lv=0,rn=0,busy=false,tk=0;
+/* 문제: L 왼쪽에 앉은 친구, F 오른쪽에 먼저 앉은 친구, T 기다리는 친구. 꼭 맞는 짝이 있다 */
+function make(l,n){if(l===0){const w=[2,3,2,4,5][n];return{L:[w],F:[],T:[1,1,1,1,1]}}
+  for(;;){const T=[...Array(l===1?4:5)].map(()=>1+rint(5)),L=l===1?(n<2?[3+rint(3)]:[1+rint(5),1+rint(4)]):[2+rint(4),2+rint(4)],F=l===1?[]:[1+rint(3)],need=L.reduce((a,b)=>a+b)-F.reduce((a,b)=>a+b,0);if(need<2)continue;let ok=0,one=0;for(let m=1;m<1<<T.length;m++){let s=0,c=0;T.forEach((t,i)=>{if(m>>i&1){s+=t;c++}});if(s===need){ok++;if(c===1)one++}}if(ok&&!one&&ok<5&&T.reduce((a,b)=>a+b)<=need+9)return{L,F,T}}}
+function pack(a,side){let x=0,row=0,o=[],y=0;const W=178;a.forEach(w=>{const s=SZ[w];if(x+s>W){row++;x=16;y=row===1?Math.min(...o.map(q=>q.s))*.86:y*2}const cx=side<0?200-12-W+x:200+12+W-x-s;o.push({s,x:cx,y:202-s-y});x+=s-2});return o}
+function draw(){const R=[...g.F,...g.on.map(i=>g.T[i])],sum=a=>a.reduce((x,y)=>x+y,0),d=sum(R)-sum(g.L),ang=Math.max(-13,Math.min(13,d*3.4)),pl=pack(g.L,-1),pr=pack(R,1);
+  const put=(w,p,c,i)=>`<g class="an ${c}" ${i===undefined?'':`data-i="${i}" role="button" tabindex="0" aria-label="${A[w][0]} 내리기"`} ><svg x="${p.x}" y="${p.y}" width="${p.s}" height="${p.s}" viewBox="0 0 100 100" overflow="visible"><path d="M0 0h100v100H0z" fill="transparent"/>${A[w][1]}</svg></g>`;
+  if(!$('#pk')){$('#sv').innerHTML=`<path d="M-1200 240Q-300 214 200 238T1700 236V700H-1200z" fill="#ff7f6b"/><circle cx="330" cy="46" r="26" fill="#fff"/><path d="M200 210l34 58h-68z" fill="#1c4aa6"/><g id="pk"><path d="M8 206h384" stroke="#2f6fde" stroke-width="15" stroke-linecap="round"/><path d="M14 200v-22M386 200v-22" stroke="#1c4aa6" stroke-width="7" stroke-linecap="round"/><g id="al"></g></g><circle cx="200" cy="212" r="10" fill="#fff"/>`}
+  $('#al').innerHTML=g.L.map((w,i)=>put(w,pl[i],'fx')).join('')+R.map((w,i)=>i<g.F.length?put(w,pr[i],'fx'):put(w,pr[i],'',g.on[i-g.F.length])).join('');requestAnimationFrame(()=>{$('#pk').style.transform=`rotate(${ang}deg)`});
+  $$('#al .an:not(.fx)').forEach(e=>e.onclick=()=>off(+e.dataset.i));
+  $('#ty').innerHTML=g.T.map((w,i)=>`<button data-i="${i}" class="${g.on.includes(i)?'u':''}" aria-label="${A[w][0]} 태우기, 무게 ${w}">${ani(w)}${pts(w)}</button>`).join('');$$('#ty button').forEach(b=>b.onclick=()=>add(+b.dataset.i));$('#dt').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<rn?'on':''}"></i>`).join('');return d}
+const cry=[0,1046,784,587,392,262];
+function add(i){if(busy||g.on.includes(i))return;$('#hand').hidden=true;g.on.push(i);const w=g.T[i];tone(cry[w],0,.16,'triangle',.13);tone(cry[w]*1.26,.09,.14,'triangle',.1);vib(6+w*4);const d=draw();if(d===0)yay()}
+function off(i){if(busy)return;g.on=g.on.filter(x=>x!==i);tone(cry[g.T[i]],0,.12,'sine',.1);draw()}
+function yay(){busy=true;const id=tk;rn++;$('#dt').children[rn-1].className='on';setTimeout(()=>{if(id!==tk)return;$('#sv').classList.add('joy');[523,659,784,1046].forEach((f,i)=>tone(f,i*.11,.3,'triangle',.13));vib('ok')},RM?50:550);setTimeout(()=>{if(id!==tk)return;$('#sv').classList.remove('joy');busy=false;if(rn>=5)done();else round()},RM?300:2500)}
+function round(){g={...make(lv,rn),on:[]};draw();$('#hand').hidden=!(rn===0&&lv===0&&!RM||rn===0&&!load('done',{})[lv])}
+function done(){const D=load('done',{});D[lv]=(D[lv]||0)+1;save('done',D);vib('yay');[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,i*.13,.3,'triangle',.13));const id=tk;$('#dt').innerHTML='<i class="on"></i>'.repeat(5);dlg(`<svg viewBox="0 0 320 170" role="img" aria-label="모두 신나게 놀았어요">${[5,4,3,2,1].map((w,i)=>`<svg x="${[4,74,138,196,258][i]}" y="${168-SZ[w]}" width="${SZ[w]*.92}" height="${SZ[w]}" viewBox="0 0 100 100" overflow="visible">${A[w][1]}</svg>`).join('')}<path d="M160 6l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="#ffd84d"/><path d="M70 30l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2zM250 30l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="#ff7f6b"/></svg><p>신나게 놀았어요!</p><div class="row"><button id="re" aria-label="또 놀기"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M17 3v4h-4" fill="none" stroke="#3a2338" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="ho" aria-label="처음으로"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10" fill="none" stroke="#3a2338" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`,{re:()=>begin(lv),ho:home},1)}
+function begin(l){lv=l;rn=0;tk++;busy=false;$('#sv').classList.remove('joy');$('#start').hidden=true;$('#play').hidden=false;round()}
+$('#quit').onclick=home;
+function home(){tk++;busy=false;$('#play').hidden=true;$('#start').hidden=false;const D=load('done',{}),s=(w,x,y,z)=>`<svg x="${x}" y="${y}" width="${z}" height="${z}" viewBox="0 0 100 100" overflow="visible">${A[w][1]}</svg>`;$('#lv').innerHTML=[['하나씩',s(2,0,6,54)+s(1,60,2,28)+s(1,60,32,28)],['둘이서',s(3,0,4,56)+s(1,56,28,30)+s(2,82,16,42)],['다 함께',s(5,0,0,60)+s(3,58,16,44)+s(1,96,32,26)]].map(([n,p],i)=>`<button data-l="${i}"><svg viewBox="0 0 124 62" aria-hidden="true">${p}</svg>${n}<small>${D[i]?`별 ${D[i]}`:'　'}</small></button>`).join('');$$('#lv button').forEach(b=>b.onclick=()=>begin(+b.dataset.l))}
+$('#cover').innerHTML=`<path d="M200 214l36 66h-72z" fill="#1c4aa6"/><g transform="rotate(-6 200 214)"><path d="M12 212h376" stroke="#2f6fde" stroke-width="16" stroke-linecap="round"/><svg x="22" y="100" width="106" height="106" viewBox="0 0 100 100" overflow="visible">${A[5][1]}</svg><svg x="222" y="154" width="52" height="52" viewBox="0 0 100 100" overflow="visible">${A[1][1]}</svg><svg x="272" y="138" width="68" height="68" viewBox="0 0 100 100" overflow="visible">${A[2][1]}</svg><svg x="336" y="154" width="52" height="52" viewBox="0 0 100 100" overflow="visible">${A[1][1]}</svg></g><circle cx="200" cy="216" r="11" fill="#fff"/>`;
+home();
+</script>
+</body>
+</html>
