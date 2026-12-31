@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다리 놓는 목수</title>
+<meta name="description" content="섬마다 적힌 수만큼 다리를 놓아 모든 섬을 잇는 논리 퍼즐">
+<meta name="theme-color" content="#24409a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2324409a'/%3E%3Cpath d='M8 14h16M8 18h16' stroke='%23ff6b3d' stroke-width='3'/%3E%3Ccircle cx='8' cy='16' r='6' fill='%23fdf3dc'/%3E%3Ccircle cx='24' cy='16' r='6' fill='%23fdf3dc'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gugi&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* 군청 물, 종이 섬, 주홍 다리 */
+:root{--wa:#24409a;--w2:#1b3180;--w3:#3f5fc4;--pa:#fdf3dc;--ve:#ff6b3d;--ink:#17235a;--gr:#8fd3a8;--f:'Gowun Dodum','Apple SD Gothic Neo',sans-serif;--h:'Gugi','Black Han Sans',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--wa);color:var(--pa);font:400 17px/1.45 var(--f);overflow:hidden;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid var(--ve);outline-offset:2px}
+.ic{color:var(--pa)}
+#start,#play{height:100vh;height:100dvh}
+#start{position:relative;display:grid;grid-template-rows:auto 1fr auto;padding:26px 22px 22px;overflow:hidden}
+#start>svg{position:absolute;inset:0;width:100%;height:100%}#start>div{position:relative}
+h1{font:400 clamp(50px,15.500vw,92px)/1.12 var(--h);letter-spacing:-.05em}h1+p{margin-top:12px;font-size:18px;max-width:15em}
+.go{display:block;width:100%;max-width:360px;height:62px;background:var(--ve);color:var(--ink);font:400 23px var(--h);border-radius:4px}
+.sub{max-width:360px;display:flex;align-items:center;margin-top:8px}.sub .tx{margin-right:auto}.tx{height:48px;padding:0 6px;color:inherit;text-decoration:underline;text-underline-offset:5px;font-size:18px}
+#play{display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}
+.bar{display:flex;align-items:center;padding:4px 2px 0 16px}.bar b{flex:1;font:400 21px var(--h);white-space:nowrap}
+#ms{padding:0 16px;min-height:28px}#ms.w{color:#ffb199}
+#bd{width:100%;height:100%;min-height:0;touch-action:none;display:block}
+svg text{font-family:var(--h);text-anchor:middle}.nw{animation:nw .22s}@keyframes nw{from{opacity:0}}.bz{animation:bz .3s}@keyframes bz{25%{transform:translate(-4px)}75%{transform:translate(4px)}}
+.pt{display:flex;gap:8px;padding:6px 14px 16px;max-width:560px;width:100%;margin:auto}.pt button{flex:1;height:54px;border:2px solid var(--w3);border-radius:4px;font-size:18px;color:var(--pa)}.pt button:disabled{opacity:.4}
+@media(min-aspect-ratio:1/1){#start{padding:min(8vh,60px) 6vw}#start h1{font-size:clamp(56px,7.300vw,112px)}#play{grid-template:auto auto 1fr auto/minmax(0,1fr) minmax(290px,28%)}#bd{grid-area:1/1/5/2}.bar{padding-right:6px}.pt{flex-direction:column;margin:0;align-self:end}.pt button{flex:none}#ms{min-height:80px;padding-top:8px}}
+@media(max-height:430px){#start h1{font-size:58px}#start{padding:14px 40px}h1+p{margin-top:4px}.pt button{height:50px}}
+dialog{border:0;border-radius:6px;padding:20px;background:var(--pa);color:var(--ink);width:min(92vw,420px);max-height:92vh;overflow:auto}dialog::backdrop{background:rgba(12,20,64,.7)}dialog h2{font:400 27px/1.25 var(--h);margin-bottom:8px}dialog p{margin-bottom:10px}dialog .go{max-width:none;margin-top:8px}dialog svg{display:block;width:100%;margin:0 auto 10px}
+#gr{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}#gr button{height:56px;border-radius:50%/50%;background:#e6dcc0;font:400 19px var(--h);color:var(--ink)}#gr .d{background:var(--gr)}#gr .p{background:var(--ve)}#gr .c{outline:3px solid var(--wa)}
+</style>
+</head>
+<body>
+<section id="start"><svg id="cv" aria-hidden="true" preserveAspectRatio="xMidYMax slice"></svg><div><h1>다리 놓는<br>목수</h1><p>섬에 적힌 수만큼 다리를 놓아 모든 섬을 이으세요.</p></div><div></div><div><button class="go" id="go"></button><div class="sub"><button class="tx" id="ls">마흔 곳 보기</button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic qm" id="q1"></button></div></div></section>
+<main id="play" hidden>
+  <header class="bar"><b id="tt"></b><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic qm" id="q2"></button><button class="ic hm" id="quit"></button></header>
+  <p id="ms" aria-live="polite"></p>
+  <svg id="bd" role="img" aria-label="섬과 다리 지도"></svg>
+  <div class="pt"><button id="un">되돌리기</button><button id="hi">도움 한 번</button><button id="cl">모두 걷기</button></div>
+</main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='bridge-smith-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='bridge-smith',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+/* 섬과 다리: 섬 목록 [x,y,n], 길(edge) {a,b,h,x} */
+const Br=(()=>{
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function edges(is){const E=[];is.forEach((p,a)=>{for(const h of[1,0]){let b=-1;is.forEach((q,j)=>{if(j!==a&&(h?q[1]===p[1]&&q[0]>p[0]:q[0]===p[0]&&q[1]>p[1])&&(b<0||(h?q[0]<is[b][0]:q[1]<is[b][1])))b=j});if(b>=0)E.push({a,b,h,x:[]})}});
+ E.forEach((e,i)=>E.forEach((f,j)=>{if(e.h&&!f.h){const A=is[e.a],B=is[e.b],C=is[f.a],D=is[f.b];if(C[0]>A[0]&&C[0]<B[0]&&A[1]>C[1]&&A[1]<D[1]){e.x.push(j);f.x.push(i)}}}));return E}
+function mk(is){const E=edges(is),at=is.map(()=>[]);E.forEach((e,i)=>{at[e.a].push(i);at[e.b].push(i)});return{is,E,at}}
+function reach(g,ok){const s=[0],v=new Set([0]);while(s.length){const i=s.pop();for(const k of g.at[i])if(ok(k)){const j=g.E[k].a===i?g.E[k].b:g.E[k].a;if(!v.has(j)){v.add(j);s.push(j)}}}return v}
+/* 모순이면 false, 아니면 더 줄일 게 없을 때까지 좁힌다 */
+function prop(g,lo,hi,con=1){let ch=1;while(ch){ch=0;for(let i=0;i<g.is.length;i++){const n=g.is[i][2];let L=0,H=0;for(const k of g.at[i]){L+=lo[k];H+=hi[k]}if(L>n||H<n)return false;for(const k of g.at[i]){const l=n-(H-hi[k]),h=n-(L-lo[k]);if(l>lo[k]){L+=l-lo[k];lo[k]=l;ch=1}if(h<hi[k]){H-=hi[k]-h;hi[k]=h;ch=1}if(lo[k]>hi[k])return false}}
+  for(let k=0;k<g.E.length;k++)if(lo[k])for(const x of g.E[k].x){if(lo[x])return false;if(hi[x]){hi[x]=0;ch=1}}
+  if(con&&!ch){if(reach(g,k=>hi[k]>0).size<g.is.length)return false;const seen=new Set();for(let i=0;i<g.is.length;i++)if(!seen.has(i)){const c=[i],s=new Set([i]);while(c.length){const u=c.pop();for(const k of g.at[u])if(lo[k]){const w=g.E[k].a===u?g.E[k].b:g.E[k].a;if(!s.has(w)){s.add(w);c.push(w)}}}s.forEach(u=>seen.add(u));if(s.size<g.is.length&&[...s].every(u=>g.at[u].reduce((t,k)=>t+lo[k],0)===g.is[u][2]))return false}}}return true}
+/* 난이도: 0 숫자만, 1 이어짐까지, 2 한 번 가정, 9 그보다 어려움 */
+function grade(g){for(const con of[0,1]){const lo=g.E.map(()=>0),hi=g.E.map(()=>2);if(!prop(g,lo,hi,con))return-1;if(lo.every((l,k)=>l===hi[k]))return con}
+ const lo=g.E.map(()=>0),hi=g.E.map(()=>2);prop(g,lo,hi);let ch=1,st=0;while(ch){ch=0;for(let k=0;k<g.E.length;k++)while(lo[k]<hi[k]){let a=lo.slice(),b=hi.slice();b[k]=lo[k];if(!prop(g,a,b)){lo[k]++;ch=1;st++;if(!prop(g,lo,hi))return-1;continue}a=lo.slice();b=hi.slice();a[k]=hi[k];if(!prop(g,a,b)){hi[k]--;ch=1;st++;if(!prop(g,lo,hi))return-1;continue}break}}
+ return lo.every((l,k)=>l===hi[k])?2+Math.min(6,st)/10:9}
+function make(W,H,N,want,seed){const r=rng(seed),ri=n=>Math.floor(r()*n);let best=null,bd=99;for(let t=0;t<400;t++){const c=Array.from({length:H},()=>Array(W).fill(0)),is=[[ri(W),ri(H)]],br=[];c[is[0][1]][is[0][0]]=1;
+  for(let f=0;is.length<N&&f<300;f++){const i=ri(is.length),[x,y]=is[i],[dx,dy]=[[1,0],[-1,0],[0,1],[0,-1]][ri(4)],l=2+ri(3),X=x+dx*l,Y=y+dy*l;if(X<0||Y<0||X>=W||Y>=H)continue;let ok=c[Y][X]===0;for(let k=1;k<l;k++)if(c[y+dy*k][x+dx*k])ok=false;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if((c[Y+b]||[])[X+a]===1)ok=false;if(!ok)continue;for(let k=1;k<l;k++)c[y+dy*k][x+dx*k]=2;c[Y][X]=1;is.push([X,Y]);br.push([i,is.length-1,1+(r()<.45)])}
+  if(is.length<N)continue;const o=is.map((_,i)=>i).sort((a,b)=>is[a][1]-is[b][1]||is[a][0]-is[b][0]),s=o.map(i=>is[i]),no=[];o.forEach((i,k)=>no[i]=k);const E=edges(s),v=E.map(()=>0);br.forEach(([a,b,n])=>{a=no[a];b=no[b];v[E.findIndex(e=>e.a===a&&e.b===b||e.a===b&&e.b===a)]=n});
+  E.forEach((e,k)=>{if(!v[k]&&r()<.3&&e.x.every(x=>!v[x]))v[k]=1+(r()<.3)});s.forEach(p=>p[2]=0);E.forEach((e,k)=>{s[e.a][2]+=v[k];s[e.b][2]+=v[k]});
+  const g=mk(s),q=grade(g);if(q<0||q===9)continue;g.sol=v;g.q=q;g.W=W;g.H=H;const d=Math.abs(q-want);if(d<bd){bd=d;best=g}if(d<.25)return g}return best}
+/* 마흔 곳 */
+const S=[...Array(40)].map((_,i)=>i<6?[5,5,5+(i>>1),0]:i<14?[5,7,8+(i-6>>1),i%3?0:1]:i<24?[6,8,12+(i-14>>1),i%2?1:0]:i<32?[7,9,16+(i-24>>1),i%2?2:1]:[7,9,19+(i-32>>2),2.3]);
+const stage=i=>{const[W,H,N,q]=S[i];for(let s=0;s<30;s++){const g=make(W,H,N,q,7919*(i+1)+s*104729);if(g)return g}};
+return{mk,grade,make,stage,reach,S}})();
+
+const Z=60;let no=0,g=null,br=[],un=[],hp=0,t0=0,acc=0,over=true,dr=null,last=-1,tl=false;
+const P=i=>{const p=g.is[i];return tl?[(p[1]+.5)*Z,(p[0]+.5)*Z]:[(p[0]+.5)*Z,(p[1]+.5)*Z]},sum=i=>g.at[i].reduce((t,k)=>t+br[k],0);
+const fmt=s=>s<60?s+'초':Math.floor(s/60)+'분 '+(s%60?s%60+'초':''),secs=()=>Math.round((acc+(over?0:Date.now()-t0))/1000);
+function plank(x1,y1,x2,y2,n,c){const h=y1===y2,w=n===2?22:12,L=h?x2-x1:y2-y1;let o='';const off=n===2?[-8,8]:[0];for(const d of off){const a=h?[x1,y1+d-4.500,L,9]:[x1+d-4.500,y1,9,L];o+=`<path d="M${a[0]} ${a[1]}h${a[2]}v${a[3]}h${-a[2]}z" fill="#ff6b3d"/>`;let s='';for(let k=6;k<L;k+=9)s+=h?`M${x1+k} ${y1+d-4.500}v9`:`M${x1+d-4.500} ${y1+k}h9`;o+=`<path d="${s}" stroke="#c43f1c" stroke-width="1.500"/>`}return`<g class="${c||''}">${o}</g>`}
+/* 섬: 번호로 모양이 조금씩 다른 물가 */
+function isle(x,y,i,n,st){const a=(i*47)%360,sc={ok:'#8fd3a8',no:'#ff9d8a'}[st]||'#fdf3dc';return`<g transform="translate(${x} ${y})"><path transform="rotate(${a})" d="M-25 2C-27-16-10-27 4-25 20-24 27-10 25 4 24 20 8 27-6 25-18 23-24 14-25 2z" fill="#5f80de"/><path transform="rotate(${a})" d="M-20 2C-21-13-8-21 3-20 16-19 21-8 20 3 19 16 6 21-5 20-14 18-19 11-20 2z" fill="${sc}"/><text y="8.500" font-size="24" fill="#17235a">${n}</text></g>`}
+function draw(nw=-1,bz=-1){const W=tl?g.H:g.W,H=tl?g.W:g.H;$('#bd').setAttribute('viewBox',`-4 -4 ${W*Z+8} ${H*Z+8}`);let h='';
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)h+=`<path d="M${x*Z+20} ${y*Z+30}q5-5 10 0t10 0" fill="none" stroke="#3352b4" stroke-width="2"/>`;
+ g.E.forEach((e,k)=>{const[a,b]=P(e.a),[c,d]=P(e.b);if(dr&&dr.i>=0&&(e.a===dr.i||e.b===dr.i))h+=`<path d="M${a} ${b}L${c} ${d}" stroke="#7d9bf0" stroke-width="${dr.k===k?12:4}" stroke-dasharray="${dr.k===k?'':'3 8'}"/>`;if(br[k])h+=plank(a,b,c,d,br[k],k===nw?'nw':k===bz?'bz':'')});
+ g.is.forEach((p,i)=>{const s=sum(i),[x,y]=P(i);h+=isle(x,y,i,p[2],s===p[2]?'ok':s>p[2]?'no':'')});$('#bd').innerHTML=h+'<g id="wk"></g>';$('#un').disabled=!un.length||over;$('#cl').disabled=!br.some(x=>x)||over;$('#hi').disabled=over}
+function say(t,w){$('#ms').textContent=t;$('#ms').className=w?'w':''}
+function state(){const n=g.is.filter((p,i)=>sum(i)===p[2]).length;return`섬 ${g.is.length}곳 가운데 ${n}곳을 맞췄습니다.`}
+function keep(){save('now',over?null:{no,br,hp,acc:acc+Date.now()-t0})}
+function set(k,v,rec=1){if(rec)un.push([k,br[k]]);br[k]=v;tone(v?180+v*70:140,0,.1,'triangle',.18);hiss(.05,.18,700);vib(10);draw(v?k:-1);say(state());keep();done()}
+function tap(k){if(over)return;const x=g.E[k].x.find(x=>br[x]);if(x!==undefined){say('다리는 서로 가로지를 수 없습니다.',1);tone(150,0,.15,'square',.05);vib(20);return draw(-1,x)}set(k,(br[k]+1)%3)}
+function done(){if(!g.is.every((p,i)=>sum(i)===p[2]))return;if(Br.reach(g,k=>br[k]>0).size<g.is.length){say('수는 모두 맞지만 섬들이 하나로 이어지지 않았습니다.',1);vib(20);return}
+ acc+=Date.now()-t0;over=true;const s=Math.max(1,Math.round(acc/1000)),R=load('rec',{}),o=R[no],nb=!o||s<o.t;R[no]={t:o?Math.min(o.t,s):s,p:(o&&o.p)||(hp?0:1)};save('rec',R);save('now',null);draw();say('모든 섬이 이어졌습니다.');[262,330,392,523,659].forEach((f,i)=>tone(f,i*.12,.4,'triangle',.13));vib('win');walk();const id=no,c=Object.keys(R).length;
+ setTimeout(()=>{if(!over||no!==id||$('#play').hidden)return;dlg(`<h2>${no+1}번 물길 완공</h2><p>걸린 시간은 ${fmt(s)}입니다.${o?nb?' 전보다 빨라졌습니다.':' 가장 빠른 기록은 '+fmt(o.t)+'입니다.':''}</p><p>${hp?'도움을 '+hp+'번 받았습니다. 도움 없이 이으면 주홍 표시가 붙습니다.':'도움 없이 이었습니다.'} 지금까지 마흔 곳 가운데 ${c}곳을 이었습니다.</p>${no<39?'<button class="go" id="nx">다음 물길</button>':''}<button class="tx" id="ag">다시 놓기</button><button class="tx" id="ho">처음 화면</button>`,{...(no<39?{nx:()=>begin(no+1)}:{}),ag:()=>begin(no),ho:home},1)},RM?200:1900)}
+/* 완공 뒤 등불이 다리를 건넌다 */
+function walk(){if(RM)return;$('#wk').innerHTML=g.E.map((e,k)=>{if(!br[k])return'';const[a,b]=P(e.a),[c,d]=P(e.b);return`<circle r="6" fill="#ffe28a" stroke="#17235a" stroke-width="2"><animateMotion dur="1.6s" repeatCount="indefinite" path="M${a} ${b}L${c} ${d}L${a} ${b}"/></circle>`}).join('')}
+function pt(e){const m=$('#bd').getScreenCTM().inverse();return[e.clientX*m.a+m.e,e.clientY*m.d+m.f]}
+function near(x,y){let b=-1,d=1e9;g.E.forEach((e,k)=>{const[a,c]=P(e.a),[p,q]=P(e.b),h=c===q,o=h?Math.abs(y-c):Math.abs(x-a),i=h?x>a&&x<p:y>c&&y<q,s=o+Math.abs(h?x-(a+p)/2:y-(c+q)/2)*.12-(br[k]?6:0);/* 겹치는 곳은 가운데가 가까운 길로 */if(i&&o<Z*.52&&s<d){d=s;b=k}});return b}
+$('#bd').onpointerdown=e=>{if(over)return;const[x,y]=pt(e);let i=g.is.findIndex((_,i)=>{const[a,b]=P(i);return Math.hypot(a-x,b-y)<27});if(i<0){const k=near(x,y);if(k>=0)tap(k);return}dr={i,x,y,k:-1};try{$('#bd').setPointerCapture(e.pointerId)}catch(_){}draw()};
+$('#bd').onpointermove=e=>{if(!dr)return;const[x,y]=pt(e),dx=x-dr.x,dy=y-dr.y;let k=-1;if(Math.hypot(dx,dy)>22){const h=Math.abs(dx)>Math.abs(dy);k=g.at[dr.i].find(k=>{const[a,b]=P(g.E[k].a===dr.i?g.E[k].b:g.E[k].a),[c,d]=P(dr.i);return h?b===d&&(a-c)*dx>0:a===c&&(b-d)*dy>0});if(k===undefined)k=-1}if(k!==dr.k){dr.k=k;draw()}};
+$('#bd').onpointerup=()=>{if(!dr)return;const k=dr.k;dr=null;k>=0?tap(k):draw()};$('#bd').onpointercancel=()=>{dr=null;g&&draw()};
+$('#un').onclick=()=>{if(over||!un.length)return;const[k,v]=un.pop();if(k<0){br=v;draw();say(state());keep()}else set(k,v,0)};
+$('#cl').onclick=()=>{if(over)return;un.push([-1,br.slice()]);br=br.map(()=>0);hiss(.2,.2,500);draw();say('다리를 모두 걷었습니다. 되돌릴 수 있습니다.');keep()};
+$('#hi').onclick=()=>{if(over)return;let k=br.findIndex((v,k)=>v>g.sol[k]),w=k>=0;if(!w){const c=g.E.map((_,k)=>k).filter(k=>br[k]<g.sol[k]);c.sort((a,b)=>Math.max(...[g.E[b].a,g.E[b].b].map(i=>g.is[i][2]/g.at[i].length))-Math.max(...[g.E[a].a,g.E[a].b].map(i=>g.is[i][2]/g.at[i].length)));k=c[0]}if(k===undefined)return;hp++;set(k,g.sol[k]);if(!over)say(w?'잘못 놓인 다리를 고쳤습니다.':'다리 한 곳을 놓아 드렸습니다.')};
+function turn(){tl=innerWidth>innerHeight}
+function begin(i,s){no=i;g=Br.stage(i);br=s?s.br:g.E.map(()=>0);un=[];hp=s?s.hp:0;acc=s?s.acc:0;t0=Date.now();over=false;dr=null;turn();$('#start').hidden=true;$('#play').hidden=false;$('#tt').textContent=(i+1)+'번 물길';draw();say(s?state():i?state():'섬에서 이웃 섬 쪽으로 끌거나, 두 섬 사이를 누르세요.');keep()}
+const next=()=>{const R=load('rec',{});for(let i=0;i<40;i++)if(!R[i])return i;return 0};
+function home(){if(!over&&g){keep();acc+=Date.now()-t0;over=true}$('#play').hidden=true;$('#start').hidden=false;const n=load('now',null);$('#go').textContent=n?`${n.no+1}번 물길 이어서`:`${next()+1}번 물길 놓기`;$('#go').onclick=()=>{const n=load('now',null);n?begin(n.no,n):begin(next())}}
+$('#ls').onclick=()=>{const R=load('rec',{}),n=Object.keys(R).length,m=load('now',null);dlg(`<h2>마흔 곳의 물길</h2><p>${n}곳을 이었습니다. 초록은 이은 곳, 주홍은 도움 없이 이은 곳입니다.</p><div id="gr">${[...Array(40)].map((_,i)=>`<button data-i="${i}" class="${R[i]?R[i].p?'p':'d':''} ${m&&m.no===i?'c':''}" aria-label="${i+1}번${R[i]?' 이음':''}">${i+1}</button>`).join('')}</div><button class="tx" id="x">닫기</button>`,{x:0});$$('#gr button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,m=load('now',null);$('#dlg').close();m&&m.no===i?begin(i,m):begin(i)})};
+const help=()=>dlg(`<h2>다리 놓는 법</h2><svg viewBox="0 0 330 120" style="background:#24409a;border-radius:4px">${plank(50,38,165,38,2)}${plank(165,38,280,38,1)}${plank(165,38,165,92,1)}${isle(50,38,1,2,'ok')}${isle(165,38,2,4,'ok')}${isle(280,38,3,1,'ok')}${isle(165,92,4,1,'ok')}</svg><p>섬에 적힌 수는 그 섬에 닿는 다리의 수입니다.</p><p>다리는 가로나 세로로 이웃한 섬 사이에 두 줄까지 놓입니다. 다시 누르면 두 줄, 또 누르면 걷힙니다.</p><p>다리끼리 가로지를 수 없고, 마지막에는 모든 섬이 하나로 이어져야 합니다.</p><button class="go" id="x">알겠습니다</button>`,{x:0});
+$('#q1').onclick=$('#q2').onclick=help;$('#quit').onclick=home;addEventListener('resize',()=>{const o=tl;turn();if(g&&o!==tl){dr=null;draw();if(over)walk()}});addEventListener('pagehide',()=>{if(!over)keep()});document.addEventListener('visibilitychange',()=>{if(over||!g)return;if(document.hidden){acc+=Date.now()-t0;t0=Date.now();keep()}else t0=Date.now()});
+/* 첫 화면: 굽이굽이 이어진 섬들 */
+function cover(){const L=innerWidth>innerHeight,W=L?900:390,H=L?420:844;$('#cv').setAttribute('viewBox',`0 0 ${W} ${H}`);$('#cv').setAttribute('preserveAspectRatio',L?'xMaxYMid slice':'xMidYMax slice');let h='';for(let y=20;y<H;y+=44)for(let x=(y/44|0)%2*40;x<W;x+=80)h+=`<path d="M${x} ${y}q8-7 16 0t16 0" fill="none" stroke="#3352b4" stroke-width="2.500"/>`;
+ const I=L?[[520,90,2],[690,90,5],[850,90,3],[690,235,4],[850,235,2],[520,235,1],[690,370,1]]:[[70,380,2],[225,380,5],[340,380,3],[225,515,4],[340,515,2],[70,515,1],[225,630,1]],B=[[0,1,2],[1,2,2],[1,3,1],[2,4,1],[3,4,1],[5,3,1],[3,6,1]];B.forEach(([a,b,n])=>h+=plank(I[a][0],I[a][1],I[b][0],I[b][1],n));
+ I.forEach(([x,y,n],i)=>{const s=1.5+(n>3?.35:0);h+=`<g transform="translate(${x} ${y}) scale(${s})">${isle(0,0,i+1,n)}</g>`});
+ const boat=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-26 0h52q-6 16-18 16h-16q-12 0-18-16z" fill="#17235a"/><path d="M0-34V0" stroke="#17235a" stroke-width="3"/><path d="M3-33q22 14 20 29H3z" fill="#fdf3dc"/></g>`;h+=L?boat(600,175)+boat(800,350):boat(150,450)+boat(310,600);$('#cv').innerHTML=h}
+addEventListener('resize',cover);cover();home();
+</script>
+</body>
+</html>
