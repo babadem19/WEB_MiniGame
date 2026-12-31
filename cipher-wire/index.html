@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>암호 전보</title>
+<meta name="description" content="숫자로 바뀐 한글 자모를 풀어 속담을 읽어 내는 암호 해독 퍼즐">
+<meta name="theme-color" content="#f5e27a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f5e27a'/%3E%3Cpath d='M4 11h12M20 11h3M4 17h3M11 17h12M4 23h3M11 23h3M18 23h10' stroke='%231d1b16' stroke-width='3.500' stroke-linecap='round'/%3E%3Ccircle cx='27' cy='7' r='3' fill='%23d63a2f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Stylish&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 누런 전보지, 검은 잉크, 붉은 도장 */
+:root{--ye:#f5e27a;--ink:#1d1b16;--re:#c92f24;--pa:#fffbe8;--sh:#dcc14a;--f:'Nanum Gothic Coding','Apple SD Gothic Neo',monospace;--h:'Stylish',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--ye);color:var(--ink);font:400 16px/1.5 var(--f);overflow:hidden;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid var(--re);outline-offset:1px}
+#start,#play{height:100vh;height:100dvh}#start{position:relative;overflow:hidden}#cv{position:absolute;inset:0;width:100%;height:100%}
+.tp{position:absolute;left:24px;top:26px}h1{font:400 clamp(88px,27vw,180px)/.92 var(--h);letter-spacing:-.04em}h1+p{margin-top:14px;font-size:17px;max-width:15em}
+.bt{position:absolute;left:24px;right:24px;bottom:12px;max-width:380px}.go{display:block;width:100%;height:58px;background:var(--ink);color:var(--ye);font:700 18px var(--f)}
+.sub{display:flex;align-items:center;margin-top:6px}.tx{height:48px;padding:0 6px;color:inherit;text-decoration:underline;text-underline-offset:5px}#ls{margin-right:auto}
+#play{display:grid;grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1fr)}
+.bar{display:flex;align-items:center;padding:4px 4px 0 16px}.bar b{flex:1;font:400 30px/1 var(--h);white-space:nowrap}
+#rd{padding:0 16px 4px;font:400 23px/1.3 var(--h);min-height:34px;border-bottom:2px dashed var(--ink);margin-bottom:6px}#rd s{text-decoration:none;opacity:.35}
+#bd{overflow:auto;padding:4px 6px;display:flex;flex-wrap:wrap;align-content:safe center;justify-content:safe center;gap:8px 10px}#bd.sc{align-content:flex-start}.w{display:flex;gap:2px;flex-wrap:wrap}.y{display:grid;grid-template:1fr 1fr/1fr 1fr;width:var(--s);height:var(--s);background:var(--pa);box-shadow:0 2px 0 var(--sh)}.y button{font-weight:700;font-size:20px;display:grid;place-items:center;min-width:0;min-height:0}.y .n{grid-row:span 2}.y .p{grid-column:span 2}.y .v{color:var(--re)}.y .a{font:400 calc(var(--s)*.4)/1 var(--h)}.y .g{opacity:.55}.y .o{background:#ffd9a0}.y .c{background:var(--ink);color:var(--ye)}
+#ms{padding:2px 16px;min-height:28px;font-size:15px}
+#kb{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:4px 12px}#kb button{height:46px;background:var(--pa);box-shadow:0 2px 0 var(--sh);font:400 24px/1 var(--h)}#kb .u{opacity:.4}#kb .k{visibility:hidden}
+.ac{display:flex;gap:8px;padding:6px 12px 14px}.ac button{flex:1;height:48px;background:var(--ink);color:var(--ye);font-weight:700}.ac button:disabled{opacity:.35}
+@media(min-aspect-ratio:1/1){#play{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) 270px}#rd{grid-area:1/1;margin:10px 0 0;padding-left:20px;font-size:26px}#bd{grid-area:2/1/5/2}.bar{grid-area:1/2}#ms{grid-area:2/2;padding:0 12px;min-height:46px;line-height:1.35}#kb{grid-area:3/2;grid-template-columns:repeat(5,1fr);align-content:start}#kb button{height:clamp(44px,9vh,60px)}.ac{grid-area:4/2;flex-wrap:wrap}.bar{padding-left:10px}.bar b{font-size:20px}.tp{left:5vw;top:8vh}.bt{left:5vw;right:auto;width:min(36vw,380px)}h1{font-size:clamp(88px,14vw,200px)}}
+@media(max-height:430px){.tp{top:14px}h1{font-size:88px}h1+p{margin-top:6px}#ms{min-height:22px;height:22px;overflow:hidden;font-size:13px;white-space:nowrap}#kb{gap:2px 4px;padding-top:0}.ac{padding:4px 12px 6px}.ac button{height:44px}.bar{padding-top:0}}
+dialog{border:0;padding:20px;background:var(--pa);color:var(--ink);width:min(92vw,430px);max-height:94vh;overflow:auto}dialog::backdrop{background:rgba(29,27,22,.7)}dialog h2{font:400 34px/1.2 var(--h);margin-bottom:8px}dialog p{margin-bottom:9px}dialog .go{margin-top:8px}dialog>svg{display:block;width:100%;margin:4px 0 10px}
+#gr{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}#gr button{height:48px;background:#f1e6b4;font-weight:700;line-height:1.1}#gr small{display:block;font-size:11px;height:12px}#gr .d{background:var(--ye)}#gr .c1{outline:3px solid var(--re)}#gr button:disabled{opacity:.4}
+.st{display:inline-block;border:4px solid var(--re);color:var(--re);font:400 26px/1 var(--h);padding:8px 12px;transform:rotate(-6deg);margin:2px 0 14px}
+</style>
+</head>
+<body>
+<section id="start"><svg id="cv" aria-hidden="true"></svg><div class="tp"><h1>암호<br>전보</h1><p>숫자 하나가 자모 하나입니다. 숨은 속담을 읽어 내세요.</p></div><div class="bt"><button class="go" id="go"></button><div class="sub"><button class="tx" id="ls">전보 마흔여덟 통</button><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic qm" id="q1"></button></div></div></section>
+<main id="play" hidden><header class="bar"><b id="tt"></b><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic qm" id="q2"></button><button class="ic hm" id="quit"></button></header><p id="rd" aria-label="지금까지 읽은 글"></p><div id="bd"></div><p id="ms" aria-live="polite"></p><div id="kb"></div><div class="ac"><button id="mn">뜻 보기</button><button id="hi">한 글자 열기</button><button id="er">지우기</button></div></main>
+<dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='cipher-wire-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='cipher-wire',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+const DT=[["가는 말이 고와야 오는 말이 곱다", "내가 먼저 잘해야 남도 내게 잘한다"], ["원숭이도 나무에서 떨어진다", "아무리 능숙해도 실수할 때가 있다"], ["세 살 버릇 여든까지 간다", "어릴 때 몸에 밴 것은 고치기 어렵다"], ["낮말은 새가 듣고 밤말은 쥐가 듣는다", "아무도 없는 곳에서도 말을 조심하라"], ["호랑이도 제 말 하면 온다", "자리에 없다고 흉보다가 당사자를 만난다"], ["구슬이 서 말이라도 꿰어야 보배", "좋은 것도 다듬어 쓸모 있게 만들어야 한다"], ["하늘이 무너져도 솟아날 구멍이 있다", "아무리 어려워도 벗어날 길은 있다"], ["콩 심은 데 콩 나고 팥 심은 데 팥 난다", "원인에 따라 결과가 나온다"], ["개구리 올챙이 적 생각 못 한다", "어려웠던 때를 잊고 잘난 체한다"], ["바늘 도둑이 소도둑 된다", "작은 잘못이 버릇되면 큰 잘못이 된다"], ["돌다리도 두들겨 보고 건너라", "잘 아는 일도 조심해서 하라"], ["말 한마디에 천 냥 빚을 갚는다", "말을 잘하면 어려운 일도 풀린다"], ["가랑비에 옷 젖는 줄 모른다", "사소한 것도 거듭되면 무시할 수 없다"], ["고래 싸움에 새우 등 터진다", "강한 자들 다툼에 약한 이가 해를 입는다"], ["벼는 익을수록 고개를 숙인다", "훌륭한 사람일수록 겸손하다"], ["믿는 도끼에 발등 찍힌다", "철석같이 여긴 이에게 배신당한다"], ["미운 아이 떡 하나 더 준다", "싫은 사람일수록 더 잘 대해 준다"], ["아니 땐 굴뚝에 연기 날까", "원인 없는 결과는 없다"], ["자라 보고 놀란 가슴 솥뚜껑 보고 놀란다", "한 번 혼난 뒤로 비슷한 것만 봐도 겁낸다"], ["비 온 뒤에 땅이 굳어진다", "시련을 겪고 나면 더 단단해진다"], ["남의 떡이 더 커 보인다", "내 것보다 다른 이의 것이 좋아 보인다"], ["하룻강아지 범 무서운 줄 모른다", "철없이 겁 없이 덤빈다"], ["백지장도 맞들면 낫다", "쉬운 일도 힘을 합치면 더 쉽다"], ["배보다 배꼽이 더 크다", "딸린 것이 본디 것보다 크다"], ["종로에서 뺨 맞고 한강에서 눈 흘긴다", "엉뚱한 데 가서 화풀이한다"], ["공든 탑이 무너지랴", "정성을 다한 일은 헛되지 않는다"], ["뛰는 놈 위에 나는 놈 있다", "재주가 뛰어나도 더 뛰어난 이가 있다"], ["달면 삼키고 쓰면 뱉는다", "이로우면 가까이하고 불리하면 저버린다"], ["될성부른 나무는 떡잎부터 알아본다", "잘될 사람은 어려서부터 남다르다"], ["작은 고추가 더 맵다", "몸집이 작아도 재주가 뛰어나다"], ["팔은 안으로 굽는다", "가까운 사람 편을 들게 마련이다"], ["빈 수레가 요란하다", "아는 것 없는 사람이 더 떠든다"], ["호랑이에게 물려 가도 정신만 차리면 산다", "위급해도 침착하면 벗어난다"], ["등잔 밑이 어둡다", "가까이 있는 것을 오히려 모른다"], ["꿩 먹고 알 먹는다", "한 가지 일로 두 이익을 본다"], ["병 주고 약 준다", "해를 입히고 나서 도와주는 척한다"], ["낫 놓고 기역 자도 모른다", "아주 무식하다"], ["첫술에 배부르랴", "단번에 만족할 수는 없다"], ["쇠뿔도 단김에 빼라", "마음먹었을 때 곧바로 하라"], ["마른하늘에 날벼락", "뜻밖에 당하는 재난"], ["누워서 떡 먹기", "아주 쉬운 일"], ["우물 안 개구리", "넓은 세상을 모르는 사람"], ["계란으로 바위 치기", "도저히 이길 수 없는 상대에게 맞선다"], ["무소식이 희소식", "연락이 없는 것은 잘 있다는 뜻이다"], ["티끌 모아 태산", "작은 것도 모이면 커진다"], ["금강산도 식후경", "배가 불러야 흥이 난다"], ["도토리 키 재기", "고만고만한 이들끼리 다툰다"], ["가재는 게 편", "비슷한 처지끼리 감싼다"]];
+const C='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',M='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',J=' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ',KC='ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉ',KV='ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅒㅔㅖㅘㅙㅚㅝㅞㅟㅢ';
+const cut=s=>{const v=s.charCodeAt(0)-0xAC00,a=[C[v/588|0],M[(v%588)/28|0]];if(v%28)a.push(J[v%28]);return a},isV=c=>M.includes(c);
+const rng=s=>()=>{s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9|0;return((s^s>>>13)>>>0)/4294967296};
+let no=0,W=[],K=[],mp={},gv=[],sel=0,hc=0,mc=0,over=true,run=0;/* K[수]=참 자모, mp[수]=적은 자모 */
+function puz(i){const r=rng(i*7919+31),w=DT[i][0].split(' ').map(x=>[...x].map(cut)),u=[...new Set(w.flat(2))],o=u.map(c=>[r(),c]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),cnt=c=>w.flat(2).filter(x=>x===c).length,rate=.5-.32*i/47,n=Math.max(2,Math.round(u.length*rate));const g=o.map((c,k)=>[(cnt(c)===1?0:.45)+r(),k]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);return{w:w.map(a=>a.map(s=>s.map(c=>o.indexOf(c)))),K:o,g}}
+const say=t=>$('#ms').textContent=t,keep=()=>save('now',over?null:{no,mp,gv,hc,mc,sel});
+function begin(i,v){run++;no=i;const p=puz(i);W=p.w;K=p.K;gv=v?v.gv:p.g;mp=v?v.mp:Object.fromEntries(gv.map(k=>[k,K[k]]));hc=v?v.hc:0;mc=v?v.mc:0;over=false;sel=v?v.sel:first();$('#start').hidden=true;$('#play').hidden=false;$('#tt').textContent=`${i+1}번 전보`;build();say(mc?`뜻: ${DT[no][1]}`:'칸을 고르고 아래에서 자모를 누르세요.');keep()}
+const seq=()=>W.flat(2),first=(from=-1)=>{const s=seq();for(let d=1;d<=s.length;d++){const k=s[(from+d+s.length)%s.length];if(mp[k]===undefined)return k}return s[0]};
+function build(){$('#bd').innerHTML=W.map(w=>`<div class="w">${w.map(s=>`<div class="y">${s.map((k,j)=>`<button data-k="${k}" class="${j===2?'p':s.length===2?'n':''} ${isV(K[k])?'v':''}"></button>`).join('')}</div>`).join('')}</div>`).join('');$$('#bd button').forEach(b=>b.onclick=()=>{sel=+b.dataset.k;tone(isV(K[sel])?620:520,0,.05,'square',.04);vib(5);paint();keep()});paint();fit()}
+function fit(){const b=$('#bd');b.classList.remove("sc");b.scrollTop=0;for(let s=124;s>=88;s-=4){b.style.setProperty('--s',s+'px');if(b.scrollHeight<=b.clientHeight+1&&b.scrollWidth<=b.clientWidth+1&&$$('.w',b).every(w=>w.offsetHeight<=s+2))return}b.style.setProperty('--s','88px');if(b.scrollHeight>b.clientHeight+1)b.classList.add('sc')}
+function joinS(s){const c=s.map(k=>mp[k]);if(c.some(x=>x===undefined))return'<s>□</s>';const j=s.length>2?J.indexOf(c[2]):0;return j<0?'<s>□</s>':String.fromCharCode(0xAC00+C.indexOf(c[0])*588+M.indexOf(c[1])*28+j)}
+let kv=null;
+function paint(){$$('#bd button').forEach(b=>{const k=+b.dataset.k,m=mp[k];b.textContent=m===undefined?k+1:m;b.classList.toggle('a',m!==undefined);b.classList.toggle('g',gv.includes(k));b.classList.toggle('o',k===sel&&m!==undefined&&gv.includes(k));b.classList.toggle('c',k===sel&&!gv.includes(k));b.setAttribute('aria-label',`암호 ${k+1}번 ${m||'빈칸'}`)});$('#rd').innerHTML=W.map(w=>w.map(joinS).join('')).join(' ');const v=isV(K[sel]);const used=new Set(Object.values(mp));$('#kb').innerHTML=[...(v?KV:KC)].map(c=>`<button data-c="${c}" class="${used.has(c)?'u':''}">${c}</button>`).join('')+(v?'':'<button class="k" disabled tabindex="-1">.</button>'.repeat(2));$$('#kb [data-c]').forEach(b=>b.onclick=()=>put(b.dataset.c));$('#er').disabled=over||gv.includes(sel)||mp[sel]===undefined;$('#mn').disabled=over||!!mc;$('#hi').disabled=over;$('#hi').textContent=hc?`한 글자 열기 ${hc}`:'한 글자 열기'}
+function put(c){if(over)return;if(gv.includes(sel)){return say('이미 밝혀진 숫자입니다. 다른 칸을 고르세요.')}const o=Object.keys(mp).find(k=>mp[k]===c&&+k!==sel);if(o!==undefined){if(gv.includes(+o)){tone(180,0,.12,'square',.05);return say(`${josa(c,'은','는')} 이미 ${+o+1}번으로 밝혀졌습니다.`)}delete mp[o]}mp[sel]=c;const n=seq().filter(k=>k===sel).length;for(let i=0;i<Math.min(4,n);i++)tone(700,i*.09,i%2?.13:.05,'square',.045);vib(8);after(o!==undefined?`${+o+1}번에서 옮겨 적었습니다.`:'')}
+function after(t){const s=seq(),i=s.indexOf(sel);if(s.every(k=>mp[k]!==undefined)){const bad=K.filter((c,k)=>mp[k]!==c).length;if(!bad)return won();paint();tone(200,0,.2,'square',.05);say(`어긋난 숫자가 ${bad}개 있습니다. 읽어 보고 고치세요.`);return keep()}sel=first(i);say(t);paint();const b=$(`#bd [data-k="${sel}"]`);if($('#bd').classList.contains('sc'))b.scrollIntoView({block:'nearest'});keep()}
+$('#er').onclick=()=>{delete mp[sel];hiss(.06,.25,1800);paint();keep()};$('#mn').onclick=()=>{mc=1;tone(520,0,.1,'triangle',.1);say(`뜻: ${DT[no][1]}`);paint();keep()};
+$('#hi').onclick=()=>{let k=sel;if(gv.includes(k)||mp[k]===K[k])k=seq().find(k=>!gv.includes(k)&&mp[k]!==K[k]);if(k===undefined)return;for(const o in mp)if(mp[o]===K[k])delete mp[o];hc++;mp[k]=K[k];gv.push(k);sel=k;tone(880,0,.15,'triangle',.12);after(`${k+1}번은 ${K[k]}입니다.`)};
+const stars=(h,m)=>h+m===0?3:h+m<=2?2:1;
+function won(){over=true;const R=load('rec',{}),s=stars(hc,mc);R[no]=Math.max(R[no]||0,s);save('rec',R);save('now',null);paint();[0,.12,.24,.42,.54,.72].forEach((t,i)=>tone(760,t,i%3===2?.14:.06,'square',.045));[523,659,784].forEach((f,i)=>tone(f,.95+i*.1,.3,'triangle',.14));vib('win');say('');const id=run;setTimeout(()=>{if(id!==run||$('#play').hidden)return;dlg(`<h2>${DT[no][0]}</h2><p>${DT[no][1]}.</p><span class="st">해독 ${'★'.repeat(s)}${'☆'.repeat(3-s)}</span><p>${hc||mc?`연 글자 ${hc}개${mc?', 뜻 보기 한 번':''}입니다.`:'도움 없이 모두 풀었습니다.'}</p>${no<47?'<button class="go" id="nx">다음 전보</button>':'<p>마흔여덟 통을 모두 읽었습니다.</p>'}<button class="tx" id="ag">다시</button><button class="tx" id="ho">처음 화면</button>`,{...(no<47?{nx:()=>begin(no+1)}:{}),ag:()=>begin(no),ho:home},1)},RM?60:1200)}
+const far=()=>{const R=load('rec',{});let i=0;while(i<47&&R[i])i++;return i};
+function home(){run++;if(!over)keep();over=true;$('#play').hidden=true;$('#start').hidden=false;const m=load('now',null);$('#go').textContent=m?`${m.no+1}번 전보 이어서`:`${far()+1}번 전보 받기`;$('#go').onclick=()=>{const m=load('now',null);m?begin(m.no,m):begin(far())};cover()}
+$('#ls').onclick=()=>{const R=load('rec',{}),m=load('now',null),k=Math.min(47,far()+2);dlg(`<h2>전보 마흔여덟 통</h2><p>뒤로 갈수록 처음 밝혀진 글자가 적습니다.</p><div id="gr">${DT.map((d,i)=>`<button data-i="${i}" ${i>k?'disabled':''} class="${R[i]?'d':''} ${m&&m.no===i?'c1':''}">${i+1}<small>${R[i]?'★'.repeat(R[i]):''}</small></button>`).join('')}</div><button class="tx" id="x">닫기</button>`,{x:0});$$('#gr button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,m=load('now',null);$('#dlg').close();begin(i,m&&m.no===i?m:null)})};
+const help=()=>dlg(`<h2>푸는 법</h2><svg viewBox="0 0 340 116" font-weight="700" font-size="22" text-anchor="middle" aria-hidden="true"><g fill="#f5e27a"><rect x="14" y="10" width="96" height="96"/><rect x="230" y="10" width="96" height="96"/></g><g fill="#1d1b16"><text x="38" y="42">5</text><text x="62" y="92">9</text><text x="170" y="66">▶</text></g><text x="86" y="42" fill="#c92f24">2</text><g font-size="40" font-weight="400" font-family="Stylish"><text x="254" y="50">ㅁ</text><text x="278" y="98">ㄹ</text><text x="302" y="50" fill="#c92f24">ㅏ</text></g></svg><p>같은 숫자는 어디서나 같은 자모입니다. 검은 숫자는 자음, 붉은 숫자는 모음이고, 받침도 첫소리와 같은 숫자를 씁니다.</p><p>자주 나오는 숫자부터 짚어 보세요. 자음은 ㅇ과 ㄴ, 모음은 ㅏ와 ㅣ가 흔합니다. 숨은 글은 모두 속담이나 흔히 쓰는 말입니다.</p><p>뜻 보기나 한 글자 열기를 쓰면 별이 줄어듭니다.</p><button class="go" id="x">알겠습니다</button>`,{x:0});
+$('#q1').onclick=$('#q2').onclick=help;$('#quit').onclick=home;
+addEventListener('keydown',e=>{if($('#play').hidden||over||$('#dlg').open)return;if((KC+KV).includes(e.key)&&isV(e.key)===isV(K[sel]))put(e.key);else if(e.key==='Backspace'&&!$('#er').disabled)$('#er').click()});
+/* 첫 화면: 전신기와 풀려 나오는 종이띠 */
+function cover(){const l=innerWidth>innerHeight,W=l?900:390,H=W*innerHeight/innerWidth;$('#cv').setAttribute('viewBox',`0 0 ${W} ${H}`);const cx=l?660:195,by=l?H*.86:H*.77,s=l?Math.min(1.6,H/300):1.15;const tape=(y,t,x)=>`<g transform="translate(${x} ${y})"><rect width="700" height="46" fill="#fffbe8"/><path d="M0 46H700" stroke="#dcc14a" stroke-width="3"/>${[...t].map((c,i)=>c===' '?'':`<path d="M${22+i*22} 23h${c==='-'?16:1}" stroke="#1d1b16" stroke-width="8" stroke-linecap="round"/>`).join('')}</g>`;const ty=l?H*.16:H*.44;
+$('#cv').innerHTML=`<g transform="rotate(${l?-6:-7} ${cx} ${ty})">${tape(ty,'- .. -  . --  -. .- .  -- .',l?400:-30)}</g><g transform="rotate(${l?4:5} ${cx} ${ty+70})">${tape(ty+(l?74:70),'.- -  ... -  .. --  - .-',l?430:-20)}</g><g transform="translate(${cx} ${by}) scale(${s})"><rect x="-150" y="-26" width="300" height="26" fill="#1d1b16"/><rect x="-130" y="-38" width="260" height="14" fill="#8a5a2b"/><path d="M-40-38V-62H-16V-38zM58-38V-70H80V-38z" fill="#b98a2e"/><path d="M-120-66H92" stroke="#e0b24a" stroke-width="13" stroke-linecap="round"/><circle cx="-28" cy="-66" r="8" fill="#1d1b16"/><path d="M-112-70V-96" stroke="#b98a2e" stroke-width="10"/><ellipse cx="-112" cy="-104" rx="34" ry="13" fill="#c92f24"/><ellipse cx="-112" cy="-109" rx="24" ry="6" fill="#e8685c"/><circle cx="105" cy="-48" r="9" fill="#b98a2e"/><path d="M105-48Q160-90 190-40" stroke="#1d1b16" stroke-width="4" fill="none"/></g>`}
+addEventListener('resize',()=>{cover();if(!$('#play').hidden)fit()});if(document.fonts)document.fonts.ready.then(()=>{if(!$('#play').hidden)fit()});home();
+</script>
+</body>
+</html>
