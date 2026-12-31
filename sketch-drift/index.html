@@ -182,6 +182,11 @@ input[type=text]{min-height:54px;border-radius:12px;border:2px solid var(--line)
   <div class="panel" id="pPanel">
     <div class="row"><h2>참가자</h2><span id="pCount" class="mut"></span></div>
     <ul id="pList" class="pl"></ul>
+    <div class="ctrls" id="botCtl" style="margin-top:14px">
+      <button class="btn ghost sm" id="bBot">연습 봇 추가</button>
+      <button class="btn ghost sm" id="bUnbot">봇 모두 빼기</button>
+      <span class="mut" style="font-size:14px">인원이 모자라거나 혼자 테스트할 때 쓰세요</span>
+    </div>
   </div>
   <div class="panel" id="albumPanel" hidden><h2 class="disp" style="margin-bottom:12px">그림 앨범</h2><div id="album" class="album"></div></div>
   <div class="panel" id="rules">
@@ -284,6 +289,26 @@ function paint(cv, art, limit = Infinity){
     g.stroke();
   }
 }
+/* 연습 봇이 그리는 간단한 낙서: 좌표는 -1–1, 가운데와 크기를 정해 옮겨 그림 */
+const ring = (x, y, r, a = 0, b = 6.4) => Array.from({length:19}, (_, i) => { const t = a + (b - a) * i / 18; return [x + Math.cos(t) * r, y + Math.sin(t) * r]; }).flat();
+const DOODLES = [
+  () => [[2, -.7,0, -.7,.9, .7,.9, .7,0], [7, -1,.05, 0,-.9, 1,.05, -1,.05], [1, -.2,.9, -.2,.4, .2,.4, .2,.9]],
+  () => [[3, ...ring(0, 0, .5)], ...Array.from({length:8}, (_, i) => { const t = i * Math.PI / 4, c = Math.cos(t), d = Math.sin(t); return [3, c * .65, d * .65, c, d]; })],
+  () => [[5, 0,.2, 0,1], [5, 0,.7, .4,.45], [4, ...ring(0, -.2, .2)], ...Array.from({length:6}, (_, i) => [2, ...ring(Math.cos(i * 1.047) * .4, -.2 + Math.sin(i * 1.047) * .4, .2)])],
+  () => [[6, ...ring(-.15, 0, .6)], [6, .4,0, .95,-.45, .95,.45, .4,0], [1, ...ring(-.4, -.12, .06)], [6, -.1,.15, .1,.3, -.1,.4]],
+  () => [[1, ...ring(0, 0, .85)], [1, ...ring(-.3, -.2, .08)], [1, ...ring(.3, -.2, .08)], [2, ...ring(0, .1, .45, .3, 2.84)]],
+  () => [[7, -.12,1, -.12,.2, .12,.2, .12,1], [5, ...ring(0, -.3, .5)], [5, ...ring(-.4, 0, .3)], [5, ...ring(.4, 0, .3)]],
+  () => [[1, -1,.8, -.4,-.4, 0,.3, .4,-.8, 1,.8, -1,.8], [6, .22,-.4, .4,-.25, .57,-.4]],
+  () => [[1, ...ring(0, .1, .6)], [1, -.5,-.2, -.55,-.8, -.15,-.48], [1, .5,-.2, .55,-.8, .15,-.48], [1, -.3,.25, -.9,.15], [1, .3,.25, .9,.15], [3, ...ring(-.22, 0, .07)], [3, ...ring(.22, 0, .07)]]
+];
+function doodle(){
+  const n = 1 + rnd(3), spots = shuffle([[270,280],[720,300],[300,720],[710,700]]);
+  return Array.from({length:n}, (_, i) => {
+    const [cx, cy] = n === 1 ? [500, 500] : spots[i], k = n === 1 ? 340 : 170 + rnd(50);
+    return DOODLES[rnd(DOODLES.length)]().map(([c, ...v]) => [c, n === 1 ? 1 : 0, ...v.map((q, j) => (j % 2 ? cy : cx) + q * k)]);
+  }).flat();
+}
+const BOTS = ['구름봇','바위봇','솔방울봇','안개봇','메아리봇','도토리봇','약수봇','단풍봇'];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* 그린 순서대로 다시 그려 보여주기 */
 function replay(cv, art, ms = 2200){
@@ -397,7 +422,8 @@ function host(){
   const joinURL = () => location.href.split('#')[0].split('?')[0] + '?room=' + S.code;
   const live = c => Date.now() - c.seen < ALIVE;
   const send = (c, m) => { try { if (mc && mc.connected) mc.publish(TOP + S.code + '/c/' + c.cid, JSON.stringify(m), {qos:1}); } catch(e){} };
-  const online = () => new Set([...conns.values()].filter(c => live(c) && c.pid).map(c => c.pid));
+  const bots = () => Object.keys(S.players).filter(p => S.players[p].bot);
+  const online = () => new Set([...conns.values()].filter(c => live(c) && c.pid).map(c => c.pid).concat(bots()));
   const setNet = (cls, t) => { const n = $('#net'); n.className = 'net ' + cls; n.textContent = t; };
   const nameOf = pid => S.players[pid] ? S.players[pid].name : '참가자';
   if (location.protocol === 'file:') $('#fileWarn').hidden = false;
@@ -441,6 +467,7 @@ function host(){
     setInterval(() => {
       clock($('#hClock'), S.phase === 'play' ? S.end : 0);
       if (S.phase === 'play' && S.end && Date.now() > S.end + GRACE) advance();
+      botTick();
     }, 300);
   }
 
@@ -498,7 +525,8 @@ function host(){
       const isNew = !S.players[pid], ren = !isNew && S.players[pid].name !== name;
       if (isNew) {
         if (Object.keys(S.players).length >= MAX) {
-          const on = online(), old = Object.keys(S.players).find(p => !on.has(p) && !S.order.includes(p));
+          const on = online(); let old = Object.keys(S.players).find(p => !on.has(p) && !S.order.includes(p));
+          if (!old && S.phase === 'lobby') old = bots()[0];
           if (!old) return send(c, {t:'full'});
           delete S.players[old];
         }
@@ -524,12 +552,38 @@ function host(){
     S.chains[ci].e[S.step] = e;
     sync(); flow();
   }
+  /* 봇: 화면이 바뀔 때마다 잠시 뜸을 들인 뒤 한 번씩 행동 */
+  let botV = '', botAt = {};
+  function botTick(){
+    const v = viewKey(), now = Date.now(), B = bots();
+    if (v !== botV) { botV = v; botAt = {}; for (const p of B) botAt[p] = now + 1200 + rnd(S.phase === 'play' && kind() === 'draw' ? 4500 : 2500); }
+    if (S.phase !== 'play' && S.phase !== 'reveal') return;
+    for (const p of B) {
+      if (!botAt[p] || now < botAt[p]) continue;
+      botAt[p] = 0;
+      if (S.phase === 'reveal') { if (rnd(5) < 2) addClap(p); continue; }
+      const ci = chainOf(p); if (ci < 0 || isDone(p)) continue;
+      const ch = S.chains[ci], k = kind(), pool = WORDS[S.opt.lvl];
+      /* 답은 가끔 처음 제시어를 맞혀서 두 가지 결말이 다 나오게 함 */
+      ch.e[S.step] = k === 'draw' ? {by:p, a:cleanArt(doodle())} : {by:p, t:k === 'pick' ? ch.choices[rnd(3)] : rnd(5) < 2 ? ch.e[0].t : pool[rnd(pool.length)]};
+      sync(); flow();
+    }
+  }
+  function addBot(){
+    if (S.phase !== 'lobby') return;
+    const used = bots().map(nameOf), name = BOTS.find(n => !used.includes(n));
+    if (!name || Object.keys(S.players).length >= MAX) return toast('봇을 더 넣을 수 없어요');
+    S.players['bot' + rid(9)] = {name, bot:true}; sync();
+  }
+  function dropBots(){ if (S.phase !== 'lobby') return; for (const p of bots()) delete S.players[p]; sync(); }
+  function addClap(pid){
+    const k = S.rev.c + '-' + S.rev.i, l = S.claps[k] || (S.claps[k] = []);
+    if (vis(S.rev.c)[S.rev.i].by === pid || l.includes(pid)) return;
+    l.push(pid); save(); $('#revC').textContent = '박수 ' + l.length;
+  }
   function clap(c, d){
     if (S.phase !== 'reveal' || d.id !== viewKey()) return;
-    const k = S.rev.c + '-' + S.rev.i, l = S.claps[k] || (S.claps[k] = []);
-    if (vis(S.rev.c)[S.rev.i].by === c.pid) return;
-    if (!l.includes(c.pid)) l.push(c.pid);
-    save(); send(c, pstate(c)); $('#revC').textContent = '박수 ' + l.length;
+    addClap(c.pid); send(c, pstate(c));
   }
   function flow(){
     if (S.phase !== 'play' || nextT || waiting().length) return;
@@ -606,7 +660,7 @@ function host(){
   function render(){
     const ph = S.phase, rv = ph === 'reveal', on = online(), [t, s] = info();
     $('#hgrid').hidden = rv || ph === 'end'; $('#revPanel').hidden = !rv; $('#endPanel').hidden = $('#albumPanel').hidden = ph !== 'end';
-    $('#rules').hidden = ph !== 'lobby'; $('#opts').hidden = ph !== 'lobby'; $('#pPanel').hidden = rv || ph === 'end'; $('#bPrev').hidden = !rv;
+    $('#rules').hidden = $('#botCtl').hidden = ph !== 'lobby'; $('#bUnbot').hidden = !bots().length; $('#opts').hidden = ph !== 'lobby'; $('#pPanel').hidden = rv || ph === 'end'; $('#bPrev').hidden = !rv;
     ridge($('#hRidge'), ph === 'lobby' ? 7 : S.total, ph === 'lobby' ? 0 : S.step);
     $('#hT').textContent = t; $('#hS').textContent = s;
     lblMain(); $('#bMain').disabled = ph === 'lobby' && on.size < MIN;
@@ -634,6 +688,7 @@ function host(){
 
   guarded($('#bMain'), () => waiting().length, main, lblMain);
   $('#bPrev').onclick = prev;
+  $('#bBot').onclick = addBot; $('#bUnbot').onclick = dropBots;
   $('#bOk').onclick = () => { S.chains[S.rev.c].ok = !verdict(S.rev.c); sync(); };
   for (const [id, k] of [['#oLvl','lvl'],['#oLen','len'],['#oTime','time']]) $(id).onchange = e => { S.opt[k] = +e.target.value; save(); };
   twice($('#bRound'), newGame);
