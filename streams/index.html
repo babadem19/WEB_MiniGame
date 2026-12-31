@@ -100,6 +100,10 @@ p{margin:0}
 .mid .panel{padding:14px 18px}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 #plPanel{flex:none;max-height:36%;overflow:auto}
+.botbtns{display:flex;gap:6px}
+.botbtns .btn{min-height:36px;padding:0 12px;font-size:14px}
+.chip.bot{border:1px dashed rgba(255,255,255,.45)}
+.chip i{font-style:normal;font-size:11px;font-weight:700;background:rgba(255,255,255,.2);border-radius:6px;padding:1px 5px}
 #leftPanel{flex:1;min-height:0;overflow:auto}
 .pl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.13);border-radius:999px;padding:6px 13px;font-weight:700;font-size:15px}
@@ -195,7 +199,7 @@ input[type=text]{min-height:56px;border-radius:14px;border:0;padding:0 16px;font
     </div>
     <div class="mid">
       <div class="panel" id="plPanel">
-        <div class="row"><h2>참가자</h2><span id="pCount" class="mut"></span></div>
+        <div class="row"><h2>참가자</h2><span id="botBtns" class="botbtns"><button class="btn ghost sm" id="bBotAdd">봇 추가</button><button class="btn ghost sm" id="bBotDel">봇 빼기</button></span><span id="pCount" class="mut" style="margin-left:auto"></span></div>
         <ul id="pList" class="pl"></ul>
       </div>
       <div class="panel">
@@ -431,7 +435,53 @@ function host(){
   const joinURL = () => base() + '?room=' + S.code;
   const fresh = c => Date.now() - c.seen < ALIVE;
   const send = (c, m) => { try { if (mc && mc.connected) mc.publish(TOP + S.code + '/c/' + c.cid, JSON.stringify(m), {qos:1}); } catch(e){} };
-  const online = () => new Set([...conns.values()].filter(c => fresh(c) && c.stPid).map(c => c.stPid));
+  const online = () => new Set([...conns.values()].filter(c => fresh(c) && c.stPid).map(c => c.stPid).concat(Object.keys(S.players).filter(k => S.players[k].bot)));
+  const BOT_NAMES = ['봇 하나', '봇 두리', '봇 세찬', '봇 네모', '봇 다섯', '봇 여섯', '봇 일곱', '봇 여덟'];
+  /* 봇: 숫자 크기에 맞는 자리(1→앞, 30→끝) 근처에서, 앞뒤 순서가 맞는 빈칸을 고른다 */
+  function botPick(slots, v){
+    const empty = slots.map((x, i) => x === null ? i : -1).filter(i => i >= 0);
+    if (v === JOKER) {
+      let best = empty[0], bs = -1;
+      for (const i of empty) { const t = slots.slice(); t[i] = v; const sc = evalSheet(t).total; if (sc > bs) { bs = sc; best = i; } }
+      return best;
+    }
+    const target = (v - 1) / 29 * (SLOTS - 1) + (Math.random() - .5) * 3;
+    const ok = i => {
+      let l = null, r = null;
+      for (let k = i - 1; k >= 0; k--) if (slots[k] !== null && slots[k] !== JOKER) { l = slots[k]; break; }
+      for (let k = i + 1; k < SLOTS; k++) if (slots[k] !== null && slots[k] !== JOKER) { r = slots[k]; break; }
+      return (l === null || l <= v) && (r === null || r >= v);
+    };
+    const good = empty.filter(ok), pool = good.length ? good : empty;
+    return pool.reduce((a, b) => Math.abs(b - target) < Math.abs(a - target) ? b : a);
+  }
+  function scheduleBots(){
+    if (S.phase !== 'play') return;
+    const r = S.drawn.length;
+    for (const [, p] of active()) {
+      if (!p.bot || placed(p)) continue;
+      setTimeout(() => {
+        if (S.phase !== 'play' || S.drawn.length !== r || placed(p)) return;
+        p.slots[botPick(p.slots, S.drawn[r - 1])] = S.drawn[r - 1];
+        sync(); flow();
+      }, 500 + Math.random() * 1500);
+    }
+  }
+  function addBot(){
+    if (S.phase !== 'lobby') return;
+    const used = new Set(Object.values(S.players).filter(p => p.bot).map(p => p.name));
+    const name = BOT_NAMES.find(n => !used.has(n));
+    if (!name) return toast('봇은 8명까지 넣을 수 있어요');
+    if (Object.keys(S.players).length >= 60) return toast('방이 가득 찼어요');
+    S.players['bot-' + rid(6)] = {name, slots:Array(SLOTS).fill(null), spect:false, bot:true};
+    sync();
+  }
+  function delBot(){
+    if (S.phase !== 'lobby') return;
+    const ids = Object.keys(S.players).filter(k => S.players[k].bot);
+    if (!ids.length) return toast('뺄 봇이 없어요');
+    delete S.players[ids[ids.length - 1]]; sync();
+  }
   const setNet = (cls, t) => { const n = $('#net'); n.className = 'net ' + cls; n.textContent = t; };
   const filled = p => p.slots.filter(v => v !== null).length;
   const placed = p => filled(p) >= S.drawn.length;
@@ -528,7 +578,7 @@ function host(){
     autoPlace();
     if (S.drawn.length >= DRAWS) return finish();
     S.drawn.push(S.bag.pop());
-    sync(); flow();
+    sync(); scheduleBots(); flow();
   }
   function finish(){
     S.phase = 'end'; sync();
@@ -569,13 +619,14 @@ function host(){
     if (!bd.dataset.arm) bd.textContent = S.drawn.length >= DRAWS ? '결과 보기' : '다음 타일';
     $('#autoNext').checked = S.autoNext;
 
-    const list = Object.entries(S.players).map(([pid, p]) => ({name:p.name, on:on.has(pid), spect:p.spect, done:!p.spect && placed(p)}));
+    $('#botBtns').hidden = S.phase !== 'lobby';
+    const list = Object.entries(S.players).map(([pid, p]) => ({name:p.name, bot:!!p.bot, on:on.has(pid), spect:p.spect, done:!p.spect && placed(p)}));
     $('#pCount').textContent = `${act.length}명 참가 · 접속 ${on.size}명`;
     $('#pList').innerHTML = list.length ? list.map(p => {
       const st = p.spect ? '다음 게임' : S.phase === 'play' ? (p.done ? '놓음' : '고르는 중') : '';
       const cls = (p.on ? '' : 'off') + (S.phase === 'play' && !p.spect ? (p.done ? ' done' : ' wait') : '');
-      return `<li class="chip ${cls}"><span class="dot"></span>${esc(p.name)}${st ? `<b>${st}</b>` : ''}</li>`;
-    }).join('') : '<li class="empty">QR을 찍고 입장하면 여기에 이름이 나타나요</li>';
+      return `<li class="chip ${cls}${p.bot ? ' bot' : ''}"><span class="dot"></span>${p.bot ? '<i>BOT</i>' : ''}${esc(p.name)}${st ? `<b>${st}</b>` : ''}</li>`;
+    }).join('') : '<li class="empty">QR을 찍고 입장하면 여기에 이름이 나타나요. 혼자 해 보려면 봇 추가를 눌러 주세요</li>';
 
     if (S.phase === 'end') {
       $('#mRes .resL').innerHTML = resHTML(results());
@@ -588,6 +639,8 @@ function host(){
 
   document.querySelectorAll('.ptsT').forEach(el => el.innerHTML = ptsHTML());
   $('#bStart').onclick = begin;
+  $('#bBotAdd').onclick = addBot;
+  $('#bBotDel').onclick = delBot;
   $('#bRules').onclick = () => openM('#mRules');
   $('#bResult').onclick = () => openM('#mRes');
   guarded($('#bDraw'), () => blockers().length, draw, render);
@@ -598,7 +651,7 @@ function host(){
   addEventListener('keydown', e => {
     if (e.code === 'Space' && e.target === document.body && S.phase === 'play') { e.preventDefault(); $('#bDraw').click(); }
   });
-  renderQR(); render(); start();
+  renderQR(); render(); start(); scheduleBots();
 }
 
 /* ---------------- 참가자 ---------------- */
