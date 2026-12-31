@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>채소 얼굴 만들기</title>
+<meta name="description" content="채소에 눈, 코, 입, 모자를 붙여 얼굴을 꾸미는 놀이">
+<meta name="theme-color" content="#7b4cc2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237b4cc2'/%3E%3Cellipse cx='16' cy='17' rx='11' ry='12' fill='%23e2b66b'/%3E%3Ccircle cx='12' cy='15' r='2.500' fill='%23271a3d'/%3E%3Ccircle cx='20' cy='15' r='2.500' fill='%23271a3d'/%3E%3Cpath d='M11 21q5 5 10 0' stroke='%23271a3d' stroke-width='2.500' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap" rel="stylesheet">
+<style>
+/* 가지 보라 벽, 연두 식탁, 크림 접시 */
+:root{--pu:#7b4cc2;--p2:#6539a8;--li:#c8e86a;--l2:#a9cd42;--cr:#fff6df;--ink:#271a3d;--f:'Gamja Flower','Jua','Apple SD Gothic Neo',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}svg{display:block}
+.ic{width:46px;height:46px;display:grid;place-items:center;flex:none}.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--pu);color:var(--cr);font:400 29px/1.1 var(--f);overflow:hidden;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:4px solid var(--li);outline-offset:2px}
+.ic{width:64px;height:64px;color:var(--cr)}.ic svg{width:32px;height:32px}
+#start,#play{height:100vh;height:100dvh;display:grid}
+#start{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);justify-items:center}
+h1{font-size:clamp(78px,24vw,154px);line-height:.88;padding:22px 0 6px;color:var(--li);text-align:center;font-weight:400}
+#cv{width:100%;height:100%;min-height:0;max-width:700px}
+.lv{display:flex;gap:10px;width:100%;max-width:540px;padding:0 12px}.lv button{flex:1;height:114px;background:var(--li);color:var(--ink);border-radius:50% 50% 22px 22px/30% 30% 22px 22px;display:grid;align-content:center;justify-items:center;gap:2px;font-size:27px;box-shadow:0 6px 0 var(--l2)}.lv button:active{transform:translateY(5px);box-shadow:none}.lv svg{height:58px;width:80%}
+.foot{display:flex;padding:8px}
+#play{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+.bar{display:flex;align-items:center;padding-left:12px}#cn{flex:1;display:flex;gap:4px;align-items:center}#cn svg{width:30px;height:34px}
+#wr{position:relative;min-height:0}#sv{position:absolute;inset:0;width:100%;height:100%}#md{position:absolute;right:10px;top:0;width:34%;max-width:210px;aspect-ratio:5/6;background:var(--cr);border-radius:20px;border:6px solid var(--li)}#md svg{width:100%;height:100%}#cm{position:absolute;right:14px;bottom:12px;width:84px;height:84px;border-radius:50%;background:var(--cr);color:var(--ink);display:grid;place-items:center}#cm svg{width:52px}#md[hidden],#cm[hidden]{display:none}
+.pn{background:var(--li);color:var(--ink);padding:8px 8px 16px}#sy{text-align:center;min-height:32px;padding-bottom:4px}#tb,#op{width:100%}#tb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:600px;margin:auto}#tb button{height:64px;border-radius:18px;background:var(--l2);font-size:25px}#tb .on{background:var(--pu);color:var(--cr)}#op{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:600px;margin:8px auto 0}#op button{height:80px;border-radius:18px;background:var(--cr);border:4px solid var(--cr);padding:0}#op .on{border-color:var(--pu)}#op svg{width:100%;height:100%}
+.bo{animation:bo .4s;transform-box:fill-box;transform-origin:50% 60%}@keyframes bo{0%{transform:scale(1.35)}60%{transform:scale(.92)}}.jg{animation:jg .4s infinite alternate ease-in-out;transform-box:fill-box;transform-origin:50% 100%}@keyframes jg{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-10px)}}#fl{position:fixed;inset:0;background:#fff;pointer-events:none;opacity:0}#fl.on{animation:fl .5s}@keyframes fl{0%{opacity:1}}
+@media(min-aspect-ratio:1/1){#start{grid-template:1fr auto auto/1.1fr 1fr}#cv{grid-row:1/4;grid-column:1;height:100vh;height:100dvh}h1{align-self:end;font-size:clamp(84px,12vw,170px);padding-bottom:20px}.foot{padding-bottom:7vh}#play{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(350px,42%)}#wr{grid-area:1/1/3/2}.pn{display:grid;align-content:center}.bar{background:var(--p2)}#md{top:12px}}
+@media(max-height:430px){#start h1{font-size:84px}#op button{height:76px}.pn{padding:4px 8px 8px}}
+dialog{border:0;border-radius:30px;padding:18px;background:var(--cr);color:var(--ink);text-align:center;width:min(92vw,440px)}dialog::backdrop{background:rgba(39,26,61,.7)}dialog p{font-size:38px;margin:10px 0 14px}.fr{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.fr svg{width:100%}.row{display:flex;gap:14px;justify-content:center}.row button{width:92px;height:80px;border-radius:26px;background:var(--li);display:grid;place-items:center}.row svg{width:44px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<section id="start"><h1>채소 얼굴<br>만들기</h1><svg id="cv" viewBox="0 0 420 300" aria-hidden="true"></svg><div class="lv" id="lv"></div><div class="foot"><button class="ic mute"></button><button class="ic" type="button" data-vib></button></div></section>
+<main id="play" hidden>
+  <header class="bar"><div id="cn"></div><button class="ic mute"></button><button class="ic" type="button" data-vib></button><button class="ic hm" id="quit"></button></header>
+  <div id="wr"><svg id="sv" viewBox="0 0 300 360" role="img" aria-label="만드는 얼굴"></svg><div id="md" role="img" aria-label="따라 할 얼굴"></div><button id="cm" aria-label="사진 찍기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.800"/></svg></button></div>
+  <div class="pn"><p id="sy" aria-live="polite"></p><div id="tb"></div><div id="op"></div></div>
+</main>
+<div id="fl"></div><dialog id="dlg"></dialog>
+<style>html:not(.vib-ok) [data-vib]{display:none!important}.vib-off [data-vib] .w,html:not(.vib-off) [data-vib] .x{display:none}[data-vib]>svg{width:30px!important;height:30px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<script>
+/* 진동: vib(12), vib([20,50,30]), vib('ok'). 안드로이드 크롬, 삼성 인터넷처럼 지원하는 폰에서만 울린다.
+   아이폰 사파리처럼 없는 기기에서는 조용히 넘어가고 끄기 단추도 숨긴다. 움직임 줄이기를 켠 기기는 꺼진 채로 시작한다. */
+const vib=(()=>{
+  const KEY='veggie-face-vib',H=document.documentElement,ok=typeof navigator.vibrate==='function'&&matchMedia('(any-pointer:coarse)').matches;
+  const P={ok:[18,50,30],yay:[20,60,20,60,40],win:[30,60,30,60,70],no:[35,45,35],lose:[70,60,110]};
+  let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,end=0,len=0;
+  try{const v=localStorage.getItem(KEY);if(v==='1'||v==='0')on=v==='1'}catch(e){}
+  const f=p=>{
+    p=P[p]||p;if(!ok||!on||!p||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+    const d=[].concat(p).reduce((a,b)=>a+b,0),t=performance.now();
+    if(t<end+60&&d<=len)return; /* 짧은 진동이 긴 진동을 끊거나 줄줄이 이어지지 않게 */
+    end=t+d;len=d;try{navigator.vibrate(p)}catch(e){}
+  };
+  f.on=(o,m)=>{for(const k in m){const g=o[k],p=m[k];o[k]=(...a)=>{f(typeof p==='function'?p(...a):p);return g(...a)}}};
+  f.paint=()=>{H.classList.toggle('vib-ok',ok);H.classList.toggle('vib-off',!on);document.querySelectorAll('[data-vib]').forEach(b=>{
+    const t=on?'진동 끄기':'진동 켜기';if(b.dataset.vib==='txt')b.textContent=t;else{b.setAttribute('aria-label',t);b.title=t;
+    if(!b.firstChild)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4.5 8.5v7M19.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg>'}})};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vib]');if(!b)return;e.stopPropagation();e.preventDefault();
+    on=!on;end=0;try{localStorage.setItem(KEY,on?'1':'0')}catch(x){}try{on?f(30):navigator.vibrate(0)}catch(x){}f.paint()},true);
+  document.addEventListener('DOMContentLoaded',f.paint);
+  return f;
+})();
+</script>
+<script>
+'use strict';
+const GAME='veggie-face',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{const v=localStorage.getItem(GAME+'-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(GAME+'-'+k,JSON.stringify(v))}catch(e){}};
+/* 소리: 첫 터치 뒤에만 난다 */
+let AC=null,mute=load('mute',false);
+function tone(f,t=0,d=.15,type='sine',v=.12,to){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function hiss(d,v,f,t=0,q=1){if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},true);
+function paintMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/>'+(mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{mute=!mute;save('mute',mute);paintMute()});paintMute();
+$$('.qm').forEach(b=>{b.setAttribute('aria-label','규칙 보기');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.1"/></svg>'});
+$$('.hm').forEach(b=>{b.setAttribute('aria-label','처음 화면으로');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>'});
+/* 알림 창: dlg(내용, {단추 id: 할 일}), 잠그면 뒤로 가기로 닫히지 않는다 */
+function dlg(h,on={},lock){const d=$('#dlg');d.innerHTML=h;d.dataset.lock=lock?1:'';for(const k in on)$('#'+k,d).onclick=()=>{d.close();on[k]&&on[k]()};if(!d.open)d.showModal();return d}
+$('#dlg').addEventListener('cancel',e=>{if($('#dlg').dataset.lock)e.preventDefault()});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c>=0&&c%28>0;return w+(j&&!(a==='으로'&&c%28===8)?a:b)},rint=n=>Math.random()*n|0,pick=a=>a[rint(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rint(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+</script>
+<script>
+const K='stroke="#271a3d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+/* 몸통: 300 x 360, 얼굴 가운데 150,210 */
+const BD=[['감자','<path d="M150 92Q236 88 250 180 262 300 160 326 56 330 48 220 46 100 150 92z" fill="#e2b66b" '+K+'/><g fill="#b98a45"><ellipse cx="82" cy="260" rx="8" ry="5"/><ellipse cx="222" cy="272" rx="7" ry="4"/><ellipse cx="214" cy="128" rx="7" ry="4"/></g>'],
+['당근','<path d="M58 140Q70 96 150 96T242 140Q244 220 150 340 56 220 58 140z" fill="#ff8f2b" '+K+'/><path d="M66 192h26M232 176h-24M88 252h24M208 254h-20" stroke="#d96a12" '+K+'/>'],
+['가지','<path d="M150 92Q244 100 246 220 244 328 150 328T54 220Q56 100 150 92z" fill="#5d3aa8" '+K+'/><path d="M78 190q-8 50 16 88" stroke="#a88be6" stroke-width="9" fill="none" stroke-linecap="round"/>'],
+['양파','<path d="M150 74Q160 110 206 126 262 156 256 226 244 318 150 322 56 318 44 226 38 156 94 126 140 110 150 74z" fill="#f6dff0" '+K+'/><path d="M112 128Q78 180 96 312M188 128Q222 180 204 312" stroke="#d79ac8" stroke-width="4" fill="none"/>'],
+['토마토','<ellipse cx="150" cy="212" rx="108" ry="106" fill="#f0453a" '+K+'/><path d="M72 170q10-24 34-34" stroke="#ff9a8a" stroke-width="10" fill="none" stroke-linecap="round"/>']];
+const W=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke-width="4" ${K}/>`,B=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#271a3d"/><circle cx="${x+r*.35}" cy="${y-r*.35}" r="${r*.35}" fill="#fff"/>`;
+const EY=[['동그란 눈',W(112,182,24)+W(188,182,24)+B(116,184,12)+B(184,184,12)],['웃는 눈','<path d="M88 190q24-30 46 0M166 190q24-30 46 0" fill="none" stroke-width="8" '+K+'/>'],['안경','<circle cx="108" cy="184" r="32" fill="#cfeffc" stroke-width="7" '+K+'/><circle cx="192" cy="184" r="32" fill="#cfeffc" stroke-width="7" '+K+'/><path d="M140 180q10-8 20 0" '+K+' fill="none" stroke-width="7"/>'+B(110,186,10)+B(190,186,10)],['외눈',W(150,176,38)+'<circle cx="150" cy="178" r="22" fill="#2fae66"/>'+B(150,178,12)],['졸린 눈','<path d="M86 184h50M164 184h50" stroke-width="8" '+K+'/><path d="M94 186l-6 12M112 188v14M130 186l6 12M170 186l-6 12M188 188v14M206 186l6 12" stroke-width="4" '+K+'/>']];
+const NO=[['빨간 코','<circle cx="150" cy="222" r="19" fill="#ff4a5e" stroke-width="4" '+K+'/><path d="M142 214q3-5 8-5" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>'],['돼지 코','<ellipse cx="150" cy="222" rx="27" ry="19" fill="#ff9fb6" stroke-width="4" '+K+'/><ellipse cx="141" cy="222" rx="4" ry="7" fill="#271a3d"/><ellipse cx="159" cy="222" rx="4" ry="7" fill="#271a3d"/>'],['뾰족 코','<path d="M142 210L196 226 144 236q-8-12-2-26z" fill="#ffb02e" stroke-width="4" '+K+'/>'],['고양이 코','<path d="M138 214h24l-12 14z" fill="#ff7a9a" stroke-width="4" '+K+'/><path d="M118 222l-42-8M118 232l-42 8M182 222l42-8M182 232l42 8" stroke-width="4" '+K+'/>'],['코끼리 코','<path d="M150 212Q156 262 184 270 200 270 200 254" fill="none" stroke-width="27" '+K+'/><path d="M150 212Q156 262 184 270 200 270 200 254" fill="none" stroke="#9fb4d6" stroke-width="17" stroke-linecap="round"/>']];
+const MO=[['함박웃음','<path d="M106 254Q150 268 194 254 190 304 150 304T106 254z" fill="#7a1530" '+K+'/><path d="M116 260Q150 268 184 260L182 270Q150 278 118 270z" fill="#fff"/><ellipse cx="150" cy="292" rx="18" ry="9" fill="#ff7a9a"/>'],['메롱','<path d="M112 260Q150 284 188 260" fill="none" stroke-width="7" '+K+'/><path d="M146 272h28v18a14 14 0 0 1-28 0z" fill="#ff7a9a" stroke-width="4" '+K+'/>'],['오 입','<ellipse cx="150" cy="274" rx="17" ry="21" fill="#7a1530" '+K+'/>'],['앞니','<path d="M108 256Q150 290 192 256" fill="none" stroke-width="7" '+K+'/><path d="M134 270h16v21h-16zM150 270h16v21h-16z" fill="#fff" stroke-width="4" '+K+'/>'],['콧수염','<path d="M150 254Q120 236 90 262 78 270 66 258 74 290 110 284 138 280 150 264 162 280 190 284 226 290 234 258 222 270 210 262 180 236 150 254z" fill="#271a3d"/><path d="M134 294q16 10 32 0" fill="none" '+K+'/>']];
+const HA=[['새싹','<path d="M150 100V56" stroke-width="8" '+K+' fill="none"/><path d="M150 62Q110 66 100 30 146 22 150 62zM150 62Q190 66 200 30 154 22 150 62z" fill="#3fae4a" '+K+'/>'],['요리사 모자','<path d="M98 112V74Q66 70 74 42 88 18 114 30 132 2 162 14 184 8 194 28 226 24 228 52 226 72 202 74V112z" fill="#fff" '+K+'/><path d="M98 96H202" stroke-width="4" '+K+'/>'],['왕관','<path d="M88 112L78 40 118 74 150 26 182 74 222 40 212 112z" fill="#ffd02e" '+K+'/><circle cx="150" cy="90" r="9" fill="#f0374f"/><circle cx="112" cy="94" r="6" fill="#2f8df0"/><circle cx="188" cy="94" r="6" fill="#2f8df0"/>'],['털모자','<path d="M72 114Q74 40 150 38T228 114z" fill="#2f8df0" '+K+'/><path d="M58 104H242V130H58z" fill="#fff" '+K+'/><circle cx="150" cy="32" r="18" fill="#fff" '+K+'/>'],['리본','<path d="M150 82L88 44V118zM150 82L212 44V118z" fill="#ff5f9a" '+K+'/><circle cx="150" cy="82" r="15" fill="#ff8fb8" '+K+'/>']];
+const CT=[['채소',BD],['눈',EY],['코',NO],['입',MO],['머리',HA]],BX=['20 60 260 280','60 130 180 104','80 186 140 98','50 226 200 92','40 4 220 136'];
+const LV=['내 맘대로','따라 하기','기억하기'],RN=4;let lv=0,rd=0,f=[0,-1,-1,-1,-1],m=null,cat=0,busy=true,tk=0,made=[];
+const wait=(ms,g)=>{const id=tk;setTimeout(()=>id===tk&&g(),RM?Math.min(ms,60):ms)};
+function talk(t){try{if(mute||!window.speechSynthesis)return;const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));if(!v)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='ko-KR';speechSynthesis.speak(u)}catch(e){}}
+function say(t){$('#sy').textContent=t;talk(t)}
+const art=(a,b=-1)=>[0,4,1,3,2].map(c=>a[c]<0?'':`<g class="${c===b?'bo':''}">${CT[c][1][a[c]][1]}</g>`).join(''),face=(a,c='')=>`<svg viewBox="20 0 260 340" aria-hidden="true"><g class="${c}">${art(a)}</g></svg>`;
+function draw(b=-1){$('#sv').innerHTML=`<path d="M-900 300H1200V900H-900z" fill="#6539a8"/><ellipse cx="150" cy="334" rx="136" ry="20" fill="#fff6df"/><g class="${busy&&ph==='win'?'jg':''}">${art(f,b)}</g>`;$('#tb').innerHTML=CT.map((c,i)=>`<button data-i="${i}" class="${i===cat?'on':''}">${c[0]}</button>`).join('');$$('#tb button').forEach(b=>b.onclick=()=>{if(busy)return;cat=+b.dataset.i;tone(420,0,.06,'triangle',.1);talk(CT[cat][0]);draw()});$('#op').innerHTML=CT[cat][1].map((o,i)=>`<button data-i="${i}" class="${f[cat]===i?'on':''}" aria-label="${o[0]}"><svg viewBox="${BX[cat]}" aria-hidden="true">${o[1]}</svg></button>`).join('');$$('#op button').forEach(b=>b.onclick=()=>put(+b.dataset.i));$('#cn').innerHTML=lv?[...Array(RN)].map((_,i)=>`<svg viewBox="30 70 240 270" opacity="${i<made.length?1:.3}">${art(made[i]||[0,1,-1,1,-1])}</svg>`).join(''):''}
+let ph='';
+function put(i){if(busy)return;if(lv===0){f[cat]=cat&&f[cat]===i?-1:i;fx(i);draw(cat);say(f[cat]<0?'떼었어요':CT[cat][1][i][0]);return}
+ if(m[cat]!==i){tone(240,0,.13,'sine',.09,190);vib(8);say(lv===2?'이게 아니었어요':'그림과 달라요');const b=$(`#op [data-i="${i}"]`);b.style.opacity=.4;return}f[cat]=i;fx(i);const c=cat;const n=[0,1,2,3,4].find(k=>f[k]!==m[k]);if(n===undefined){ph='win';busy=true;made.push(f.slice());draw(c);$('#md').innerHTML=face(m);$('#md').hidden=false;say('똑같아요!');[523,659,784,1047].forEach((x,k)=>tone(x,.1+k*.1,.22,'triangle',.13));vib('ok');return wait(1900,()=>{rd++;rd<RN?deal():end()})}cat=n;draw(c);say(CT[c][1][i][0]+'! 이제 '+CT[n][0])}
+function fx(i){tone(380+i*70,0,.09,'triangle',.15);tone(560+i*70,.07,.12,'triangle',.12);hiss(.03,.15,2500);vib(12)}
+function deal(){let n;do n=CT.map(c=>rint(c[1].length-1));while(m&&n.filter((x,i)=>x===m[i]).length>1);m=n;f=[-1,-1,-1,-1,-1];cat=0;ph='';$('#md').innerHTML=face(m);$('#md').hidden=false;$('#md').className='';if(lv===2){busy=true;draw();say('잘 봐 두세요');for(let i=0;i<3;i++)tone(500,.9+i,.08,'sine',.1);wait(4000,()=>{$('#md').hidden=true;busy=false;say('어떤 얼굴이었지?')})}else{busy=false;draw();say('똑같이 만들어요')}}
+$('#cm').onclick=()=>{if(busy)return;if(f.slice(1).every(x=>x<0)){say('얼굴을 붙여 주세요');return}busy=true;ph='win';hiss(.05,.4,4000);tone(1400,.04,.05,'square',.05);vib(20);$('#fl').classList.remove('on');void $('#fl').offsetWidth;$('#fl').classList.add('on');const A=load('album',[]);A.unshift(f.slice());save('album',A.slice(0,8));draw();say('찰칵! 사진첩에 넣었어요');[659,784,1047].forEach((x,k)=>tone(x,.25+k*.1,.2,'triangle',.12));wait(2300,()=>dlg(`<div class="fr">${A.slice(0,8).map(a=>face(a)).join('')}</div><p>내 사진첩</p><div class="row"><button id="re" aria-label="새로 만들기"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="ho" aria-label="처음 화면"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button></div>`,{re:()=>begin(0),ho:home},1))};
+function end(){const D=load('done',[0,0,0]);D[lv]++;save('done',D);[523,659,784,1047,1319].forEach((x,i)=>tone(x,i*.12,.3,'triangle',.13));vib('win');dlg(`<div class="fr">${made.map(a=>face(a)).join('')}</div><p>${lv===2?'기억력 최고!':'얼굴 넷 완성!'}</p><div class="row"><button id="re" aria-label="다시"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.500-5.400M17 3v4h-4"/></svg></button><button id="ho" aria-label="처음 화면"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button></div>`,{re:()=>begin(lv),ho:home},1)}
+function begin(l){lv=l;rd=0;made=[];m=null;tk++;$('#start').hidden=true;$('#play').hidden=false;$('#cm').hidden=l>0;if(l)return deal();$('#md').hidden=true;f=[rint(4),-1,-1,-1,-1];cat=1;busy=false;ph='';draw();say('눈부터 붙여 볼까?')}
+function home(){tk++;busy=true;$('#play').hidden=true;$('#start').hidden=false;const D=load('done',[0,0,0]),I=[[0,0,-1,-1,-1],[1,1,0,0,0],[4,2,-1,4,2]];$('#lv').innerHTML=LV.map((t,i)=>`<button data-l="${i}"><svg viewBox="${i===1?'0 0 560 340':'20 0 260 340'}" aria-hidden="true">${art(I[i])}${i===1?`<g transform="translate(270 0)">${art(I[i])}</g>`:''}</svg><span>${t}${D[i]?' ★':''}</span></button>`).join('');$$('#lv button').forEach(b=>b.onclick=()=>begin(+b.dataset.l));
+ const A=load('album',[]),S=[A[0]||[1,2,0,0,0],A[1]||[2,0,1,3,2],A[2]||[4,1,3,1,3]];$('#cv').innerHTML=`<path d="M-600 240H1100V900H-600z" fill="#6539a8"/>`+[[-14,60,.52],[278,60,.52],[108,10,.72]].map(([x,y,s],i)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="150" cy="334" rx="130" ry="18" fill="#fff6df"/>${art(S[[1,2,0][i]])}</g>`).join('')}
+$('#quit').onclick=home;home();
+</script>
+</body>
+</html>
